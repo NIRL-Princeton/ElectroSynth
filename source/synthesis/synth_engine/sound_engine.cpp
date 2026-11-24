@@ -495,9 +495,9 @@ namespace electrosynth
                 //samples[1][v] = 0.f;
             }
             {
-                const auto masterEnvelope = MasterVoiceEnvelopeProcessor->processMasterEnvelope();
-
                 processMappings(snapshot); // process modulations !! :)
+
+                const auto masterEnvelope = MasterVoiceEnvelopeProcessor->processMasterEnvelope();
 
                 processAudioConnections(*masterEnvelope, snapshot); // process all audio connections (e.g. route their audio to and fro) - robert frost
 
@@ -770,6 +770,11 @@ namespace electrosynth
 
         if (auto* effect = findProcessor(effects))
             return effect->procArray;
+
+        for (auto& lane : modSources)
+            for (auto& modulator : lane)
+                if (modulator != nullptr && modulator->name == juce::String (proc_string))
+                    return modulator->procArray;
 
         if (proc_string == "VCA" || (MasterVoiceEnvelopeProcessor != nullptr
                 && MasterVoiceEnvelopeProcessor->name == juce::String (proc_string)))

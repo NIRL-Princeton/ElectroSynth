@@ -16,7 +16,7 @@
 //
 // } ModuleType;
 // Keep this array in exactly the same order as ModuleType in defs.h.
-const std::array<std::vector<std::string>, 15> paramsAllArray =
+const std::array<std::vector<std::string>, 16> paramsAllArray =
 {
     {
         // oscillator
@@ -185,6 +185,13 @@ const std::array<std::vector<std::string>, 15> paramsAllArray =
             "release",    // EnvRelease
             "leak",       // EnvLeak
             "velocity"    // EnvVelocitySense
+        },
+        // AD envelope
+        {
+            "eventWatch",
+            "attack",
+            "decay",
+            "velocity"
         },
         // control input (knobs, cc's, etc)
             {

@@ -43,6 +43,7 @@ public:
     void scrollBarMoved(ScrollBar *scrollBarThatHasMoved, double newRangeStart) override;
     void setScrollBarRange() override;
     void buttonClicked(juce::Button* button) override;
+    std::map<std::string, SynthSlider*> getAllSliders() override;
     std::map<std::string, ConnectionButton*> getAllModulationButtons() override;
     void setVCAModulationSection(SynthSection* section, std::shared_ptr<ConnectionButton> mod_button);
 

@@ -578,6 +578,10 @@ std::map<std::string, ConnectionButton*> ModulationModuleSection::getAllModulati
     return container_->getAllModulationButtons();
 }
 
+std::map<std::string, SynthSlider*> ModulationModuleSection::getAllSliders() {
+    return container_->getAllSliders();
+}
+
 void ModulationModuleSection::moduleAdded(ModulatorBase *newModule) {
     auto module_section = std::make_unique<ModulationSection>( newModule->state,std::move((newModule->createEditor())), undo);
 
