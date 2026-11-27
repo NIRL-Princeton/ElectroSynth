@@ -41,6 +41,8 @@ namespace electrosynth {
     using Node = juce::AudioProcessorGraph::Node;
 
     struct ModulationRuntimeState {
+        ~ModulationRuntimeState();
+
         electrosynth::ConnectionRecord record;
         std::array<leaf::tMapping*, MAX_NUM_VOICES> mapping {};
         std::array<ModuleHeader*, MAX_NUM_VOICES>* source = nullptr;
@@ -245,7 +247,9 @@ namespace electrosynth {
         std::unique_ptr<ModuleGraph> moduleGraph_;
         std::map<juce::String, ModuleBase*> moduleRegistry_;
         std::map<juce::String, std::shared_ptr<ModulationRuntimeState>> modulationStates_;
+        std::vector<std::shared_ptr<ModulationRuntimeState>> retiredModulationStates_;
         mutable std::shared_ptr<const RuntimeTopologySnapshot> runtimeTopologySnapshot_;
+        void collectRetiredModulationStates();
 
 
      std::array<ModuleHeader*, MAX_NUM_VOICES>* getLeafProcessorFromUUID(int uuid);

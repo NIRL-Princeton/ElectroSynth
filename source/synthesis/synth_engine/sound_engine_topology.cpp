@@ -12,6 +12,26 @@
 
 namespace electrosynth
 {
+    ModulationRuntimeState::~ModulationRuntimeState()
+    {
+        for (auto& mapping : mapping)
+        {
+            if (mapping != nullptr)
+                tMapping_free(&mapping);
+        }
+    }
+
+    void SoundEngine::collectRetiredModulationStates()
+    {
+        retiredModulationStates_.erase(
+            std::remove_if(retiredModulationStates_.begin(), retiredModulationStates_.end(),
+                [] (const auto& state)
+                {
+                    return state == nullptr || state.use_count() == 1;
+                }),
+            retiredModulationStates_.end());
+    }
+
     static std::string getConnectionKey(const juce::String& sourceNodeId,
                                         const juce::String& destinationNodeId)
     {
@@ -475,8 +495,10 @@ namespace electrosynth
         if (state.source == nullptr || state.destination == nullptr || state.destinationParamIndex < 0)
         {
             moduleGraph_->disconnect(connection.id);
+            retiredModulationStates_.push_back(std::move(statePtr));
             modulationStates_.erase(connection.id);
             rebuildRuntimeTopologySnapshot();
+            collectRetiredModulationStates();
             return false;
         }
 
@@ -512,6 +534,7 @@ namespace electrosynth
         }
 
         rebuildRuntimeTopologySnapshot();
+        collectRetiredModulationStates();
         return true;
     }
 
@@ -563,7 +586,7 @@ namespace electrosynth
         if (stateIt != modulationStates_.end() && stateIt->second != nullptr)
         {
             auto& state = *stateIt->second;
-            for (auto& mapping : state.mapping)
+            for (auto* mapping : state.mapping)
             {
                 if (mapping == nullptr)
                     continue;
@@ -576,15 +599,14 @@ namespace electrosynth
                     leaf::tMapping_setParameter(mapping->destObject, mapping->paramID, *mapping->initialVal);
                 }
 
-                auto* toFree = mapping;
-                tMapping_free(&toFree);
-                mapping = nullptr;
             }
+            retiredModulationStates_.push_back(std::move(stateIt->second));
             modulationStates_.erase(stateIt);
         }
 
         moduleGraph_->disconnect(connectionId);
         rebuildRuntimeTopologySnapshot();
+        collectRetiredModulationStates();
 
 #if JUCE_DEBUG
         moduleGraph_->debugPrint("ModuleGraph after disconnect: " + connectionId);
@@ -634,8 +656,10 @@ namespace electrosynth
         if (state.source == nullptr || state.destination == nullptr || state.destinationParamIndex < 0)
         {
             moduleGraph_->disconnect(record.id);
+            retiredModulationStates_.push_back(std::move(statePtr));
             modulationStates_.erase(record.id);
             rebuildRuntimeTopologySnapshot();
+            collectRetiredModulationStates();
             return;
         }
 
@@ -672,6 +696,7 @@ namespace electrosynth
         }
 
         rebuildRuntimeTopologySnapshot();
+        collectRetiredModulationStates();
         DBG("added new modulation");
     }
 
@@ -691,18 +716,9 @@ namespace electrosynth
             return;
         }
 
-        auto& state = *stateIt->second;
-        for (auto& mapping : state.mapping)
-        {
-            if (mapping == nullptr)
-                continue;
-
-            auto* toFree = mapping;
-            tMapping_free(&toFree);
-            mapping = nullptr;
-        }
-
+        retiredModulationStates_.push_back(std::move(stateIt->second));
         modulationStates_.erase(stateIt);
         rebuildRuntimeTopologySnapshot();
+        collectRetiredModulationStates();
     }
 }
