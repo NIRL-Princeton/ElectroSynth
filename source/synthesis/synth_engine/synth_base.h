@@ -70,6 +70,7 @@ public:
     std::vector<electrosynth::ConnectionRecord> getSourceConnections(const std::string &source);
 
     std::vector<electrosynth::ConnectionRecord> getDestinationConnections(const std::string &destination);
+    std::vector<electrosynth::ConnectionRecord> getConnections();
 
     electrosynth::Connection *getConnection(const std::string &source, const std::string &destination,
                                                       int destination_slot = -1);
@@ -218,7 +219,7 @@ public:
 
     void disconnectModulation(const std::string &source, const std::string &destination);
 
-    void disconnectModulationsForDestinationProcessor(const std::string& processor_name);
+    void disconnectModulationsForModule(const ModuleBase* module);
 
     void processMappingChanges();
     void refreshModuleGraphTopologyIfNeeded();

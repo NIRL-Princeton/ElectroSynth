@@ -170,7 +170,7 @@ void SynthBase::removeEffect(ProcessorBase *processor, int lane) {
     if (lane < 0 || lane >= static_cast<int>(engine_->effects.size()))
         return; // invalid lane index
 
-    disconnectModulationsForDestinationProcessor(processor->name.toStdString()); // disconnect modulation connections from this FX
+    disconnectModulationsForModule(processor);
 
     auto& effectLane = engine_->effects[lane];
     auto it = std::find_if(effectLane.begin(), effectLane.end(),
@@ -200,6 +200,8 @@ void SynthBase::removeEffect(ProcessorBase *processor, int lane) {
 }
 void SynthBase::removeProcessor(ProcessorBase *processor) {
     if (engine_ == nullptr) return;
+    disconnectModulationsForModule(processor);
+
     for (auto &chain: engine_->processors) {
         auto it = std::find_if(chain.begin(), chain.end(),
                                [&](const std::unique_ptr<ProcessorBase> &proc) {
@@ -243,6 +245,7 @@ void SynthBase::removeProcessor(ProcessorBase *processor) {
 
 void SynthBase::removeProcessor(ModulatorBase *processor) {
     if (engine_ == nullptr || processor == nullptr) return;
+    disconnectModulationsForModule(processor);
 
     for (auto &chain: engine_->modSources) {
         auto it = std::find_if(chain.begin(), chain.end(),
@@ -914,6 +917,14 @@ std::vector<electrosynth::ConnectionRecord> SynthBase::getDestinationConnections
     return connections;
 }
 
+std::vector<electrosynth::ConnectionRecord> SynthBase::getConnections() {
+    if (engine_ == nullptr)
+        return {};
+
+    juce::ScopedLock sl(getCriticalSection());
+    return engine_->getConnections();
+}
+
 electrosynth::Connection *SynthBase::getConnection(const std::string &source,
     const std::string &destination, int destination_slot) {
     return nullptr;
@@ -1050,21 +1061,30 @@ void SynthBase::disconnectModulation(const std::string &source, const std::strin
     }
 }
 
-// if a filter is deleted, disconnect all modulation connections it is the source of
-void SynthBase::disconnectModulationsForDestinationProcessor(const std::string& processor_name) {
-    const std::string dest_prefix = processor_name + "_";
-    std::vector<electrosynth::ConnectionRecord> connections_to_remove;
-
-    if (engine_ == nullptr)
+void SynthBase::disconnectModulationsForModule(const ModuleBase* module) {
+    if (engine_ == nullptr || module == nullptr)
         return;
+
+    const auto processor_name = module->name.toStdString();
+    const auto parameter_prefix = processor_name + "_";
+    const auto node_id = module->getNodeId();
+    std::vector<electrosynth::ConnectionRecord> connections_to_remove;
 
     juce::ScopedLock sl(getCriticalSection());
     for (const auto& connection : engine_->getConnections()) {
-        const auto destination = connection.destination.endpointId.toStdString();
+        if (connection.type != electrosynth::ConnectionType::Modulation)
+            continue;
 
-        if (destination.size() >= dest_prefix.size() && destination.starts_with(dest_prefix)) {
+        const auto source = connection.source.endpointId.toStdString();
+        const auto destination = connection.destination.endpointId.toStdString();
+        const bool source_matches = connection.source.nodeId == node_id
+            || source == processor_name
+            || source.starts_with(parameter_prefix);
+        const bool destination_matches = connection.destination.nodeId == node_id
+            || destination.starts_with(parameter_prefix);
+
+        if (source_matches || destination_matches)
             connections_to_remove.push_back(connection);
-        }
     }
 
     for (const auto& connection : connections_to_remove) {

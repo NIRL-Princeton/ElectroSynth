@@ -1306,6 +1306,20 @@ void MappingManager::componentAdded() {
 
   component_update_pending_ = false;
 
+  std::vector<std::string> removed_modulation_destinations;
+  if (auto* parent = findParentComponentOfClass<SynthGuiInterface>();
+      parent != nullptr && parent->getSynth() != nullptr) {
+    auto* synth = parent->getSynth();
+    const auto active_connections = synth->getConnections();
+    std::erase_if(connection_records_, [&active_connections, &removed_modulation_destinations](const auto& record) {
+      const bool still_connected = std::any_of(active_connections.begin(), active_connections.end(),
+          [&record](const auto& connection) { return connection.id == record.id; });
+      if (!still_connected && record.type == electrosynth::ConnectionType::Modulation)
+        removed_modulation_destinations.push_back(record.destination.endpointId.toStdString());
+      return !still_connected;
+    });
+  }
+
   // Async ownership handoff (replaces a blocking executeOnGLThread(...,true) that
   // deadlocked the message thread -> watchdog SIGKILL when reached via removeModule
   // -> listener->removed()). Move the old GL-backed modulation multiquads out of the
@@ -1479,6 +1493,9 @@ void MappingManager::componentAdded() {
     }
 
     updateSlotVisuals();
+    updateConnectionSlots();
+    for (const auto& destination : removed_modulation_destinations)
+        modulationsChanged(destination);
     full->open_gl_.context.executeOnGLThread ([this, full] (juce::OpenGLContext& openGLContext) {
         for (auto& multiquad : rotary_destinations_)
         {
