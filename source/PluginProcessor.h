@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "../../modules/juce-toys/other/Smexoscope.h"
+#include "smexoscope/Smexoscope.h"
 #include "synth_base.h"
 #if (MSVC)
 #include "ipps.h"

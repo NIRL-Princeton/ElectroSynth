@@ -1,6 +1,6 @@
 #include "header_section.h"
 #include "fonts.h"
-#include "../../../modules/juce-toys/other/Smexoscope.h"
+#include "../../smexoscope/Smexoscope.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <algorithm>
 #include <array>

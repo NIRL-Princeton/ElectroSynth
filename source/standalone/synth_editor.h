@@ -19,7 +19,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "synth_base.h"
 #include "synth_gui_interface.h"
-#include "../../modules/juce-toys/other/Smexoscope.h"
+#include "../smexoscope/Smexoscope.h"
 
 //#include <melatonin_perfetto/melatonin_perfetto.h>
 //class SynthComputerKeyboard;

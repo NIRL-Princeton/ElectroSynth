@@ -122,9 +122,9 @@ add_library(SharedCode INTERFACE
         source/synthesis/synth_engine/ModuleGraph.h
         source/synthesis/framework/Modulators/ControlModuleProcessor.cpp
         source/synthesis/framework/Modulators/ControlModuleProcessor.h
-        modules/juce-toys/other/Smexoscope.cpp
-        modules/juce-toys/other/Smexoscope.h
-        modules/juce-toys/other/smex_defines.h
+        source/smexoscope/Smexoscope.cpp
+        source/smexoscope/Smexoscope.h
+        source/smexoscope/smex_defines.h
 
 
 )
@@ -140,7 +140,6 @@ include(SharedCodeDefaults)
 file(GLOB_RECURSE SourceFiles CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/source/*.h")
 target_sources(SharedCode INTERFACE
         ${SourceFiles}
-        modules/juce-toys/other/Smexoscope.cpp
 )
 
 # Adds a BinaryData target for embedding assets into the binary
