@@ -647,6 +647,9 @@ void ModulationModuleSection::removeModule(ModulatorBase *newModule) {
 
 
     if (it != module_sections.end()) {
+        for (auto* listener : listeners_)
+            listener->willRemove();
+
         auto* section = it->get();
         section->setVisible(false);
         auto modulation_button = section->getModulationButtonPtr();

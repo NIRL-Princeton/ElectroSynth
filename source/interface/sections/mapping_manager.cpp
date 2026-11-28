@@ -1288,6 +1288,13 @@ void MappingManager::scheduleComponentUpdate()
   });
 }
 
+void MappingManager::invalidateComponentState()
+{
+    ScopedLock lock(open_gl_critical_section_);
+    component_state_ready_.store(false, std::memory_order_release);
+    scheduleComponentUpdate();
+}
+
 void MappingManager::componentAdded() {
   FullInterface* full = findParentComponentOfClass<FullInterface>();
   if (full == nullptr || !full->open_gl_.context.isAttached() || full->open_gl_.shaders == nullptr) {
@@ -1311,13 +1318,17 @@ void MappingManager::componentAdded() {
       parent != nullptr && parent->getSynth() != nullptr) {
     auto* synth = parent->getSynth();
     const auto active_connections = synth->getConnections();
-    std::erase_if(connection_records_, [&active_connections, &removed_modulation_destinations](const auto& record) {
+    for (const auto& record : connection_records_) {
       const bool still_connected = std::any_of(active_connections.begin(), active_connections.end(),
           [&record](const auto& connection) { return connection.id == record.id; });
       if (!still_connected && record.type == electrosynth::ConnectionType::Modulation)
         removed_modulation_destinations.push_back(record.destination.endpointId.toStdString());
-      return !still_connected;
-    });
+    }
+
+    connection_records_.clear();
+    for (const auto& connection : active_connections)
+      if (!connection.topologyDerived)
+        connection_records_.push_back(connection);
   }
 
   // Async ownership handoff (replaces a blocking executeOnGLThread(...,true) that
@@ -1419,6 +1430,9 @@ void MappingManager::componentAdded() {
 
         slider_model_lookup_.clear();
         slider_model_lookup_ = sliders;
+        meter_slider_lookup_.clear();
+        for (const auto& [name, slider] : slider_model_lookup_)
+            meter_slider_lookup_.emplace(name, slider);
         for (auto& slider : slider_model_lookup_) {
                 //        if (mono_modulations[slider.first]) {
             std::string name = slider.first;
@@ -1517,6 +1531,7 @@ void MappingManager::componentAdded() {
         true);
 
     resized();
+    component_state_ready_.store(true, std::memory_order_release);
 }
 
 void MappingManager::drawMappingMode(OpenGlWrapper& open_gl) {
@@ -2289,6 +2304,9 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
         return;
 
     ScopedLock lock (open_gl_critical_section_);
+    if (!component_state_ready_.load(std::memory_order_acquire))
+        return;
+
     int num_voices = 1;
 //  if (num_voices_readout_)
 //    num_voices = std::max<float>(0.0f, num_voices_readout_->value()[0]);
@@ -2297,7 +2315,17 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
 
 
     for (auto& meter : meter_lookup_) {
-        SynthSlider* slider = slider_model_lookup_[meter.first];
+        auto slider_it = meter_slider_lookup_.find(meter.first);
+        SynthSlider* slider = slider_it != meter_slider_lookup_.end()
+            ? slider_it->second.getComponent()
+            : nullptr;
+        if (slider == nullptr || meter.second == nullptr)
+        {
+            if (meter.second != nullptr)
+                meter.second->setActive(false);
+            continue;
+        }
+
         juce::Colour color = slider->findColour(Skin::kRotaryArc);
         auto* viewport = slider->findParentComponentOfClass<juce::Viewport>();
         auto meter_group = rotary_meters_.find(viewport);
@@ -2308,7 +2336,7 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
            meter_group->second->setModColor(color);
        }
 
-        bool show = slider != nullptr && meter.second->isModulated() && allVisible(slider) && slider->isShowing();
+        bool show = meter.second->isModulated() && allVisible(slider) && slider->isShowing();
         meter.second->setActive(show);
 
         if (show) {
@@ -2599,12 +2627,19 @@ bool MappingManager::connectMapping(
         return true;
     }
 
+    auto sourceButton = modulation_buttons_.find(source);
+    const auto sourceNodeId = sourceButton != modulation_buttons_.end()
+        && sourceButton->second != nullptr
+        && sourceButton->second->hasEndpoint()
+            ? sourceButton->second->getEndpoint().address.nodeId
+            : juce::String(source).upToFirstOccurrenceOf("_", false, false);
+
     electrosynth::ConnectionRecord record {
         .id = electrosynth::createConnectionRecordId(),
         .type = electrosynth::ConnectionType::Modulation,
         .source {
             .type = electrosynth::ConnectionType::Modulation,
-            .nodeId = juce::String (source).upToFirstOccurrenceOf ("_", false,false),
+            .nodeId = sourceNodeId,
             .endpointId = juce::String (source),
             .direction = electrosynth::EndpointType::Source
         },

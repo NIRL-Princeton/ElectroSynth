@@ -17,10 +17,7 @@ RoutingProcessor::RoutingProcessor(electrosynth::SoundEngine *engine, SynthBase*
                     [this] {
                     if (this->engine == nullptr)
                         return;
-                    auto routing = state_.params.routing.get();
-                    float lane =  routing->getIndex(); /// (float)4; //numroutings
-                    curr_lane = lane;
-                        audio_out = &this->engine->temp_fx_buffers[curr_lane];
+                    synchronizeRoutingState();
                     if (synthBase_ != nullptr)
                         synthBase_->markModuleGraphTopologyDirty();
                     // for (auto mod: state_.params.modules) {
@@ -33,7 +30,7 @@ RoutingProcessor::RoutingProcessor(electrosynth::SoundEngine *engine, SynthBase*
 
                 })
             };
-    audio_out = &this->engine->temp_fx_buffers[0];
+    synchronizeRoutingState();
 }
 
 std::unique_ptr<SynthSection> RoutingProcessor::createEditor() {
@@ -48,7 +45,20 @@ int RoutingProcessor::getRoutingIndex() const noexcept {
     return state_.params.routing->getIndex();
 }
 
+void RoutingProcessor::synchronizeRoutingState() noexcept {
+    if (engine == nullptr)
+        return;
+
+    curr_lane = juce::jlimit(0,
+                             static_cast<int>(engine->temp_fx_buffers.size()) - 1,
+                             getRoutingIndex());
+    audio_out = &engine->temp_fx_buffers[static_cast<std::size_t>(curr_lane)];
+}
+
 void RoutingProcessor::processBlock(juce::AudioBuffer<float> & buffer, juce::MidiBuffer &) {
+    if (audio_out == nullptr)
+        return;
+
     state_.getParameterListeners().callAudioThreadBroadcasters();
     int numSamples = buffer.getNumSamples();
     //buffer.clear();

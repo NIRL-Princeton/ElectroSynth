@@ -29,6 +29,7 @@
 #include "parameterArrays.h"
 
 #include <unordered_set>
+#include <string_view>
 
 namespace electrosynth
 {
@@ -293,6 +294,11 @@ namespace electrosynth
                                                  int i,
                                                  bool mixWithMasterEnvelope) const
     {
+        if (audio_buffer.getNumChannels() == 0
+            || !juce::isPositiveAndBelow(i, audio_buffer.getNumSamples()))
+            return;
+
+        const int voiceCount = juce::jmin(voiceHandler.numVoicesActive, MAX_NUM_VOICES);
         for (const auto& terminalModule : snapshot.terminalAudioModules)
         {
             auto* module = terminalModule.module;
@@ -300,22 +306,24 @@ namespace electrosynth
                 continue;
 
             const auto* procArray = module->procArray;
-            for (int v = 0; v < voiceHandler.numVoicesActive; ++v)
+            for (int v = 0; v < voiceCount; ++v)
             {
                 auto* header = (*procArray)[v];
                 if (header == nullptr)
                     continue;
 
-                const float env = terminalModule.isChainExit ? masterEnvelope.getSample(v * 2, 0) : 1.0f;
-                audio_buffer.addSample (
-                    0,
-                    i,
-                    mixWithMasterEnvelope ? env : 1.0f * header->outputs[0] * env);
-                audio_buffer.addSample (
-                    1,
-                    i,
-                    mixWithMasterEnvelope ? env : 1.0f * header->outputs[0] * env);
+                const int envelopeChannel = v * 2;
+                const float env = terminalModule.isChainExit
+                    && juce::isPositiveAndBelow(envelopeChannel, masterEnvelope.getNumChannels())
+                    && masterEnvelope.getNumSamples() > 0
+                        ? masterEnvelope.getSample(envelopeChannel, 0)
+                        : 1.0f;
+                const float output = mixWithMasterEnvelope
+                    ? env
+                    : header->outputs[0].load(std::memory_order_relaxed) * env;
 
+                for (int channel = 0; channel < juce::jmin(2, audio_buffer.getNumChannels()); ++channel)
+                    audio_buffer.addSample(channel, i, output);
             }
         }
     }
@@ -785,11 +793,20 @@ namespace electrosynth
 
     std::array<ModuleHeader*, MAX_NUM_VOICES>* SoundEngine::getLEAFProcessorModulator (const std::string& proc_string)
     {
+        std::string processor_name = proc_string;
+        constexpr std::string_view modulationSuffix = "_mod";
+        if (processor_name.size() >= modulationSuffix.size()
+            && processor_name.compare(processor_name.size() - modulationSuffix.size(),
+                                      modulationSuffix.size(), modulationSuffix) == 0)
+            processor_name.resize(processor_name.size() - modulationSuffix.size());
+
         // Use find_if to search the outermost vector
         auto outerIt = std::find_if (modSources.begin(), modSources.end(), [&] (const auto& innerVec) {
             // Use find_if on the inner vector to look for the processor with the target name
             auto innerIt = std::find_if (innerVec.begin(), innerVec.end(), [&] (const auto& processor) {
-                return processor != nullptr && processor->name == juce::String (proc_string);
+                return processor != nullptr
+                    && (processor->name == juce::String(processor_name)
+                        || processor->getNodeId() == juce::String(processor_name));
             });
 
             // Return true if the processor was found in this inner vector
@@ -799,17 +816,19 @@ namespace electrosynth
         if (outerIt != modSources.end())
         {
             auto innerIt = std::find_if (outerIt->begin(), outerIt->end(), [&] (const auto& processor) {
-                return processor != nullptr && processor->name == juce::String (proc_string);
+                return processor != nullptr
+                    && (processor->name == juce::String(processor_name)
+                        || processor->getNodeId() == juce::String(processor_name));
             });
 
             // Here you can cast the processor to leaf::Processor* if needed
             return (innerIt->get()->procArray);
         }
-        if (proc_string == "VCA")
+        if ((processor_name == "VCA" || processor_name.starts_with("VCA_"))
+            && MasterVoiceEnvelopeProcessor != nullptr)
         {
             return MasterVoiceEnvelopeProcessor->procArray;
         }
-        jassertfalse;
         return nullptr;
     }
 

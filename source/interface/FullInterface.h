@@ -76,6 +76,7 @@ public :
     void setFocus();
     void notifyChange();
     void notifyFresh();
+    void refreshMappingState();
     float getResizingScale() const { return width_ * 1.0f / resized_width_; }
     //float getPixelScaling() const override { return display_scale_; }
     int getPixelMultiple() const override { return pixel_multiple_; }

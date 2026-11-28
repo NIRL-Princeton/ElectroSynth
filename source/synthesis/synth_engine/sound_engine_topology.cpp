@@ -484,10 +484,7 @@ namespace electrosynth
 
         if (state.source == nullptr)
         {
-            std::stringstream source_stream(connection.source.endpointId.toStdString());
-            std::string source_token;
-            std::getline(source_stream, source_token, '_');
-            state.source = getLEAFProcessorModulator(source_token);
+            state.source = getLEAFProcessorModulator(connection.source.endpointId.toStdString());
         }
 
         std::tie(state.destination, state.destinationParamIndex) = getParameterInfo(connection.destination.endpointId.toStdString());

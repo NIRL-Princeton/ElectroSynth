@@ -108,6 +108,7 @@ class ModulesInterface : public SynthSection, public juce::ScrollBar::Listener, 
         virtual void effectsMoved() = 0;
         virtual void added() =0;
         virtual void removed() = 0;
+        virtual void willRemove() {}
     };
 //    T* createNewObject(const juce::ValueTree& v) override;
 //    void deleteObject (ModuleSection* at) override;

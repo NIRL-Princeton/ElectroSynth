@@ -750,6 +750,9 @@ void EffectModuleSection::removeModule(ProcessorBase *newModule) {
     if (it == module_sections.end())
         return;
 
+    for (auto* listener : listeners_)
+        listener->willRemove();
+
     ModuleSection* section = it->get();
 
     // A removal mid-drag (undo/redo or external state change) must not leave stale

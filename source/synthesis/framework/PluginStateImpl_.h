@@ -132,6 +132,31 @@ class PluginStateImpl_ : private ParamOwner<ParameterState>, public chowdsp::Plu
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginStateImpl_)
     };
 
+template <typename ParameterPointer>
+void applyParameterSetter(ParameterPointer& parameter)
+{
+    if (parameter == nullptr || parameter->setFunc == nullptr)
+        return;
+
+    if constexpr (requires { parameter->getIndex(); })
+        parameter->setFunc(parameter->convertTo0to1(parameter->getIndex()));
+    else if constexpr (requires { parameter->get(); parameter->convertTo0to1(parameter->get()); })
+        parameter->setFunc(parameter->convertTo0to1(parameter->get()));
+}
+
+template <typename ParamHolderType>
+void applyParameterSetters(ParamHolderType& params)
+{
+    params.doForAllParameterContainers(
+        [] (auto& parameters) {
+            for (auto& parameter : parameters)
+                applyParameterSetter(parameter);
+        },
+        [] (auto& nestedParams) {
+            applyParameterSetters(nestedParams);
+        });
+}
+
     template <typename ParameterState, typename NonParameterState, typename Serializer>
     PluginStateImpl_<ParameterState,  NonParameterState, Serializer>::PluginStateImpl_ (LEAF* leaf, juce::UndoManager* um)
         : ParamOwner<ParameterState>(leaf)

@@ -64,6 +64,21 @@ namespace IDs
     DECLARE_ID(EFFECTS)
     DECLARE_ID(EFFECTMODULE)
     DECLARE_ID(effect_lane)
+    DECLARE_ID(GRAPH_CONNECTIONS)
+    DECLARE_ID(GRAPH_CONNECTION)
+    DECLARE_ID(connection_id)
+    DECLARE_ID(connection_type)
+    DECLARE_ID(source_type)
+    DECLARE_ID(destination_type)
+    DECLARE_ID(source_node)
+    DECLARE_ID(source_endpoint)
+    DECLARE_ID(destination_node)
+    DECLARE_ID(destination_endpoint)
+    DECLARE_ID(destination_slot)
+    DECLARE_ID(amount)
+    DECLARE_ID(bipolar)
+    DECLARE_ID(bypass)
+    DECLARE_ID(stereo)
 }
 
 #undef DECLARE_ID

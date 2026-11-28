@@ -24,6 +24,7 @@
 #include "synth_section.h"
 #include "synth_slider.h"
 #include <tracktion_ValueTreeUtilities.h>
+#include <atomic>
 #include <set>
 
 #include "AudioChainSection.h"
@@ -298,6 +299,8 @@ class MappingManager : public SynthSection, public ConnectionSlots::Listener, pu
     //  ModulesInterface<ModulationSection>::Listener,
     //    ModulesInterface<ModuleSection>::Listener
     void added() override { componentAdded(); }
+    void willRemove() override { invalidateComponentState(); }
+    void refreshConnectionState() { scheduleComponentUpdate(); }
     void removed() override {
         // Defer + coalesce the modulation rebuild instead of running it inline. Calling
         // componentAdded() synchronously from inside EffectModuleSection::removeModule's
@@ -346,6 +349,7 @@ private:
     void showConnectionAmountOverlay(const juce::String& connectionId);
     void hideConnectionAmountOverlay();
     void componentAdded();
+    void invalidateComponentState();
     void scheduleComponentUpdate();
 
     static juce::String getEndpointKey(const electrosynth::EndpointAddress& address);
@@ -398,6 +402,7 @@ private:
     bool dragging_;
     bool changing_hover_;
     bool component_update_pending_;
+    std::atomic<bool> component_state_ready_{true};
 
     ConnectionButton* current_modulator_;
     std::map<std::string, ConnectionButton*> modulation_buttons_;
@@ -407,6 +412,7 @@ private:
 
     std::map<std::string, ConnectionDestination*> destination_lookup_;
     std::map<std::string, SynthSlider*> slider_model_lookup_;
+    std::map<std::string, juce::Component::SafePointer<SynthSlider>> meter_slider_lookup_;
     std::map<std::string, ModulationAmountKnob*> modulation_amount_lookup_;
 
     std::vector<std::unique_ptr<ConnectionDestination>> all_destinations_;

@@ -698,6 +698,11 @@ void FullInterface::notifyFresh() {
 //       header_->notifyFresh();
 }
 
+void FullInterface::refreshMappingState() {
+    if (modulation_manager != nullptr)
+        modulation_manager->refreshConnectionState();
+}
+
 
 
 void FullInterface::showFullScreenSection(SynthSection* full_screen) {
@@ -757,7 +762,6 @@ std::map<std::string, SynthSlider*> FullInterface::getAllSliders(){
 std::map<std::string, ConnectionButton*> FullInterface::getAllModulationButtons(){
     return main_->getAllModulationButtons();
 }
-
 
 
 

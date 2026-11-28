@@ -76,6 +76,8 @@ public:
                                                       int destination_slot = -1);
 
     bool loadFromFile(File preset, std::string &error);
+    juce::ValueTree createStateSnapshot();
+    bool loadState(const juce::ValueTree& state);
 
     std::unique_ptr<electrosynth::Connection>
     createConnection(const std::string &from, const std::string &to);
@@ -298,6 +300,8 @@ protected:
     }
 
     bool loadFromValueTree(const ValueTree &state);
+    void synchronizeModuleStates();
+    bool restorePendingGraphConnections();
 
 
     void processAudio(juce::AudioSampleBuffer *buffer, int channels, int samples, int offset);
@@ -323,6 +327,7 @@ protected:
     std::shared_ptr<SynthBase *> self_reference_;
 
     File active_file_;
+    std::vector<electrosynth::ConnectionRecord> pendingGraphConnections_;
 
     float last_played_note_;
     int last_num_pressed_;

@@ -42,11 +42,21 @@ public :
     : ModulatorBase(engine, leaf, tree, um),
           state_(leaf,um)
     {
-    state.setProperty(IDs::uuid, int(state_.params.headers[0]->uniqueID), nullptr);
+    if (!state.hasProperty(IDs::uuid))
+        state.setProperty(IDs::uuid, int(state_.params.headers[0]->uniqueID), nullptr);
+    const auto persistentUuid = state.getProperty(IDs::uuid).toString().getIntValue();
+    if (persistentUuid > 0) {
+        for (auto* header : state_.params.headers)
+            if (header != nullptr)
+                header->uniqueID = static_cast<uint32_t>(persistentUuid);
+        if (leaf != nullptr)
+            leaf->uuid = juce::jmax(leaf->uuid, static_cast<unsigned int>(persistentUuid));
+    }
     name = state.getProperty(IDs::type).toString() + state.getProperty(IDs::uuid).toString();
     procArray = &state_.params.headers;
     if(state.isValid())
         chowdsp::Serialization::deserialize<chowdsp::XMLSerializer>(state.createXml(),state_);
+    applyParameterSetters(state_.params);
     }
     PluginStateType state_;
     void getStateInformation(MemoryBlock &destData) override {

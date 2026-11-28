@@ -86,10 +86,11 @@ class RoutingProcessor : public ProcessorStateBase<PluginStateImpl_<RoutingParam
     }
 
     std::unique_ptr<SynthSection> createEditor() override;
+    void synchronizeRoutingState() noexcept;
     chowdsp::ScopedCallbackList callbacks;
     // std::array<leaf::tAudioRouting,MAX_NUM_VOICES> audio_routings;
-    int curr_lane;
-    juce::AudioBuffer<float> *audio_out;
+    int curr_lane = 0;
+    juce::AudioBuffer<float> *audio_out = nullptr;
     SynthBase* synthBase_ = nullptr;
 };
 

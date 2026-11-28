@@ -99,6 +99,7 @@ void SynthGuiInterface::updateFullGui() {
 
 //  gui_->setAllValues(synth_->getControls());
   gui_->reset();
+  gui_->refreshMappingState();
 }
 juce::File SynthGuiInterface::getActiveFile() {
     return synth_->getActiveFile();
@@ -143,11 +144,10 @@ bool SynthGuiInterface::loadFromFile(juce::File preset, std::string &error) {
 }
 
 void SynthGuiInterface::openSaveDialog() {
-    filechooser = std::make_unique<juce::FileChooser>("Export the gallery", juce::File(),
+    filechooser = std::make_unique<juce::FileChooser>("Save Preset", getActiveFile(),
                                                       juce::String("*.") + electrosynth::kPresetExtension, true);
     filechooser->launchAsync(
-        juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
-        juce::FileBrowserComponent::canSelectDirectories,
+        juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles,
         [this](const juce::FileChooser &chooser) {
 
 
@@ -193,25 +193,8 @@ void SynthGuiInterface::openSaveDialog() {
                 }
             // getSynth()->tree.getChildWithName(IDs::CHAINS).getChildWithName(IDs::CHAIN).setProperty(IDs::sync, 1, nullptr);
 
-            juce::String mystr = (getSynth()->tree.toXmlString());
-            auto xml = getSynth()->tree.createXml();
-            juce::XmlElement xml_ = *xml;
-            if (!result.isEmpty()) {
-                juce::FileOutputStream output(file);
-                output.setPosition(0);
-                output.truncate();
-                output.writeText(xml_.toString(), false, false, {});
-                //                                         std::unique_ptr<juce::InputStream> wi (file.createInputStream());
-                //                                         std::unique_ptr<juce::OutputStream> wo (result.createOutputStream());
-                //
-                //                                         if (wi != nullptr && wo != nullptr)
-                //                                         {
-                //                                             //auto numWritten = wo->writeFromInputStream (*wi, -1);
-                //                                             wo->flush();
-                //                                         }
-                output.flush();
-            }
-            //savetofile
+            if (!result.isEmpty() && !getSynth()->saveToFile(file))
+                DBG("Could not save preset to " + file.getFullPathName());
         });
 }
 

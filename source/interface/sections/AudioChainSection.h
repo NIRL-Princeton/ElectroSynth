@@ -40,6 +40,7 @@ public:
         virtual void effectsMoved() = 0;
         virtual void added() =0;
         virtual void removed() = 0;
+        virtual void willRemove() {}
     };
     void paintBackground(juce::Graphics& g) override;
     void paintChildrenShadows(juce::Graphics& g) override { }

@@ -210,6 +210,9 @@ void AudioChainSection::removeChain(ModuleList<ProcessorBase> *moduleToRemove) {
                               });
     }();
 
+    for (auto* listener : listeners_)
+        listener->willRemove();
+
     it->get()->setVisible(false);
 
     auto *_parent = findParentComponentOfClass<SynthGuiInterface>();

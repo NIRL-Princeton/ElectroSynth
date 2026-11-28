@@ -582,21 +582,268 @@ void SynthBase::addModulationSource(std::unique_ptr<ModulatorBase> modulationSou
     moduleGraphTopologyDirty_ = true;
 }
 
-bool SynthBase::loadFromValueTree(const ValueTree &state) {
+void SynthBase::synchronizeModuleStates() {
+    for (auto chain : tree.getChildWithName(IDs::CHAINS))
+        chain.setProperty(IDs::sync, 1, nullptr);
+
+    if (processors_ != nullptr) {
+        for (auto* chain : processors_->objects) {
+            if (chain == nullptr || chain->router_ == nullptr)
+                continue;
+
+            juce::MemoryBlock data;
+            chain->router_->getStateInformation(data);
+            auto xml = juce::parseXML(data.toString());
+            if (xml == nullptr || !chain->state.isValid())
+                continue;
+
+            const auto uuid = chain->state.getProperty(IDs::uuid);
+            const auto type = chain->state.getProperty(IDs::type);
+            const auto nodeId = chain->state.getProperty(IDs::nodeID);
+            chain->state.copyPropertiesFrom(juce::ValueTree::fromXml(*xml), nullptr);
+            chain->state.setProperty(IDs::type, type, nullptr);
+            chain->state.setProperty(IDs::uuid, uuid, nullptr);
+            chain->state.setProperty(IDs::nodeID, nodeId, nullptr);
+        }
+    }
+
+    tree.getChildWithName(IDs::MODULATORS).setProperty(IDs::sync, 1, nullptr);
+    for (auto effects : tree)
+        if (effects.hasType(IDs::EFFECTS))
+            effects.setProperty(IDs::sync, 1, nullptr);
+
+    if (engine_ == nullptr || engine_->MasterVoiceEnvelopeProcessor == nullptr)
+        return;
+
+    juce::MemoryBlock data;
+    engine_->MasterVoiceEnvelopeProcessor->getStateInformation(data);
+    auto xml = juce::parseXML(data.toString());
+    auto& masterState = engine_->MasterVoiceEnvelopeProcessor->state;
+    if (masterState.isValid() && xml != nullptr) {
+        const auto uuid = masterState.getProperty(IDs::uuid);
+        const auto type = masterState.getProperty(IDs::type);
+        const auto nodeId = masterState.getProperty(IDs::nodeID);
+        masterState.copyPropertiesFrom(juce::ValueTree::fromXml(*xml), nullptr);
+        masterState.setProperty(IDs::type, type, nullptr);
+        masterState.setProperty(IDs::uuid, uuid, nullptr);
+        masterState.setProperty(IDs::nodeID, nodeId, nullptr);
+    }
+}
+
+juce::ValueTree SynthBase::createStateSnapshot() {
+    juce::ScopedLock lock(getCriticalSection());
+    synchronizeModuleStates();
+    auto snapshot = tree.createCopy();
+
+    auto connectionsState = snapshot.getChildWithName(IDs::GRAPH_CONNECTIONS);
+    if (connectionsState.isValid())
+        snapshot.removeChild(connectionsState, nullptr);
+    connectionsState = juce::ValueTree(IDs::GRAPH_CONNECTIONS);
+
+    if (engine_ != nullptr) {
+        for (const auto& connection : engine_->getConnections()) {
+            if (connection.topologyDerived)
+                continue;
+
+            juce::ValueTree savedConnection(IDs::GRAPH_CONNECTION);
+            savedConnection.setProperty(IDs::connection_id, connection.id, nullptr);
+            savedConnection.setProperty(IDs::connection_type, static_cast<int>(connection.type), nullptr);
+            savedConnection.setProperty(IDs::source_type, static_cast<int>(connection.source.type), nullptr);
+            savedConnection.setProperty(IDs::source_node, connection.source.nodeId, nullptr);
+            savedConnection.setProperty(IDs::source_endpoint, connection.source.endpointId, nullptr);
+            savedConnection.setProperty(IDs::destination_type, static_cast<int>(connection.destination.type), nullptr);
+            savedConnection.setProperty(IDs::destination_node, connection.destination.nodeId, nullptr);
+            savedConnection.setProperty(IDs::destination_endpoint, connection.destination.endpointId, nullptr);
+            savedConnection.setProperty(IDs::destination_slot, connection.destinationSlot, nullptr);
+            savedConnection.setProperty(IDs::amount, connection.amount, nullptr);
+            savedConnection.setProperty(IDs::bipolar, connection.bipolar, nullptr);
+            savedConnection.setProperty(IDs::bypass, connection.bypass, nullptr);
+            savedConnection.setProperty(IDs::stereo, connection.stereo, nullptr);
+            connectionsState.addChild(savedConnection, -1, nullptr);
+        }
+    }
+
+    snapshot.addChild(connectionsState, -1, nullptr);
+    for (const auto& [key, value] : save_info_)
+        snapshot.setProperty(juce::Identifier(key), value, nullptr);
+    return snapshot;
+}
+
+bool SynthBase::restorePendingGraphConnections() {
+    if (engine_ == nullptr)
+        return pendingGraphConnections_.empty();
+
+    bool success = true;
+    for (const auto& connection : pendingGraphConnections_) {
+        if (!engine_->connectGraphConnection(connection)) {
+            DBG("Could not restore graph connection: " + connection.id);
+            success = false;
+        }
+    }
+    pendingGraphConnections_.clear();
+    return success;
+}
+
+bool SynthBase::loadState(const juce::ValueTree& state) {
+    if (!state.isValid() || !state.hasType(IDs::ELECTROSYNTH))
+        return false;
+
+    const auto savedState = state.createCopy();
+    pendingGraphConnections_.clear();
+    const auto connectionsState = savedState.getChildWithName(IDs::GRAPH_CONNECTIONS);
+    for (const auto savedConnection : connectionsState) {
+        const auto type = static_cast<int>(savedConnection.getProperty(IDs::connection_type, -1));
+        const auto sourceType = static_cast<int>(savedConnection.getProperty(IDs::source_type, -1));
+        const auto destinationType = static_cast<int>(savedConnection.getProperty(IDs::destination_type, -1));
+        if ((type != static_cast<int>(electrosynth::ConnectionType::Modulation)
+             && type != static_cast<int>(electrosynth::ConnectionType::Audio))
+            || (sourceType != static_cast<int>(electrosynth::ConnectionType::Modulation)
+                && sourceType != static_cast<int>(electrosynth::ConnectionType::Audio))
+            || (destinationType != static_cast<int>(electrosynth::ConnectionType::Modulation)
+                && destinationType != static_cast<int>(electrosynth::ConnectionType::Audio)))
+            continue;
+
+        electrosynth::ConnectionRecord connection;
+        connection.id = savedConnection.getProperty(IDs::connection_id).toString();
+        connection.type = static_cast<electrosynth::ConnectionType>(type);
+        connection.source = {
+            .type = static_cast<electrosynth::ConnectionType>(sourceType),
+            .nodeId = savedConnection.getProperty(IDs::source_node).toString(),
+            .endpointId = savedConnection.getProperty(IDs::source_endpoint).toString(),
+            .direction = electrosynth::EndpointType::Source
+        };
+        connection.destination = {
+            .type = static_cast<electrosynth::ConnectionType>(destinationType),
+            .nodeId = savedConnection.getProperty(IDs::destination_node).toString(),
+            .endpointId = savedConnection.getProperty(IDs::destination_endpoint).toString(),
+            .direction = electrosynth::EndpointType::Destination
+        };
+        connection.destinationSlot = savedConnection.getProperty(IDs::destination_slot, -1);
+        connection.amount = savedConnection.getProperty(IDs::amount, 1.0f);
+        connection.bipolar = savedConnection.getProperty(IDs::bipolar, false);
+        connection.bypass = savedConnection.getProperty(IDs::bypass, false);
+        connection.stereo = savedConnection.getProperty(IDs::stereo, false);
+        if (connection.isValid())
+            pendingGraphConnections_.push_back(std::move(connection));
+    }
+
     pauseProcessing(true);
-    engine_->allSoundsOff();
-    tree.copyPropertiesAndChildrenFrom(state, nullptr);
+    if (engine_ != nullptr) {
+        engine_->allSoundsOff();
+        const auto existingConnections = engine_->getConnections();
+        for (const auto& connection : existingConnections)
+            engine_->disconnectGraphConnection(connection.id);
+    }
+
+    tree.copyPropertiesFrom(savedState, nullptr);
+
+    auto copyContainer = [] (juce::ValueTree destination,
+                             const juce::ValueTree& source) {
+        if (destination.isValid() && source.isValid())
+            destination.copyPropertiesAndChildrenFrom(source, nullptr);
+    };
+
+    const auto currentChains = tree.getChildWithName(IDs::CHAINS);
+    const auto savedChains = savedState.getChildWithName(IDs::CHAINS);
+    copyContainer(currentChains, savedChains);
+    for (int i = 0; i < currentChains.getNumChildren(); ++i) {
+        auto currentChain = currentChains.getChild(i);
+        const auto savedChain = savedChains.getChild(i);
+        if (!savedChain.isValid())
+            break;
+
+        if (processors_ != nullptr) {
+            for (auto* chain : processors_->objects) {
+                if (chain != nullptr && chain->state == currentChain && chain->router_ != nullptr) {
+                    juce::MemoryBlock routerData;
+                    chain->router_->getStateInformation(routerData);
+                    if (auto routerXml = juce::parseXML(routerData.toString())) {
+                        auto routerState = juce::ValueTree::fromXml(*routerXml);
+                        for (int propertyIndex = 0;
+                             propertyIndex < currentChain.getNumProperties();
+                             ++propertyIndex) {
+                            const auto propertyName = currentChain.getPropertyName(propertyIndex);
+                            if (routerState.hasProperty(propertyName))
+                                routerState.setProperty(propertyName,
+                                                        currentChain.getProperty(propertyName),
+                                                        nullptr);
+                        }
+
+                        if (auto restoredRouterXml = routerState.createXml())
+                            chowdsp::Serialization::deserialize<chowdsp::XMLSerializer>(
+                                std::move(restoredRouterXml), chain->router_->state_);
+                        chain->router_->synchronizeRoutingState();
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    copyContainer(tree.getChildWithName(IDs::MODULATORS),
+                  savedState.getChildWithName(IDs::MODULATORS));
+
+    for (int lane = 0; lane < 3; ++lane) {
+        auto currentLane = tree.getChildWithProperty(IDs::effect_lane, lane);
+        auto savedLane = savedState.getChildWithProperty(IDs::effect_lane, lane);
+        copyContainer(currentLane, savedLane);
+        if (currentLane.isValid() && engine_ != nullptr)
+            engine_->registerEffectLaneNodeId(lane, currentLane.getProperty(IDs::nodeID).toString());
+    }
+
+    auto currentMasterState = tree.getChildWithProperty(IDs::name, "master_voice");
+    const auto savedMasterState = savedState.getChildWithProperty(IDs::name, "master_voice");
+    copyContainer(currentMasterState, savedMasterState);
+
+    auto currentConnectionsState = tree.getChildWithName(IDs::GRAPH_CONNECTIONS);
+    if (savedState.getChildWithName(IDs::GRAPH_CONNECTIONS).isValid()) {
+        copyContainer(currentConnectionsState, savedState.getChildWithName(IDs::GRAPH_CONNECTIONS));
+        if (!currentConnectionsState.isValid())
+            tree.addChild(savedState.getChildWithName(IDs::GRAPH_CONNECTIONS).createCopy(), -1, nullptr);
+    } else if (currentConnectionsState.isValid()) {
+        tree.removeChild(currentConnectionsState, nullptr);
+    }
+
+    if (engine_ != nullptr && engine_->MasterVoiceEnvelopeProcessor != nullptr) {
+        auto& masterProcessor = *engine_->MasterVoiceEnvelopeProcessor;
+        if (currentMasterState.isValid()) {
+            if (auto masterXml = currentMasterState.createXml())
+                chowdsp::Serialization::deserialize<chowdsp::XMLSerializer>(masterXml, masterProcessor.state_);
+        } else {
+            tree.addChild(masterProcessor.state, -1, nullptr);
+        }
+    }
+
+    save_info_.clear();
+    for (const auto key : {"author", "comments", "style", "preset_name",
+                           "macro1", "macro2", "macro3", "macro4", "macro5",
+                           "macro6", "macro7", "macro8"})
+        if (savedState.hasProperty(juce::Identifier(key)))
+            save_info_[key] = savedState.getProperty(juce::Identifier(key)).toString();
+
+    drainProcessorInitQueue();
+    drainEffectOrderQueue();
+    DeleteThreadAction deleteAction;
+    while (processorDeleteQueue.try_dequeue(deleteAction))
+        deleteAction();
+    moduleGraphTopologyDirty_ = true;
+    if (engine_ != nullptr)
+        engine_->refreshModuleGraphTopology();
+    moduleGraphTopologyDirty_ = false;
+    const bool connectionsRestored = restorePendingGraphConnections();
     pauseProcessing(false);
-    //DBG("unpause processing");
-    if (tree.isValid())
-        return true;
-    return false;
+    return connectionsRestored;
+}
+
+bool SynthBase::loadFromValueTree(const ValueTree &state) {
+    return loadState(state);
 }
 
 bool SynthBase::loadFromFile(File preset, std::string &error) {
     //DBG("laoding from file");
-    if (!preset.exists())
+    if (!preset.exists()) {
+        error = "Preset file does not exist";
         return false;
+    }
 
     auto xml = juce::parseXML(preset);
     if (xml == nullptr) {
@@ -608,27 +855,23 @@ bool SynthBase::loadFromFile(File preset, std::string &error) {
         error = "Error converting XML to ValueTree";
         return false;
     }
-
-    SynthGuiInterface *gui_interface = getGuiInterface();
-
-    // clear everything and update the GUI
-    // if (gui_interface) {
-    //     gui_interface->updateFullGui();
-    //     gui_interface->notifyFresh();
-    // }
-
-    // load your new value tree and update the GUI
-    if (!loadFromValueTree(parsed_value_tree)) {
-        error = "Error Initializing ValueTree";
+    if (!parsed_value_tree.hasType(IDs::ELECTROSYNTH)) {
+        error = "File does not contain an ElectroSynth state";
         return false;
     }
+
+    SynthGuiInterface *gui_interface = getGuiInterface();
+    const bool loaded = loadState(parsed_value_tree);
+    if (!loaded)
+        error = "State loaded, but one or more graph connections could not be restored";
+    active_file_ = preset;
     if (gui_interface) {
         gui_interface->updateFullGui();
         gui_interface->notifyFresh();
     }
     //setPresetName(preset.getFileNameWithoutExtension());
 
-    return true;
+    return loaded;
 }
 
 bool SynthBase::saveToFile(File preset) {
@@ -641,16 +884,13 @@ bool SynthBase::saveToFile(File preset) {
     }
 
     setPresetName(preset.getFileNameWithoutExtension());
+    auto snapshot = createStateSnapshot();
+    auto xml = snapshot.createXml();
+    if (xml == nullptr || !preset.replaceWithText(xml->toString()))
+        return false;
 
-    SynthGuiInterface *gui_interface = getGuiInterface();
-    if (gui_interface)
-        gui_interface->notifyFresh();
-
-    //    if (preset.replaceWithText(saveToJson().dump())) {
-    //        active_file_ = preset;
-    //        return true;
-    //    }
-    return false;
+    active_file_ = preset;
+    return true;
 }
 
 bool SynthBase::saveToActiveFile() {

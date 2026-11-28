@@ -366,6 +366,8 @@ void SoundModuleSection::resized() {
 
 void SoundModuleSection::removeModule(ProcessorBase *newModule) {
     DBG("Remove module: " + newModule->state.getProperty(IDs::uuid).toString());
+    for (auto* listener : listeners_)
+        listener->willRemove();
 
     // decltype(module_sections)::iterator it;
     // {
