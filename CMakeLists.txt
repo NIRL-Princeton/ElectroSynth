@@ -124,8 +124,6 @@ add_library(SharedCode INTERFACE
         source/synthesis/framework/Modulators/ControlModuleProcessor.h
         modules/juce-toys/other/Smexoscope.cpp
         modules/juce-toys/other/Smexoscope.h
-        modules/juce-toys/other/WaveDisplay.cpp
-        modules/juce-toys/other/WaveDisplay.h
         modules/juce-toys/other/smex_defines.h
 
 
@@ -143,7 +141,6 @@ file(GLOB_RECURSE SourceFiles CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sou
 target_sources(SharedCode INTERFACE
         ${SourceFiles}
         modules/juce-toys/other/Smexoscope.cpp
-        modules/juce-toys/other/WaveDisplay.cpp
 )
 
 # Adds a BinaryData target for embedding assets into the binary
