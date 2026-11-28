@@ -1,0 +1,15 @@
+//
+// Created by Jeff Snyder on 11/28/26.
+//
+
+#ifndef ELECTORSYNTH_SMEX_DEFINES_H
+#define ELECTORSYNTH_SMEX_DEFINES_H
+
+#define BACK_WIDTH 825
+#define BACK_HEIGHT 300
+
+#define OSC_WIDTH 627
+#define OSC_HEIGHT 269
+#define OSC_CENTER (OSC_HEIGHT / 2)
+
+#endif //ELECTORSYNTH_SMEX_DEFINES_H

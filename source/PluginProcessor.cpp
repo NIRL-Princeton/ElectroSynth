@@ -75,6 +75,7 @@ void PluginProcessor::changeProgramName (int index, const juce::String& newName)
 void PluginProcessor::prepareToPlay (double sampleRate, int samplesPerBlock) {
     // Use this method as the place to do any pre-playback initialization that you need
     engine_->prepareToPlay(sampleRate, samplesPerBlock);
+    smexoscope.prepareToPlay(sampleRate);
     //engine_->processorGraph->setPlayConfigDetails (getMainBusNumInputChannels(),
     //                                                             getMainBusNumOutputChannels(),
      //                                                            sampleRate, samplesPerBlock);
@@ -134,6 +135,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         processAudio(&buffer, num_channels, samplesToProcess, sample_offset);
         sample_offset += samplesToProcess;
     }
+
+    if (buffer.getNumChannels() > 0)
+        smexoscope.process(buffer);
 }
 
 //==============================================================================

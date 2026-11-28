@@ -226,6 +226,9 @@ class LogoSection : public SynthSection {
     std::unique_ptr<LogoButton> logo_button_;
 };
 
+class Smexoscope;
+class OscilloscopeRenderer;
+
 class HeaderSection : public SynthSection, public LogoSection::Listener, public juce::TextEditor::Listener {
   public:
     class Listener {
@@ -245,6 +248,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     void paintBackground(Graphics& g) override;
     void resized() override;
     void reset() override;
+    void setSmexoscope(Smexoscope& scope);
 
     void buttonClicked(Button* clicked_button) override;
     void sliderValueChanged(Slider* slider) override;
@@ -281,6 +285,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     std::unique_ptr<OpenGlShapeButton> exit_temporary_button_;
     std::shared_ptr<OpenGlQuad> body_;
     std::unique_ptr<LogoSection> logo_section_;
+    std::shared_ptr<OscilloscopeRenderer> oscilloscope_renderer_;
     //Image background_image_;
     //std::unique_ptr<SynthButton> click_me;
    // juce::TextButton inspectButton { "Inspect the UI" };
@@ -288,4 +293,3 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     //std::unique_ptr<OpenGlToggleButton> inspectButton;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HeaderSection)
 };
-

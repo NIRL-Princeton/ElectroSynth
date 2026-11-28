@@ -16,6 +16,8 @@
 #include "synth_section.h"
 #include "value_tree_debugger.h"
 
+
+
 #include <functional>
 #include <utility>
 class AboutSection;
@@ -23,6 +25,7 @@ struct SynthGuiData;
 class HeaderSection;
 class MainSection;
 class MappingManager;
+class Smexoscope;
 
 namespace electrosynth{
     constexpr int kMinWindowWidth = 350;
@@ -110,9 +113,10 @@ public :
     std::map<std::string, SynthSlider*> getAllSliders() override;
     std::map<std::string, ConnectionButton*> getAllModulationButtons() override;
     void modulationChanged();
+    void setSmexoscope(Smexoscope& scope);
     juce::ScopedPointer<ValueTreeDebugger> valueTreeDebugger;
-    //a hack from me to tr
-    bool busyLoading_;
+
+
 
 private :
 

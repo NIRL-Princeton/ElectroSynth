@@ -62,6 +62,8 @@ SynthEditor::SynthEditor(bool use_gui) : SynthGuiInterface(this, use_gui) {
 
   if (use_gui) {
 
+      gui_->setSmexoscope(smexoscope_);
+
       // callback retrieves current output every time a message is sent
       gui_->setSelectedMidiOutputProvider([this]() -> juce::MidiOutput* {
             return deviceManager.getDefaultMidiOutput();
@@ -111,6 +113,7 @@ SynthEditor::~SynthEditor() {
 void SynthEditor::prepareToPlay(int buffer_size, double sample_rate) {
   //engine_->setSampleRate(sample_rate);
   engine_->prepareToPlay(sample_rate, buffer_size);
+  smexoscope_.prepareToPlay(sample_rate);
   midi_manager_->setSampleRate(sample_rate);
 }
 
@@ -129,6 +132,8 @@ void SynthEditor::getNextAudioBlock(const AudioSourceChannelInfo& buffer) {
 
     processMidi(midi_messages, 0, 0+num_samples);
     processAudio(buffer.buffer, electrosynth::kNumChannels, num_samples, 0);
+    if (buffer.buffer->getNumChannels() > 0)
+      smexoscope_.process(*buffer.buffer);
 
   AudioSampleBuffer& buff = *buffer.buffer;
 

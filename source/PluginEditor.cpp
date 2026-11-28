@@ -15,6 +15,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
 
     setLookAndFeel(DefaultLookAndFeel::instance());
     gui_->reset();
+    gui_->setSmexoscope(p.smexoscope);
     addAndMakeVisible(gui_.get());
 
     constrainer_.setMinimumSize(electrosynth::kMinWindowWidth, electrosynth::kMinWindowHeight);

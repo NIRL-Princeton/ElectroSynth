@@ -122,6 +122,11 @@ add_library(SharedCode INTERFACE
         source/synthesis/synth_engine/ModuleGraph.h
         source/synthesis/framework/Modulators/ControlModuleProcessor.cpp
         source/synthesis/framework/Modulators/ControlModuleProcessor.h
+        modules/juce-toys/other/Smexoscope.cpp
+        modules/juce-toys/other/Smexoscope.h
+        modules/juce-toys/other/WaveDisplay.cpp
+        modules/juce-toys/other/WaveDisplay.h
+        modules/juce-toys/other/smex_defines.h
 
 
 )
@@ -135,7 +140,11 @@ include(SharedCodeDefaults)
 # If you want to appease the CMake gods and avoid globs, manually add files like so:
 # set(SourceFiles Source/PluginEditor.h Source/PluginProcessor.h Source/PluginEditor.cpp Source/PluginProcessor.cpp)
 file(GLOB_RECURSE SourceFiles CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/source/*.h")
-target_sources(SharedCode INTERFACE ${SourceFiles})
+target_sources(SharedCode INTERFACE
+        ${SourceFiles}
+        modules/juce-toys/other/Smexoscope.cpp
+        modules/juce-toys/other/WaveDisplay.cpp
+)
 
 # Adds a BinaryData target for embedding assets into the binary
 include(Assets)

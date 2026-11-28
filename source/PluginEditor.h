@@ -5,7 +5,6 @@
 #include "synth_gui_interface.h"
 #include "border_bounds_constrainer.h"
 
-
 //==============================================================================
 class PluginEditor : public juce::AudioProcessorEditor, public SynthGuiInterface
 {

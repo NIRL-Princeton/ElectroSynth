@@ -35,8 +35,7 @@ using namespace leaf;
 
 FullInterface::FullInterface(SynthGuiData* synth_data) : SynthSection("full_interface"), width_(0), resized_width_(0),
     last_render_scale_(0.0f), display_scale_(1.0f), pixel_multiple_(1),unsupported_(false), animate_(true), enable_redo_background_(true),
-    open_gl_(open_gl_context_), data(synth_data) {
-    busyLoading_ = false;
+    open_gl_(open_gl_context_), data(synth_data)    {
     full_screen_section_ = nullptr;
     Skin default_skin;
     default_skin.copyValuesToLookAndFeel(DefaultLookAndFeel::instance());
@@ -60,6 +59,7 @@ FullInterface::FullInterface(SynthGuiData* synth_data) : SynthSection("full_inte
     header_ = std::make_unique<HeaderSection>();
     addSubSection(header_.get());
     header_->addListener(this);
+
     //inspectButton = std::make_unique<OpenGlToggleButton>("Inspect the UI");
 //    addAndMakeVisible(inspectButton.get());
 //    addOpenGlComponent(inspectButton->getGlComponent());
@@ -113,6 +113,10 @@ FullInterface::FullInterface(SynthGuiData* synth_data) : SynthSection("full_inte
     ///startTimer(100);
     valueTreeDebugger = new ValueTreeDebugger (synth_data->tree);
 
+}
+
+void FullInterface::setSmexoscope(Smexoscope& scope) {
+    header_->setSmexoscope(scope);
 }
 
 //FullInterface::FullInterface() : SynthSection("EMPTY"), open_gl_(open_gl_context_) {
@@ -273,7 +277,7 @@ void FullInterface::resized() {
     resized_width_ = getWidth();
 
     juce::ScopedLock lock(open_gl_critical_section_);
-    static constexpr int kTopHeight = 48;
+    static constexpr int kTopHeight = 58;
 
 //   if (effects_interface_ == nullptr)
 //       return;
@@ -762,6 +766,3 @@ std::map<std::string, SynthSlider*> FullInterface::getAllSliders(){
 std::map<std::string, ConnectionButton*> FullInterface::getAllModulationButtons(){
     return main_->getAllModulationButtons();
 }
-
-
-

@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-
+#include "../../modules/juce-toys/other/Smexoscope.h"
 #include "synth_base.h"
 #if (MSVC)
 #include "ipps.h"
@@ -42,7 +42,7 @@ public:
     void pauseProcessing(bool pause) override;
     SynthGuiInterface* getGuiInterface() override;
     double current_time_;
-
+    Smexoscope smexoscope;
 
 private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginProcessor)

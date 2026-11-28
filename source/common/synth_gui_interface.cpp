@@ -137,8 +137,6 @@ bool SynthGuiInterface::loadFromFile(juce::File preset, std::string &error) {
 
     if (gui_ == nullptr)
         return getSynth()->loadFromFile(preset, error);
-
-    juce::ScopedValueSetter<bool> loadingGuard(gui_->busyLoading_, true);
     return getSynth()->loadFromFile(preset, error);
 
 }

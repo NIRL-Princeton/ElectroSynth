@@ -19,6 +19,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "synth_base.h"
 #include "synth_gui_interface.h"
+#include "../../modules/juce-toys/other/Smexoscope.h"
 
 //#include <melatonin_perfetto/melatonin_perfetto.h>
 //class SynthComputerKeyboard;
@@ -87,9 +88,9 @@ class SynthEditor : public AudioAppComponent, public SynthBase, public SynthGuiI
     std::unique_ptr<MainMenuModel> menuModel;
     CriticalSection critical_section_;
     double current_time_;
+    Smexoscope smexoscope_;
 #if PERFETTO
     std::unique_ptr<perfetto::TracingSession> tracingSession;
 #endif
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SynthEditor)
 };
-
