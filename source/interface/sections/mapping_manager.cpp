@@ -1292,6 +1292,15 @@ void MappingManager::invalidateComponentState()
 {
     ScopedLock lock(open_gl_critical_section_);
     component_state_ready_.store(false, std::memory_order_release);
+    current_source_ = nullptr;
+    current_modulator_ = nullptr;
+    current_quad_.setTargetComponent(this);
+    current_quad_.setAlpha(0.0f, true);
+    dragging_ = false;
+    endpoint_drag_source_.reset();
+    endpoint_drag_source_component_ = nullptr;
+    drag_icon_.setVisible(false);
+    destinations_->setVisible(false);
     scheduleComponentUpdate();
 }
 
@@ -1414,6 +1423,10 @@ void MappingManager::componentAdded() {
         all_destinations_.clear();
         modulation_buttons_.clear();
         callout_buttons_.clear();
+        editing_rotary_amount_quad_.setTargetComponent(this);
+        editing_rotary_amount_quad_.setAlpha(0.0f, true);
+        editing_linear_amount_quad_.setTargetComponent(this);
+        editing_linear_amount_quad_.setAlpha(0.0f, true);
         meter_lookup_.clear();
         num_linear_meters.clear();
         num_rotary_meters.clear();
@@ -2143,8 +2156,10 @@ void MappingManager::drawCurrentSource(OpenGlWrapper& open_gl) {
       current_quad_.setColor(mod_button->getSourceColor());
     current_quad_.setAlpha(1.0f);
   }
-  else
-    current_quad_.setAlpha(0.0f);
+  else {
+    current_quad_.setTargetComponent(this);
+    current_quad_.setAlpha(0.0f, true);
+  }
 
   current_quad_.setThickness(dragging_ ? 3.0f : 1.0f);
   current_quad_.render(open_gl, true);

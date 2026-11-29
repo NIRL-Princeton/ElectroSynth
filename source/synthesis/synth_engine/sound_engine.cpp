@@ -66,6 +66,10 @@ namespace electrosynth
         LEAF_init (&leaf, 44100.0f, memory, 536870912);
         //processors.push_back(std::make_shared<OscillatorModuleProcessor> (&leaf));
         //SoundEngine::init();
+        //
+        //
+        //need to clear on allocation or things like delay lines and string models will make popping sounds.
+        leaf.clearOnAllocation = 1;
         LEAF_setErrorCallback(&leaf, LEAF_errorCallback);
         tSimplePoly_create (&leaf.mempool, &voiceHandler.voices);
         tSimplePoly_init (&leaf, voiceHandler.voices, MAX_NUM_VOICES);
@@ -205,8 +209,7 @@ namespace electrosynth
                 continue;
 
             auto& moduleRuntime = *runtimeConnection.state;
-            if (moduleRuntime.source == nullptr
-                || moduleRuntime.destination == nullptr
+            if (moduleRuntime.destination == nullptr
                 || moduleRuntime.destinationParamIndex < 0)
                 continue;
 

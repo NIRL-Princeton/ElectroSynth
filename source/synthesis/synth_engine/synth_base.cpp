@@ -38,7 +38,12 @@
 #include <algorithm>
 #include <iterator>
 
+namespace {
+const juce::Identifier masterVolumeProperty{"master_volume"};
+}
+
 SynthBase::SynthBase(AudioDeviceManager *deviceManager) : tree(ValueTree(IDs::ELECTROSYNTH)), manager(deviceManager) {
+    tree.setProperty(masterVolumeProperty, 1.0f, nullptr);
     tree.addChild(juce::ValueTree{IDs::CHAINS}, -1, nullptr);
     tree.addChild(juce::ValueTree{IDs::MODULATORS}, -1, nullptr);
     juce::ValueTree effect1{IDs::EFFECTS};
@@ -77,6 +82,12 @@ SynthBase::SynthBase(AudioDeviceManager *deviceManager) : tree(ValueTree(IDs::EL
     tree.appendChild(engine_->MasterVoiceEnvelopeProcessor->state, nullptr);
     tree.addListener(this);
     startTimerHz(60);
+}
+
+void SynthBase::setMasterVolume(float volume) {
+    const float clampedVolume = juce::jlimit(0.0f, 1.0f, volume);
+    master_volume_.store(clampedVolume, std::memory_order_relaxed);
+    tree.setProperty(masterVolumeProperty, clampedVolume, nullptr);
 }
 
 SynthBase::~SynthBase() {
@@ -918,14 +929,20 @@ void SynthBase::refreshModuleGraphTopologyIfNeeded() {
 void SynthBase::processAudio(AudioSampleBuffer *buffer, int channels, int samples, int offset)
 {
     engine_->process(*buffer, channels, samples, offset);
-    //writeAudio(buffer, channels, samples, offset);
+    applyMasterVolume(*buffer, channels, samples, offset);
 }
 
 void SynthBase::processAudioAndMidi(juce::AudioBuffer<float> &audio_buffer, juce::MidiBuffer &midi_buffer)
 //, int channels, int samples, int offset, int start_sample = 0, int end_sample = 0)
 {
     engine_->process(audio_buffer, midi_buffer);
-    //melatonin::printSparkline(audio_buffer);
+    applyMasterVolume(audio_buffer, audio_buffer.getNumChannels(), audio_buffer.getNumSamples(), 0);
+}
+
+void SynthBase::applyMasterVolume(juce::AudioBuffer<float>& buffer, int channels, int samples, int offset) {
+    const float volume = master_volume_.load(std::memory_order_relaxed);
+    for (int channel = 0; channel < channels; ++channel)
+        buffer.applyGain(channel, offset, samples, volume);
 }
 
 void SynthBase::processAudioWithInput(AudioSampleBuffer *buffer, const float *input_buffer,
@@ -937,6 +954,7 @@ void SynthBase::processAudioWithInput(AudioSampleBuffer *buffer, const float *in
 void SynthBase::writeAudio(AudioSampleBuffer *buffer, int channels, int samples, int offset) {
     //const float* engine_output = (const float*)engine_->output(0)->buffer;
     /* get output of engine here */
+    applyMasterVolume(*buffer, channels, samples, offset);
     for (int channel = 0; channel < channels; ++channel) {
         float *channel_data = buffer->getWritePointer(channel, offset);
         //this line actually sends audio to the JUCE AudioSamplerBuffer to get audio out of the plugin
@@ -1370,6 +1388,11 @@ void SynthBase::timerCallback() {
     // }
 }
 void SynthBase::valueTreePropertyChanged(ValueTree &treeWhosePropertyHasChanged, const Identifier &property) {
+    if (property == masterVolumeProperty)
+        master_volume_.store(juce::jlimit(0.0f, 1.0f,
+                                         static_cast<float>(treeWhosePropertyHasChanged.getProperty(property, 1.0f))),
+                             std::memory_order_relaxed);
+
     if ( property == IDs::sync) {
         if (treeWhosePropertyHasChanged.getProperty(property) == juce::var{1}) {
             tree.getChildWithName(IDs::CHAINS).setProperty(IDs::sync,1,nullptr);

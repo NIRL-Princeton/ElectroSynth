@@ -609,7 +609,10 @@ void ModulationModuleSection::moduleAdded(ModulatorBase *newModule) {
     if (modulation_manager != nullptr && mod_button->hasEndpoint())
         modulation_manager->registerEndpoint(*mod_button);
 
-    addOpenGlComponent(std::static_pointer_cast<OpenGlImageComponent>(mod_button));
+    {
+        juce::ScopedLock lock(open_gl_critical_section_);
+        addOpenGlComponent(std::static_pointer_cast<OpenGlImageComponent>(mod_button));
+    }
     selected_tab_ = static_cast<int>(module_sections.size()) - 1;
     updateTabs();
 

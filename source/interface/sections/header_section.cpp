@@ -105,6 +105,25 @@ private:
     std::unique_ptr<juce::OpenGLShaderProgram::Uniform> color_;
 };
 
+namespace {
+class MasterVolumeSlider : public SynthSlider {
+public:
+    using SynthSlider::SynthSlider;
+
+    juce::Colour getSelectedColor() const override {
+        return findColour(Skin::kWidgetPrimary1, true);
+    }
+
+    juce::Colour getUnselectedColor() const override {
+        return findColour(Skin::kWidgetBackground, true);
+    }
+
+    juce::Colour getThumbColor() const override {
+        return findColour(Skin::kBodyText, true);
+    }
+};
+}
+
 HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0), body_(new OpenGlQuad(Shaders::kRoundedRectangleFragment)) {
 
     addOpenGlComponent(body_);
@@ -115,6 +134,14 @@ HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0),
     audioSettingsButton->addListener(this);
     audioSettingsButton->setLookAndFeel(TextLookAndFeel::instance());
     audioSettingsButton->setButtonText("Audio/MIDI Settings");
+
+    master_volume_slider_ = std::make_unique<MasterVolumeSlider>("master_volume");
+    master_volume_slider_->setSliderStyle(juce::Slider::LinearBar);
+    master_volume_slider_->setRange(0.0, 1.0, 0.01);
+    master_volume_slider_->setDoubleClickReturnValue(true, 1.0);
+    master_volume_slider_->setScrollWheelEnabled(false);
+    master_volume_slider_->setTooltip("Master volume");
+    addSlider(master_volume_slider_.get(), true, true);
 
     sendToDeviceButton = std::make_unique<OpenGlTextButton>("header_send");
     addOpenGlComponent(sendToDeviceButton->getGlComponent());
@@ -159,6 +186,8 @@ HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0),
 void HeaderSection::paintBackground(Graphics& g) {
   paintContainer(g);
   g.setColour(findColour(Skin::kBody, true));
+  g.setColour(findColour(Skin::kBodyText, true));
+  g.drawText("MASTER", master_volume_label_bounds_, juce::Justification::centred, false);
   // paintChildrenBackgrounds(g);
   g.saveState();
   g.restoreState();
@@ -174,6 +203,14 @@ void HeaderSection::resized() {
     bounds.removeFromLeft (Skin::kLargePadding);
     audioSettingsButton->setBounds(bounds.removeFromLeft (150 * ratio).withHeight (30 * ratio).withY(getLocalBounds().getHeight()/4));
 
+    bounds.removeFromLeft(Skin::kLargePadding);
+    auto volume_bounds = bounds.removeFromLeft(210 * ratio);
+    master_volume_label_bounds_ = volume_bounds.removeFromLeft(50 * ratio)
+                                      .withHeight(30 * ratio)
+                                      .withY(getLocalBounds().getHeight() / 4);
+    master_volume_slider_->setBounds(volume_bounds.withHeight(30 * ratio)
+                                                 .withY((getLocalBounds().getHeight() - 30 * ratio) / 2));
+
     bounds.removeFromRight (Skin::kLargePadding);
     sendToDeviceButton->setBounds(bounds.removeFromRight (120 * ratio).withHeight (30 * ratio).withY(getLocalBounds().getHeight()/4));
 
@@ -185,7 +222,7 @@ void HeaderSection::resized() {
 
     if (oscilloscope_renderer_ != nullptr) {
         const int display_height = std::min(getHeight() - 8 * ratio, 40 * ratio);
-        const int display_x = audioSettingsButton->getRight() + Skin::kLargePadding;
+        const int display_x = master_volume_slider_->getRight() + Skin::kLargePadding;
         const int display_right = sendToDeviceTextEditor->getX() - Skin::kLargePadding;
         const int display_width = std::max(0, display_right - display_x);
         const bool display_visible = display_width >= 100 * ratio && display_height > 0;
@@ -204,6 +241,10 @@ void HeaderSection::setSmexoscope(Smexoscope& scope) {
 }
 
 void HeaderSection::reset() {
+}
+
+void HeaderSection::setMasterVolume(float volume) {
+    master_volume_slider_->setValue(volume, juce::dontSendNotification);
 }
 
 static juce::String ensureASCIIOnly(juce::String name)
@@ -306,6 +347,9 @@ void HeaderSection::buttonClicked(Button* clicked_button) {
 }
 
 void HeaderSection::sliderValueChanged(Slider* slider) {
-
+    if (slider == master_volume_slider_.get()) {
+        for (Listener* listener : listeners_)
+            listener->masterVolumeChanged(static_cast<float>(slider->getValue()));
+    }
     SynthSection::sliderValueChanged(slider);
 }

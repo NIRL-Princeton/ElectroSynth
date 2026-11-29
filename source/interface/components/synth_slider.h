@@ -75,6 +75,7 @@ class OpenGlSlider : public juce::Slider {
         //image_component_.setBounds(getLocalBounds());
       setColors();
       setSliderDisplayValues();
+      redoImage();
     }
       
     virtual void valueChanged() override {

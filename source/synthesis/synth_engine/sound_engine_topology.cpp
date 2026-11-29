@@ -32,6 +32,122 @@ namespace electrosynth
             retiredModulationStates_.end());
     }
 
+    static juce::String getModulationDestinationKey(const juce::String& destination, int paramIndex)
+    {
+        return destination + "#" + juce::String(paramIndex);
+    }
+
+    void SoundEngine::rebuildModulationMappings()
+    {
+        for (auto& [_, state] : modulationStates_)
+            if (state != nullptr)
+                retiredModulationStates_.push_back(std::move(state));
+        modulationStates_.clear();
+
+        for (const auto& [_, input] : modulationInputs_)
+        {
+            if (input == nullptr || input->destination == nullptr || input->destinationParamIndex < 0)
+                continue;
+
+            const auto key = getModulationDestinationKey(input->record.destination.endpointId,
+                                                         input->destinationParamIndex);
+            auto& state = modulationStates_[key];
+            if (state == nullptr)
+                state = std::make_shared<ModulationRuntimeState>();
+            state->destination = input->destination;
+            state->destinationParamIndex = input->destinationParamIndex;
+            state->inputs.push_back(input);
+        }
+
+        for (const auto& [_, state] : modulationStates_)
+        {
+            for (auto& mapping : state->mapping)
+                tMapping_init(&mapping, &leaf);
+
+            for (const auto& input : state->inputs)
+            {
+                if (input->source == nullptr)
+                    continue;
+
+                for (int voice = 0; voice < MAX_NUM_VOICES; ++voice)
+                {
+                    if (!juce::isPositiveAndBelow(voice, static_cast<int>(input->source->size()))
+                        || !juce::isPositiveAndBelow(voice, static_cast<int>(state->destination->size())))
+                        continue;
+
+                    auto* sourceModule = input->source->at(voice);
+                    auto* destinationModule = state->destination->at(voice);
+                    auto* voiceMapping = state->mapping[voice];
+                    if (sourceModule == nullptr || destinationModule == nullptr || voiceMapping == nullptr)
+                        continue;
+
+                    auto* destinationValue = destinationModule->params[state->destinationParamIndex];
+                    if (destinationValue == nullptr)
+                        continue;
+
+                    if (voiceMapping->numUsedSources >= MAX_NUM_SOURCES)
+                    {
+                        DBG("Cannot add modulation source: destination has reached its source limit.");
+                        break;
+                    }
+
+                    tMappingAdd_(voiceMapping,
+                                 &sourceModule->outputs[0],
+                                 sourceModule->uniqueID,
+                                 destinationValue,
+                                 destinationModule->uniqueID,
+                                 state->destinationParamIndex,
+                                 destinationModule,
+                                 &leaf,
+                                 &input->scalingValue);
+                }
+            }
+        }
+    }
+
+    bool SoundEngine::addModulationInput(const electrosynth::ConnectionRecord& record,
+                                         std::array<ModuleHeader*, MAX_NUM_VOICES>* source,
+                                         std::array<ModuleHeader*, MAX_NUM_VOICES>* destination,
+                                         int destinationParamIndex)
+    {
+        if (source == nullptr || destination == nullptr || destinationParamIndex < 0)
+        {
+            moduleGraph_->disconnect(record.id);
+            rebuildRuntimeTopologySnapshot();
+            return false;
+        }
+
+        const auto key = getModulationDestinationKey(record.destination.endpointId, destinationParamIndex);
+        const auto existingCount = std::count_if(modulationInputs_.begin(), modulationInputs_.end(),
+            [&key](const auto& entry)
+            {
+                const auto& input = entry.second;
+                return input != nullptr
+                    && getModulationDestinationKey(input->record.destination.endpointId,
+                                                   input->destinationParamIndex) == key;
+            });
+        if (existingCount >= MAX_NUM_SOURCES)
+        {
+            DBG("Cannot add modulation source: destination has reached its source limit.");
+            moduleGraph_->disconnect(record.id);
+            rebuildRuntimeTopologySnapshot();
+            return false;
+        }
+
+        auto input = std::make_shared<ModulationInputState>();
+        input->record = record;
+        input->source = source;
+        input->destination = destination;
+        input->destinationParamIndex = destinationParamIndex;
+        input->scalingValue.store(record.amount, std::memory_order_relaxed);
+        modulationInputs_[record.id] = std::move(input);
+
+        rebuildModulationMappings();
+        rebuildRuntimeTopologySnapshot();
+        collectRetiredModulationStates();
+        return true;
+    }
+
     static std::string getConnectionKey(const juce::String& sourceNodeId,
                                         const juce::String& destinationNodeId)
     {
@@ -342,30 +458,23 @@ namespace electrosynth
     void SoundEngine::rebuildRuntimeTopologySnapshot()
     {
         auto snapshot = std::make_shared<RuntimeTopologySnapshot>();
+        snapshot->modulationConnections.reserve(modulationStates_.size());
+        for (const auto& [_, state] : modulationStates_)
+        {
+            if (state != nullptr)
+                snapshot->modulationConnections.push_back({state, 1.0f});
+        }
 
         if (moduleGraph_ != nullptr)
         {
             snapshot->audioConnections.reserve(moduleGraph_->getConnections().size());
-            snapshot->modulationConnections.reserve(moduleGraph_->getConnections().size());
             for (const auto& connection : moduleGraph_->getConnections())
             {
                 if (!connection.isValid())
                     continue;
 
                 if (connection.type == electrosynth::ConnectionType::Modulation)
-                {
-                    const auto stateIt = modulationStates_.find(connection.id);
-                    if (stateIt != modulationStates_.end() && stateIt->second != nullptr)
-                    {
-                        stateIt->second->record = connection;
-                        stateIt->second->scalingValue.store(connection.amount, std::memory_order_relaxed);
-                        snapshot->modulationConnections.push_back({
-                            stateIt->second,
-                            connection.amount
-                        });
-                    }
                     continue;
-                }
 
                 if (connection.type != electrosynth::ConnectionType::Audio)
                     continue;
@@ -471,68 +580,17 @@ namespace electrosynth
         if (connection.type != electrosynth::ConnectionType::Modulation)
             return true;
 
-        auto& statePtr = modulationStates_[connection.id];
-        if (statePtr == nullptr)
-            statePtr = std::make_shared<ModulationRuntimeState>();
-        auto& state = *statePtr;
-        state.record = connection;
-        state.scalingValue.store(connection.amount, std::memory_order_relaxed);
-
-        state.source = nullptr;
+        std::array<ModuleHeader*, MAX_NUM_VOICES>* source = nullptr;
         if (auto* sourceModule = getModuleByNodeId(connection.source.nodeId))
-            state.source = sourceModule->procArray;
+            source = sourceModule->procArray;
 
-        if (state.source == nullptr)
-        {
-            state.source = getLEAFProcessorModulator(connection.source.endpointId.toStdString());
-        }
+        if (source == nullptr)
+            source = getLEAFProcessorModulator(connection.source.endpointId.toStdString());
 
-        std::tie(state.destination, state.destinationParamIndex) = getParameterInfo(connection.destination.endpointId.toStdString());
+        auto [destination, destinationParamIndex] =
+            getParameterInfo(connection.destination.endpointId.toStdString());
 
-        if (state.source == nullptr || state.destination == nullptr || state.destinationParamIndex < 0)
-        {
-            moduleGraph_->disconnect(connection.id);
-            retiredModulationStates_.push_back(std::move(statePtr));
-            modulationStates_.erase(connection.id);
-            rebuildRuntimeTopologySnapshot();
-            collectRetiredModulationStates();
-            return false;
-        }
-
-        for (int voice = 0; voice < MAX_NUM_VOICES; ++voice)
-        {
-            if (state.mapping[voice] == nullptr)
-                tMapping_init(&state.mapping[voice], &leaf);
-
-            auto* voice_mapping = state.mapping[voice];
-            if (voice_mapping == nullptr
-                || !juce::isPositiveAndBelow(voice, static_cast<int>(state.source->size()))
-                || !juce::isPositiveAndBelow(voice, static_cast<int>(state.destination->size())))
-                continue;
-
-            auto* sourceModule = state.source->at(voice);
-            auto* destinationModule = state.destination->at(voice);
-            if (sourceModule == nullptr || destinationModule == nullptr)
-                continue;
-
-            auto* destValue = destinationModule->params[state.destinationParamIndex];
-            if (destValue == nullptr)
-                continue;
-
-            tMappingAdd_(voice_mapping,
-                &sourceModule->outputs[0],
-                sourceModule->uniqueID,
-                destValue,
-                destinationModule->uniqueID,
-                state.destinationParamIndex,
-                destinationModule,
-                &leaf,
-                &state.scalingValue);
-        }
-
-        rebuildRuntimeTopologySnapshot();
-        collectRetiredModulationStates();
-        return true;
+        return addModulationInput(connection, source, destination, destinationParamIndex);
     }
 
     bool SoundEngine::updateGraphConnection(const electrosynth::ConnectionRecord& connection)
@@ -542,11 +600,11 @@ namespace electrosynth
 
         if (connection.type == electrosynth::ConnectionType::Modulation)
         {
-            auto stateIt = modulationStates_.find(connection.id);
-            if (stateIt != modulationStates_.end() && stateIt->second != nullptr)
+            auto inputIt = modulationInputs_.find(connection.id);
+            if (inputIt != modulationInputs_.end() && inputIt->second != nullptr)
             {
-                stateIt->second->record = connection;
-                stateIt->second->scalingValue.store(connection.amount, std::memory_order_relaxed);
+                inputIt->second->record = connection;
+                inputIt->second->scalingValue.store(connection.amount, std::memory_order_relaxed);
             }
         }
 
@@ -575,33 +633,31 @@ namespace electrosynth
                 {
                     return connection.id != targetConnection->id
                         && connection.type == targetConnection->type
-                        && connection.destination.endpointId == targetConnection->destination.endpointId
-                        && connection.destinationSlot == targetConnection->destinationSlot;
+                        && connection.destination.endpointId == targetConnection->destination.endpointId;
                 });
 
-        auto stateIt = modulationStates_.find(connectionId);
-        if (stateIt != modulationStates_.end() && stateIt->second != nullptr)
+        auto inputIt = modulationInputs_.find(connectionId);
+        if (inputIt != modulationInputs_.end() && inputIt->second != nullptr)
         {
-            auto& state = *stateIt->second;
-            for (auto* mapping : state.mapping)
+            const auto key = getModulationDestinationKey(inputIt->second->record.destination.endpointId,
+                                                         inputIt->second->destinationParamIndex);
+            const auto groupIt = modulationStates_.find(key);
+            if (!otherConnectionStillDrivesDestination && groupIt != modulationStates_.end())
             {
-                if (mapping == nullptr)
-                    continue;
-
-                if (!otherConnectionStillDrivesDestination
-                    && mapping->destObject != nullptr
-                    && mapping->initialVal != nullptr
-                    && mapping->paramID < 255)
+                for (auto* mapping : groupIt->second->mapping)
                 {
-                    leaf::tMapping_setParameter(mapping->destObject, mapping->paramID, *mapping->initialVal);
+                    if (mapping != nullptr
+                        && mapping->destObject != nullptr
+                        && mapping->initialVal != nullptr
+                        && mapping->paramID < 255)
+                        leaf::tMapping_setParameter(mapping->destObject, mapping->paramID, *mapping->initialVal);
                 }
-
             }
-            retiredModulationStates_.push_back(std::move(stateIt->second));
-            modulationStates_.erase(stateIt);
+            modulationInputs_.erase(inputIt);
         }
 
         moduleGraph_->disconnect(connectionId);
+        rebuildModulationMappings();
         rebuildRuntimeTopologySnapshot();
         collectRetiredModulationStates();
 
@@ -640,60 +696,7 @@ namespace electrosynth
         if (!moduleGraph_->connect(record))
             return;
 
-        auto& statePtr = modulationStates_[record.id];
-        if (statePtr == nullptr)
-            statePtr = std::make_shared<ModulationRuntimeState>();
-        auto& state = *statePtr;
-        state.record = record;
-        state.scalingValue.store(record.amount, std::memory_order_relaxed);
-        state.source = change._source;
-        state.destination = change._dest;
-        state.destinationParamIndex = change.dest_param_index;
-
-        if (state.source == nullptr || state.destination == nullptr || state.destinationParamIndex < 0)
-        {
-            moduleGraph_->disconnect(record.id);
-            retiredModulationStates_.push_back(std::move(statePtr));
-            modulationStates_.erase(record.id);
-            rebuildRuntimeTopologySnapshot();
-            collectRetiredModulationStates();
-            return;
-        }
-
-        for (int voice = 0; voice < MAX_NUM_VOICES; ++voice)
-        {
-            if (state.mapping[voice] == nullptr)
-                tMapping_init(&state.mapping[voice], &leaf);
-
-            auto* voice_mapping = state.mapping[voice];
-            if (voice_mapping == nullptr
-                || !juce::isPositiveAndBelow(voice, static_cast<int>(state.source->size()))
-                || !juce::isPositiveAndBelow(voice, static_cast<int>(state.destination->size())))
-                continue;
-
-            auto* sourceModule = state.source->at(voice);
-            auto* destinationModule = state.destination->at(voice);
-            if (sourceModule == nullptr || destinationModule == nullptr)
-                continue;
-
-            auto* destValue = destinationModule->params[state.destinationParamIndex];
-            if (destValue == nullptr)
-                continue;
-            tMappingAdd_(
-                voice_mapping,
-                &sourceModule->outputs[0],
-                sourceModule->uniqueID,
-                destValue,
-                destinationModule->uniqueID,
-                state.destinationParamIndex,
-                destinationModule,
-                &leaf,
-                &state.scalingValue
-            );
-        }
-
-        rebuildRuntimeTopologySnapshot();
-        collectRetiredModulationStates();
+        addModulationInput(record, change._source, change._dest, change.dest_param_index);
         DBG("added new modulation");
     }
 
@@ -702,20 +705,6 @@ namespace electrosynth
         if (change.connection == nullptr)
             return;
 
-        const auto connectionId = juce::String(change.connection->uuid);
-        if (moduleGraph_ != nullptr)
-            moduleGraph_->disconnect(connectionId);
-
-        auto stateIt = modulationStates_.find(connectionId);
-        if (stateIt == modulationStates_.end() || stateIt->second == nullptr)
-        {
-            rebuildRuntimeTopologySnapshot();
-            return;
-        }
-
-        retiredModulationStates_.push_back(std::move(stateIt->second));
-        modulationStates_.erase(stateIt);
-        rebuildRuntimeTopologySnapshot();
-        collectRetiredModulationStates();
+        disconnectGraphConnection(juce::String(change.connection->uuid));
     }
 }

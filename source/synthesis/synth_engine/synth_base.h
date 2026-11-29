@@ -255,6 +255,8 @@ public:
 
     juce::ValueTree tree;
     juce::UndoManager um;
+    void setMasterVolume(float volume);
+    float getMasterVolume() const noexcept { return master_volume_.load(std::memory_order_relaxed); }
     std::unique_ptr<ChainList<ProcessorBase> > processors_;
     std::unique_ptr<ModuleList<ModulatorBase> > modulators_;
     std::unique_ptr<EffectList> effects_0;
@@ -307,6 +309,7 @@ protected:
     void processAudio(juce::AudioSampleBuffer *buffer, int channels, int samples, int offset);
 
     void processAudioAndMidi(juce::AudioBuffer<float> &audio_buffer, juce::MidiBuffer &midi_buffer);
+    void applyMasterVolume(juce::AudioBuffer<float>& buffer, int channels, int samples, int offset);
 
     // , int channels, int samples, int offset, int start_sample = 0, int end_sample = 0);
     void processAudioWithInput(juce::AudioSampleBuffer *buffer, const float *input_buffer,
@@ -334,6 +337,7 @@ protected:
     float memory_reset_period_;
     float memory_input_offset_;
     int memory_index_;
+    std::atomic<float> master_volume_{1.0f};
 
 
     std::map<std::string, String> save_info_;

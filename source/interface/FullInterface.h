@@ -61,6 +61,7 @@ public :
     void sendToDeviceRequested() override;
     void sendToDeviceStringChanged(const juce::String& device) override;
     void sendToDevicePresetNumberChanged(const int presetNumber) override;
+    void masterVolumeChanged(float volume) override;
     void setSelectedMidiOutputProvider(std::function<juce::MidiOutput*()> provider);
     bool sendMidiBufferToSelectedOutput(const juce::MidiBuffer& midi_messages);
     void repaintChildBackground(SynthSection* child);

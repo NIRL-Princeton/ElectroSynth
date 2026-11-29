@@ -405,29 +405,20 @@ void SynthSection::destroyOpenGlComponents(juce::OpenGLContext& open_gl) {
 
 void SynthSection::destroyOpenGlComponent(OpenGlComponent const& open_gl_component, OpenGLContext& open_gl)
 {
-    //moves the component to the end of the array
-    //erases it from the vector
-    //const MessageManagerLock mmLock;
-    auto new_logical_end = std::remove_if(open_gl_components_.begin(), open_gl_components_.end(), [&](std::shared_ptr<OpenGlComponent> const& p)
+    const auto component_it = std::find_if(open_gl_components_.begin(), open_gl_components_.end(), [&](const auto& component)
     {
-        return *p == open_gl_component;
+        return component != nullptr && *component == open_gl_component;
     });
-    if (new_logical_end == open_gl_components_.end())
+    if (component_it == open_gl_components_.end())
         return;
-//    //calls destroy function
-//    new_logical_end->get()->destroy(open_gl);
-//
-  ////copy to a shared ptr that we will then pass to the message thread
-    std::shared_ptr<OpenGlComponent> component = *new_logical_end;
+
+    auto component = *component_it;
     component->destroy(open_gl);
-    //remove from components render thread so that isVisible() doesn't get called
-    // on the render thread
-    // while it's being deleted on the message thread
-    open_gl_components_.erase(new_logical_end, open_gl_components_.end());
+    open_gl_components_.erase(component_it);
     juce::MessageManager::callAsync(
       [component, this]()mutable {
         component.reset();
-      });;
+      });
 }
 
 void SynthSection::sliderValueChanged(Slider* moved_slider) {

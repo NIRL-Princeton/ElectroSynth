@@ -57,6 +57,7 @@ FullInterface::FullInterface(SynthGuiData* synth_data) : SynthSection("full_inte
 
 
     header_ = std::make_unique<HeaderSection>();
+    header_->setMasterVolume(synth_data->synth->getMasterVolume());
     addSubSection(header_.get());
     header_->addListener(this);
 
@@ -368,6 +369,11 @@ void FullInterface::sendToDeviceStringChanged(const juce::String& deviceString)
     DBG("DEVICE STRING: |" + send_to_device_name_ + "|");
 }
 
+void FullInterface::masterVolumeChanged(float volume) {
+    if (data != nullptr && data->synth != nullptr)
+        data->synth->setMasterVolume(volume);
+}
+
 static void printModuleSmall (const tModuleSmall& module, int i = -1)
 {
     if (module.active == 0) return;
@@ -498,20 +504,31 @@ void FullInterface::sendToDeviceRequested() {
             i++;
         }
 
-        for (int i = 0; auto runtimeMapping : runtimeSnapshot->modulationConnections)
+        int mappingIndex = 0;
+        for (const auto& runtimeMapping : runtimeSnapshot->modulationConnections)
         {
-            if (i >= MAX_NUM_MAPPINGS) break;
+            const auto& mapping = runtimeMapping.state;
+            if (mapping == nullptr || mapping->destination == nullptr
+                || mapping->destination->empty() || mapping->mapping[0] == nullptr)
+                continue;
 
-            const auto mapping = runtimeMapping.state;
+            for (const auto& input : mapping->inputs)
+            {
+                if (mappingIndex >= MAX_NUM_MAPPINGS)
+                    break;
+                if (input == nullptr || input->source == nullptr || input->source->empty()
+                    || input->source->at(0) == nullptr)
+                    continue;
 
-            fullPreset.mappings[i].active = 1;
-            fullPreset.mappings[i].mapUuid = mapping->mapping.at(0)->uuid;
-            fullPreset.mappings[i].sUuid = mapping->source->at(0)->uniqueID;
-            fullPreset.mappings[i].dUuid = mapping->destination->at(0)->uniqueID;
-            fullPreset.mappings[i].dParamId = mapping->mapping.at(0)->paramID;
-            fullPreset.mappings[i].scalar = mapping->record.amount;
-            fullPreset.mappings[i].bipolarOffset = mapping->record.bipolar;
-            i++;
+                auto& presetMapping = fullPreset.mappings[mappingIndex++];
+                presetMapping.active = 1;
+                presetMapping.mapUuid = mapping->mapping[0]->uuid;
+                presetMapping.sUuid = input->source->at(0)->uniqueID;
+                presetMapping.dUuid = mapping->destination->at(0)->uniqueID;
+                presetMapping.dParamId = mapping->mapping[0]->paramID;
+                presetMapping.scalar = input->record.amount;
+                presetMapping.bipolarOffset = input->record.bipolar;
+            }
         }
 
         for (int i = 0; auto audioConnection : runtimeSnapshot->audioConnections)
@@ -579,6 +596,8 @@ void FullInterface::reset() {
     //individual destruction calls -- 4/25/25 -- davis
 
     SynthSection::reset();
+    if (header_ != nullptr && data != nullptr && data->synth != nullptr)
+        header_->setMasterVolume(data->synth->getMasterVolume());
     DBG("critical opengl");
     repaintSynthesisSection();
     DBG("critical opengl over");

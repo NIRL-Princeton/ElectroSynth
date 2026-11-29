@@ -19,6 +19,7 @@
 
 
 #include "synth_section.h"
+#include "synth_slider.h"
 #include "open_gl_background.h"
 
 class LogoButton : public Button {
@@ -239,6 +240,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
         virtual void sendToDeviceStringChanged(const juce::String& device) = 0;
         virtual void sendToDevicePresetNumberChanged(const int presetNumber) = 0;
         virtual void sendToDeviceRequested() = 0;
+        virtual void masterVolumeChanged(float volume) = 0;
     };
     void mouseEnter (const MouseEvent& event) {
         // DBG("mouseenter header");
@@ -249,6 +251,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     void resized() override;
     void reset() override;
     void setSmexoscope(Smexoscope& scope);
+    void setMasterVolume(float volume);
 
     void buttonClicked(Button* clicked_button) override;
     void sliderValueChanged(Slider* slider) override;
@@ -278,6 +281,8 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
 
     int tab_offset_;
     std::unique_ptr<OpenGlTextButton> audioSettingsButton;
+    std::unique_ptr<SynthSlider> master_volume_slider_;
+    juce::Rectangle<int> master_volume_label_bounds_;
     std::unique_ptr<OpenGlTextEditor> sendToDevicePresetNumberEditor;
     std::unique_ptr<OpenGlTextEditor> sendToDeviceTextEditor;
     std::unique_ptr<OpenGlTextButton> sendToDeviceButton;

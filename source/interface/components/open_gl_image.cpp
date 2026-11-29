@@ -26,7 +26,8 @@ namespace {
 } // namespace
 
 OpenGlImage::OpenGlImage() : dirty_(true), texture_loaded_(false), image_(nullptr), image_width_(0), image_height_(0),
-                            additive_(false), use_alpha_(false), scissor_(false) {
+                            wrapper(nullptr), additive_(false), use_alpha_(false), scissor_(false),
+                            image_shader_(nullptr), vertex_buffer_(0), triangle_buffer_(0) {
 
     position_vertices_ = std::make_unique<float[]>(kNumPositions);
     float position_vertices[kNumPositions] = {

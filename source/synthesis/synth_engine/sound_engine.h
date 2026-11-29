@@ -40,15 +40,21 @@ namespace electrosynth {
     using AudioGraphIOProcessor = juce::AudioProcessorGraph::AudioGraphIOProcessor;
     using Node = juce::AudioProcessorGraph::Node;
 
-    struct ModulationRuntimeState {
-        ~ModulationRuntimeState();
-
+    struct ModulationInputState {
         electrosynth::ConnectionRecord record;
-        std::array<leaf::tMapping*, MAX_NUM_VOICES> mapping {};
         std::array<ModuleHeader*, MAX_NUM_VOICES>* source = nullptr;
         std::array<ModuleHeader*, MAX_NUM_VOICES>* destination = nullptr;
         int destinationParamIndex = -1;
         std::atomic<float> scalingValue { 0.0f };
+    };
+
+    struct ModulationRuntimeState {
+        ~ModulationRuntimeState();
+
+        std::array<leaf::tMapping*, MAX_NUM_VOICES> mapping {};
+        std::array<ModuleHeader*, MAX_NUM_VOICES>* destination = nullptr;
+        int destinationParamIndex = -1;
+        std::vector<std::shared_ptr<ModulationInputState>> inputs;
     };
 
     struct RuntimeAudioConnection {
@@ -246,9 +252,15 @@ namespace electrosynth {
         std::shared_ptr<const RuntimeTopologySnapshot> getRuntimeTopologySnapshot() const noexcept;
         std::unique_ptr<ModuleGraph> moduleGraph_;
         std::map<juce::String, ModuleBase*> moduleRegistry_;
+        std::map<juce::String, std::shared_ptr<ModulationInputState>> modulationInputs_;
         std::map<juce::String, std::shared_ptr<ModulationRuntimeState>> modulationStates_;
         std::vector<std::shared_ptr<ModulationRuntimeState>> retiredModulationStates_;
         mutable std::shared_ptr<const RuntimeTopologySnapshot> runtimeTopologySnapshot_;
+        bool addModulationInput(const electrosynth::ConnectionRecord& record,
+                                std::array<ModuleHeader*, MAX_NUM_VOICES>* source,
+                                std::array<ModuleHeader*, MAX_NUM_VOICES>* destination,
+                                int destinationParamIndex);
+        void rebuildModulationMappings();
         void collectRetiredModulationStates();
 
 

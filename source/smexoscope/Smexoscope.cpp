@@ -167,6 +167,14 @@ void Smexoscope::process(juce::AudioBuffer<float>& buffer)
             trigger = false;
         }
 
+        // trying to make it so that if the trigger limit is reached, it will trigger (even if no zero crossing was detected)
+        //intended to avoid the case where silence doesn't trigger and it leaves it stale data showing
+        //5000 is pretty arbitrary, but it works, at least at 48000k sample rate.
+
+        if (triggerLimitPhase >= 5000) {
+            trigger = true;
+        }
+
         if (trigger) {
             // Zero out the remainder of the peaks array.
             for (size_t j = index * 2; j < peaks.size(); j += 2) {
