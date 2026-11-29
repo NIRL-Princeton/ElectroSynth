@@ -45,14 +45,18 @@ int RoutingProcessor::getRoutingIndex() const noexcept {
     return state_.params.routing->getIndex();
 }
 
+bool RoutingProcessor::routesToNoOutput() const noexcept {
+    return state_.params.routing != nullptr && state_.params.routing->get() == RoutingMode::No_Output;
+}
+
 void RoutingProcessor::synchronizeRoutingState() noexcept {
     if (engine == nullptr)
         return;
 
-    curr_lane = juce::jlimit(0,
-                             static_cast<int>(engine->temp_fx_buffers.size()) - 1,
-                             getRoutingIndex());
-    audio_out = &engine->temp_fx_buffers[static_cast<std::size_t>(curr_lane)];
+    curr_lane = getRoutingIndex();
+    audio_out = juce::isPositiveAndBelow(curr_lane, static_cast<int>(engine->temp_fx_buffers.size()))
+        ? &engine->temp_fx_buffers[static_cast<std::size_t>(curr_lane)]
+        : nullptr;
 }
 
 void RoutingProcessor::processBlock(juce::AudioBuffer<float> & buffer, juce::MidiBuffer &) {

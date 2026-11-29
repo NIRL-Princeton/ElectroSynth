@@ -194,7 +194,7 @@ public:
     }
 
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {
-        return electrosynth::audio::makeGeneratorDescriptor();
+        return electrosynth::audio::makeProcessorDescriptor();
     }
 
     void process() override;

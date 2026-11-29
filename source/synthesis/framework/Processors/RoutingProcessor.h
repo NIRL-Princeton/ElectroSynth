@@ -18,6 +18,7 @@ enum RoutingMode {
     Lane_1 = 1 << 1,
     Lane_2 = 1 << 2,
     Lane_3 = 1 << 3,
+    No_Output = 1 << 4,
 };
 
 struct RoutingParams : public LEAFParams<_tVCAModule> {
@@ -78,6 +79,7 @@ class RoutingProcessor : public ProcessorStateBase<PluginStateImpl_<RoutingParam
 
     void processBlock(juce::AudioBuffer<float> &, juce::MidiBuffer &);
     int getRoutingIndex() const noexcept;
+    bool routesToNoOutput() const noexcept;
 
     void prepareToPlay(int samplesPerBlock, double sampleRate) override {
     };

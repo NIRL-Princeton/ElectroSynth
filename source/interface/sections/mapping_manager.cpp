@@ -1032,6 +1032,7 @@ void MappingManager::removeConnectionRecord(const juce::String& connectionId)
     if (auto* record = findConnectionRecord(connectionId)) {
         const auto type = record->type;
         const auto destination = record->destination.endpointId.toStdString();
+        const auto sourceType = record->source.type;
         parent->getSynth()->disconnect(*record);
         std::erase_if(connection_records_, [&connectionId](const auto& connection) {
             return connection.id == connectionId;
@@ -1039,7 +1040,7 @@ void MappingManager::removeConnectionRecord(const juce::String& connectionId)
         if (type == electrosynth::ConnectionType::Modulation) {
             updateSlotVisuals();
             modulationsChanged(destination);
-            if (record->source.type == electrosynth::ConnectionType::Audio)
+            if (sourceType == electrosynth::ConnectionType::Audio)
                 updateConnectionSlots();
         }
         else {

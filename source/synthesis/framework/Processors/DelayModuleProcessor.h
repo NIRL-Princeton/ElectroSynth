@@ -84,7 +84,7 @@ struct DelayParams : public LEAFParams<_tDelayModule >
         juce::ParameterID{"delayFB", 100},
         "Feedback",
         chowdsp::ParamUtils::createNormalisableRange(0.f, 1.0f, 0.7f),
-        1.0f,
+        0.25f,
         all_params[DelayFeedback],
         [this](float val)
         {
@@ -113,7 +113,7 @@ struct DelayParams : public LEAFParams<_tDelayModule >
         juce::ParameterID{"delayMix", 100},
         "Mix",
         chowdsp::ParamUtils::createNormalisableRange(0.f, 1.0f, 0.5f),
-        1.0f,
+        0.2f,
         all_params[DelayMix],
         [this](float val)
         {

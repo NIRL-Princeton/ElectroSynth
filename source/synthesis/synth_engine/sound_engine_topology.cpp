@@ -244,6 +244,7 @@ namespace electrosynth
 
         chainExitModules_.clear();
         laneBridgeAudioConnections_.clear();
+        std::unordered_set<ModuleBase*> noOutputChainExits;
         for (std::size_t chainIndex = 0; chainIndex < processors.size(); ++chainIndex)
         {
             auto& chain = processors[chainIndex];
@@ -282,6 +283,13 @@ namespace electrosynth
             const auto* routingProcessor = chainIndex < chainPostGain.size() ? chainPostGain[chainIndex].get() : nullptr;
             if (routingProcessor == nullptr)
                 continue;
+
+            if (routingProcessor->routesToNoOutput())
+            {
+                if (previousModule != nullptr)
+                    noOutputChainExits.insert(previousModule);
+                continue;
+            }
 
             const int routingIndex = routingProcessor->getRoutingIndex();
             if (routingIndex <= 0)
@@ -431,7 +439,10 @@ namespace electrosynth
 
         for (const auto& nodeId : moduleGraph_->getNodeIds(ModuleGraph::NodeKind::AudioModule))
         {
-            const bool isTerminal = topologyAudioSources.find(nodeId.toStdString()) == topologyAudioSources.end();
+            const auto* node = moduleGraph_->getNode(nodeId);
+            const bool isTerminal = topologyAudioSources.find(nodeId.toStdString()) == topologyAudioSources.end()
+                && node != nullptr
+                && noOutputChainExits.find(node->module) == noOutputChainExits.end();
             moduleGraph_->setNodeTerminal(nodeId, isTerminal);
         }
 
