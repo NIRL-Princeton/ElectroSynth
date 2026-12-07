@@ -57,6 +57,7 @@ namespace electrosynth {
         std::vector<std::unique_ptr<juce::Component>> comps;
         std::map<juce::Component*, std::shared_ptr<PlainTextComponent>> slider_labels_;
         std::map<SynthSlider*, std::unique_ptr<ConnectionSlots>> modulation_slot_strips_;
+        std::vector<std::function<void(juce::Rectangle<int>)>> choice_layouts_;
         std::function<void(juce::Rectangle<int>)> filter_type_layout_;
         int filter_type_index_ = 0;
         bool vertically_center_knobs_ = false;

@@ -67,17 +67,16 @@ struct LFOParamHolder : public LEAFParams<_tLFOModule>
         &chowdsp::ParamUtils::stringToFloatVal
     };
     // Release param
-    chowdsp::FloatParameter::Ptr typeParam {
+    chowdsp::ChoiceParameter::Ptr typeParam {
         juce::ParameterID { "oscType", 100 },
-        "OscType",
-        chowdsp::ParamUtils::createNormalisableRange (0.0f,5.f,2.5f, 1.f),
-        0.f,
+        "Waveform",
         all_params[LFOParams::LFOType],
         [this] (float val) {
-            for (auto mod: modules) tLFOModule_setParameter(mod,LFOParams::LFOType,val);
+            for (auto mod: modules)
+                tLFOModule_setParameter(mod, LFOParams::LFOType, val);
         },
-        &chowdsp::ParamUtils::floatValToString,
-        &chowdsp::ParamUtils::stringToFloatVal
+        juce::StringArray{"Sine/Triangle", "Saw/Square", "Sine", "Triangle", "Saw", "Square"},
+        0
     };
 
     // sync to note on param

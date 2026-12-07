@@ -114,10 +114,12 @@ public:
   void setBackgroundColor(const juce::Colour &color) { background_color_ = color; }
   virtual void setScissorComponent(juce::Component *scissor_component) {
     scissor_component_ = scissor_component;
+    scissor_component_required_ = scissor_component != nullptr;
   }
 protected:
   bool setViewPort(OpenGlWrapper &open_gl);
-  juce::Component* scissor_component_;
+  juce::Component::SafePointer<juce::Component> scissor_component_;
+  bool scissor_component_required_ = false;
 
   std::unique_ptr<OpenGlCorners> corners_;
   bool only_bottom_corners_;

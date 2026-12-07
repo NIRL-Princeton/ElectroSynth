@@ -19,7 +19,9 @@ struct SimpEnvParamHolder : public LEAFParams<_tSimpleEnvModule>
             decayParam,
             sustainParam,
             releaseParam,
-            leakParam
+            leakParam,
+            attackShapeParam,
+            decayShapeParam
             );
     }
 
@@ -110,6 +112,34 @@ struct SimpEnvParamHolder : public LEAFParams<_tSimpleEnvModule>
         all_params[SimpEnvLeak],
         [this] (float val) {
             for (auto mod: modules) tSimpleEnvModule_setParameter(mod,SimpEnvLeak,val);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    // Leak param
+    chowdsp::FloatParameter::Ptr attackShapeParam {
+        juce::ParameterID { "attackShape", 100 },
+        "AttackShape",
+        chowdsp::ParamUtils::createNormalisableRange (-1.0f, 1.0f, 0.0f),
+        0.0f,
+        all_params[SimpEnvAttackShape],
+        [this] (float val) {
+            for (auto mod: modules) tSimpleEnvModule_setParameter(mod,SimpEnvAttackShape,val);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    // DecayShape param
+    chowdsp::FloatParameter::Ptr decayShapeParam {
+        juce::ParameterID { "decayShape", 100 },
+        "DecayShape",
+        chowdsp::ParamUtils::createNormalisableRange (-1.0f, 1.0f, 0.0f),
+        0.0f,
+        all_params[SimpEnvDecayShape],
+        [this] (float val) {
+            for (auto mod: modules) tSimpleEnvModule_setParameter(mod,SimpEnvDecayShape,val);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal

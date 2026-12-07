@@ -143,6 +143,9 @@ bool OpenGlComponent::setViewPort(OpenGlWrapper& open_gl) {
 }
 
 void OpenGlComponent::setScissor(juce::Component* component, OpenGlWrapper& open_gl) {
+  if (component == nullptr)
+    return;
+
   setScissorBounds(component, component->getLocalBounds(), open_gl);
 }
 

@@ -181,19 +181,16 @@ struct OscillatorParams : public LEAFParams<_tOscModule >
             &chowdsp::ParamUtils::stringToFloatVal
         };
 
-    chowdsp::FloatParameter::Ptr oscType{
-        juce::ParameterID{"oscType" , 100},
+    chowdsp::ChoiceParameter::Ptr oscType{
+        juce::ParameterID{"oscType", 100},
         "Waveform",
-        chowdsp::ParamUtils::createNormalisableRange(0.f, 5.f, 2.5f, 1.f),
-        0.f,
         all_params[OscParams::OscType],
-        [this]( float val)
-        {for (auto mod : modules)
-            tOscModule_setParameter(mod,OscType,val);
-            //DBG("amp [0 - 1] " + juce::String(val) + ".. .... amp actual " + juce::String(modules[0]->amp));
+        [this](float val) {
+            for (auto mod : modules)
+                tOscModule_setParameter(mod, OscType, val);
         },
-        &chowdsp::ParamUtils::floatValToString,
-        &chowdsp::ParamUtils::stringToFloatVal
+        juce::StringArray{"Saw/Square", "Sine/Triangle", "Saw", "Pulse", "Sine", "Triangle"},
+        0
     };
 
     chowdsp::FloatParameter::Ptr octave{
@@ -244,17 +241,6 @@ struct OscillatorParams : public LEAFParams<_tOscModule >
     };
 #endif
 
-    // chowdsp::EnumChoiceParameter<FlagOscTypes>::Ptr oscType {
-    //     juce::ParameterID{"oscType" , 100},
-    //     "Waveform",
-    //     FlagOscTypes::OscTypeSawSquare,
-    //     all_params[OscParams::OscType],
-    //     [this](float val)
-    //     {for (auto mod : modules)
-    //         tOscModule_setParameter(mod, OscType, val);
-    //         //{module->setterFunctions[OscParams::OscType](mod,val);
-    //     }
-    // };
     chowdsp::GainDBParameter::Ptr gain
     {
         juce::ParameterID{"gain" , 100},

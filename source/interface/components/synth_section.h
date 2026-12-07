@@ -388,7 +388,8 @@ protected:
     double getDisplayScale() const;
     virtual int getPixelMultiple() const;
 
-    juce::Component* scissor_component_;
+    juce::Component::SafePointer<juce::Component> scissor_component_;
+    bool scissor_component_required_ = false;
     std::unique_ptr<OpenGlBackground> background_;
     std::map<std::string, SynthSlider*> slider_lookup_;
     std::map<std::string, Button*> button_lookup_;

@@ -684,6 +684,7 @@ void FullInterface::renderOpenGL() {
    background_.render (open_gl_);
    modulation_manager->renderMeters(open_gl_, animate_);
    renderOpenGlComponents(open_gl_, animate_);
+   modulation_manager->renderRotaryModulationArcs(open_gl_, animate_);
 }
 
 void FullInterface::openGLContextClosing() {

@@ -179,12 +179,14 @@ const std::array<std::vector<std::string>, 16> paramsAllArray =
         // simple envelope
         {
             "eventWatch", // EnvEventWatchFlag
+            "velocity",   // EnvVelocitySense
             "attack",     // EnvAttack
             "decay",      // EnvDecay
             "sustain",    // EnvSustain
             "release",    // EnvRelease
             "leak",       // EnvLeak
-            "velocity"    // EnvVelocitySense
+            "attackShape" ,   // EnvVelocitySense
+            "decayShape"
         },
         // AD envelope
         {

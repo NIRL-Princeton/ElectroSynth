@@ -79,7 +79,7 @@ namespace electrosynth
         tStack_create (&leaf.mempool, &voiceHandler.voiceOrder);
         tStack_init (&leaf, voiceHandler.voiceOrder);
         tStack_setCapacity (voiceHandler.voiceOrder, MAX_NUM_VOICES);
-        for (uint8_t i = 1; i < MAX_NUM_VOICES; i++)
+        for (uint8_t i = 0; i < MAX_NUM_VOICES; i++)
         {
             voiceHandler.voiceNote[i] = 0;
             voiceHandler.voiceIsSounding[i] = false;

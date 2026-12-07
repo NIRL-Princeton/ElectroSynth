@@ -136,7 +136,10 @@ void OpenGlMultiQuad::render(OpenGlWrapper &open_gl, bool animate)
   if (!active_ || (!draw_when_not_visible_ && !component->isVisible()) || !setViewPort(component, open_gl))
     return;
 
-  juce::Component *scissor_component = scissor_component_;
+  juce::Component *scissor_component = scissor_component_.getComponent();
+  if (scissor_component_required_ && scissor_component == nullptr)
+    return;
+
   if (scissor_component)
     setScissor(scissor_component, open_gl);
 

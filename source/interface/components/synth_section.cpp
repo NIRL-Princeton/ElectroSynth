@@ -37,6 +37,7 @@ SynthSection::~SynthSection() =default;
 
 void SynthSection::setScissorComponent(juce::Component* scissor_component) {
   scissor_component_ = scissor_component;
+  scissor_component_required_ = scissor_component != nullptr;
   if (background_ != nullptr)
     background_->setScissorComponent(scissor_component);
 }
@@ -347,8 +348,11 @@ void SynthSection::initOpenGlComponents(OpenGlWrapper& open_gl) {
 }
 
 void SynthSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) {
-  if (scissor_component_) {
-    OpenGlComponent::setScissor(scissor_component_, open_gl);
+  if (scissor_component_required_) {
+    auto* scissor_component = scissor_component_.getComponent();
+    if (scissor_component == nullptr)
+      return;
+    OpenGlComponent::setScissor(scissor_component, open_gl);
   }
   if(background_)
     background_->render(open_gl);

@@ -106,9 +106,14 @@ void OpenGlBackground::disableAttributes(juce::OpenGLContext& open_gl_context) {
 
 void OpenGlBackground::setScissorComponent(juce::Component* scissor_component) {
     scissor_component_ = scissor_component;
+    scissor_component_required_ = scissor_component != nullptr;
 }
 
 void OpenGlBackground::render(OpenGlWrapper& open_gl) {
+    juce::Component* scissor_component = scissor_component_.getComponent();
+    if (scissor_component_required_ && scissor_component == nullptr)
+        return;
+
     mutex_.lock();
     if( component_!=nullptr)
     {
@@ -132,8 +137,8 @@ void OpenGlBackground::render(OpenGlWrapper& open_gl) {
     }
 
     juce::gl::glDisable(juce::gl::GL_BLEND);
-    if (scissor_component_ != nullptr) {
-        OpenGlComponent::setScissor(scissor_component_, open_gl);
+    if (scissor_component != nullptr) {
+        OpenGlComponent::setScissor(scissor_component, open_gl);
         juce::gl::glEnable(juce::gl::GL_SCISSOR_TEST);
     }
     else {
@@ -154,7 +159,7 @@ void OpenGlBackground::render(OpenGlWrapper& open_gl) {
 
     open_gl.context.extensions.glBindBuffer(juce::gl::GL_ARRAY_BUFFER, 0);
     open_gl.context.extensions.glBindBuffer(juce::gl::GL_ELEMENT_ARRAY_BUFFER, 0);
-    if (scissor_component_ != nullptr)
+    if (scissor_component != nullptr)
         juce::gl::glDisable(juce::gl::GL_SCISSOR_TEST);
 
     mutex_.unlock();

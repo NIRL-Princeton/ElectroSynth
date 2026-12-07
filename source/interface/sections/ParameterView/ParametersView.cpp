@@ -69,14 +69,16 @@ public:
             void setControlBounds(juce::Rectangle<int> bounds) {
                 setBounds(bounds);
                 box.setBounds(bounds);
+                box.setVisible(true);
             }
 
-            void configureFilterSelector(std::function<void(int)> selection_changed) {
+            void configureSelector(std::function<void(int)> selection_changed = {}) {
                 box.setColour(juce::ComboBox::outlineColourId, juce::Colours::white);
                 box.getImageComponent()->setRenderScale(2.0f);
-                box.onChange = [this, callback = std::move(selection_changed)] {
-                    callback(box.getSelectedItemIndex());
-                };
+                if (selection_changed)
+                    box.onChange = [this, callback = std::move(selection_changed)] {
+                        callback(box.getSelectedItemIndex());
+                    };
                 box.redoImage();
             }
 
@@ -223,13 +225,17 @@ public:
             [this, &pluginState](auto &paramVec) {
                     for (auto &param: paramVec) {
                         auto component = parameters_view_detail::createParameterComp(pluginState, param, *this);
-                        if (param->paramID == "filterType") {
-                            if (auto* choice = dynamic_cast<parameters_view_detail::ChoiceParameterComponent*>(component.get())) {
+                        if (auto* choice = dynamic_cast<parameters_view_detail::ChoiceParameterComponent*>(component.get())) {
+                            choice_layouts_.push_back([choice](juce::Rectangle<int> bounds) {
+                                choice->setControlBounds(bounds);
+                            });
+                            choice->configureSelector();
+                            if (param->paramID == "filterType") {
                                 filter_type_layout_ = [choice](juce::Rectangle<int> bounds) {
                                     choice->setControlBounds(bounds);
                                 };
                                 filter_type_index_ = choice->getSelectedItemIndex();
-                                choice->configureFilterSelector([this](int index) {
+                                choice->configureSelector([this](int index) {
                                     filter_type_index_ = index;
                                     updateSliderLabels();
                                 });
@@ -289,7 +295,7 @@ public:
     int ParametersView::getPreferredHeight() const {
         constexpr int kFilterTypeRowHeight = 28;
         return getKnobRowCount() * kModuleHeightPerKnobRow
-               + (filter_type_layout_ ? kFilterTypeRowHeight : 0);
+               + (!choice_layouts_.empty() ? kFilterTypeRowHeight : 0);
     }
 
     juce::Colour ParametersView::getSliderLabelColor() const {
@@ -377,13 +383,18 @@ public:
         const int num_rows = getKnobRowCount();
         const int widget_margin = findValue(Skin::kWidgetMargin);
         constexpr int kFilterTypeRowHeight = 28;
-        constexpr int kFilterTypeHeight = 20;
-        const int content_top = filter_type_layout_ ? kFilterTypeRowHeight : 0;
-        if (filter_type_layout_) {
-            const int combo_width = juce::jlimit(120, 220, getWidth() / 3);
-            filter_type_layout_(juce::Rectangle<int>((getWidth() - combo_width) / 2,
-                                                      (kFilterTypeRowHeight - kFilterTypeHeight) / 2,
-                                                      combo_width, kFilterTypeHeight));
+        constexpr int kFilterTypeHeight = 14;
+        const int content_top = choice_layouts_.empty() ? 0 : kFilterTypeRowHeight;
+        if (!choice_layouts_.empty()) {
+            const int segment_width = getWidth() / static_cast<int>(choice_layouts_.size());
+            const int combo_width = std::max(60, segment_width / 2);
+            for (std::size_t i = 0; i < choice_layouts_.size(); ++i) {
+                const int segment_left = static_cast<int>(i) * segment_width;
+                const int combo_x = segment_left + (segment_width - combo_width) / 2;
+                choice_layouts_[i](juce::Rectangle<int>(combo_x,
+                                                          (kFilterTypeRowHeight - kFilterTypeHeight) / 2,
+                                                          combo_width, kFilterTypeHeight));
+            }
         }
         const int row_height = std::max(1, (getHeight() - content_top) / num_rows);
 

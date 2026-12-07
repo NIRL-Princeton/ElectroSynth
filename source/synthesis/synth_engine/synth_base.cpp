@@ -1156,6 +1156,7 @@ std::vector<electrosynth::ConnectionRecord> SynthBase::getSourceConnections(cons
     if (engine_ == nullptr)
         return connections;
 
+    juce::ScopedLock sl(getCriticalSection());
     for (const auto& connection : engine_->getConnections()) {
         if (connection.source.endpointId.toStdString() == source)
             connections.push_back(connection);
@@ -1168,6 +1169,7 @@ std::vector<electrosynth::ConnectionRecord> SynthBase::getDestinationConnections
     if (engine_ == nullptr)
         return connections;
 
+    juce::ScopedLock sl(getCriticalSection());
     for (const auto& connection : engine_->getConnections()) {
         if (connection.destination.endpointId.toStdString() == destination)
             connections.push_back(connection);

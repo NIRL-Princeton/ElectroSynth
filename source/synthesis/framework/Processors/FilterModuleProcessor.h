@@ -77,18 +77,18 @@ struct FilterParams : public LEAFParams<_tFiltModule > {
 
 
 
-    chowdsp::FloatParameter::Ptr filterType {
+    chowdsp::ChoiceParameter::Ptr filterType {
         juce::ParameterID{"filterType", 100},
-        "FilterType",
-        chowdsp::ParamUtils::createNormalisableRange(0.f, 8.0f, 4.f, 1.f),
-        0.f,
+        "Filter Type",
         all_params[FiltParams::FiltType],
         [this](float val)
         {
-            for (auto mod: modules)  tFiltModule_setParameter(mod,FiltType,val);
+            for (auto mod: modules)
+                tFiltModule_setParameter(mod, FiltType, val);
         },
-        &chowdsp::ParamUtils::floatValToString,
-        &chowdsp::ParamUtils::stringToFloatVal
+        juce::StringArray{"Lowpass", "Highpass", "Bandpass", "Diode Lowpass",
+                          "Peak", "High Shelf", "Low Shelf", "Notch", "Ladder Lowpass"},
+        0
     };
 
     chowdsp::FloatParameter::Ptr keyFollow {
@@ -135,16 +135,6 @@ struct FilterParams : public LEAFParams<_tFiltModule > {
         &chowdsp::ParamUtils::stringToFloatVal
     };
 
-    // presumably from Gabe below
-    // chowdsp::ChoiceParameter::Ptr filterType {
-    //     juce::ParameterID { "filterType", 100 },
-    //     "Filter Type",
-    //     all_params[FiltParams::FiltType],
-    //     [](float) {},
-    //     juce::StringArray { "Lowpass", "Highpass", "Bandpass", "Diode Lowpass",
-    //                         "Peak", "High Shelf", "Low Shelf", "Notch", "Ladder Lowpass" },
-    //     FiltTypeLowpass
-    // };
 };
 
 class FilterModuleProcessor : public ProcessorStateBase<PluginStateImpl_<FilterParams>> {

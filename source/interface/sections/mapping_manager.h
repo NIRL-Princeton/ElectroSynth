@@ -265,6 +265,7 @@ class MappingManager : public SynthSection, public ConnectionSlots::Listener, pu
 
     void renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) override;
     void renderMeters(OpenGlWrapper& open_gl, bool animate);
+    void renderRotaryModulationArcs(OpenGlWrapper& open_gl, bool animate);
     void destroyOpenGlComponents(juce::OpenGLContext& open_gl) override;
     void paintBackground(juce::Graphics& g) override { positionConnectionAmountSliders(); }
 
@@ -387,11 +388,8 @@ private:
     std::map<juce::Viewport*, std::unique_ptr<OpenGlMultiQuad>> linear_meters_;
 
     struct StaticModulationArc {
-        electrosynth::ConnectionRecord* connection = nullptr;
-        ModulationMeter* meter = nullptr;
         std::unique_ptr<OpenGlQuad> quad;
-        int ring_index = 0;
-        juce::Colour color = juce::Colours::white;
+        juce::Component::SafePointer<SynthSlider> slider;
     };
 
     std::vector<StaticModulationArc> static_modulation_arcs_;

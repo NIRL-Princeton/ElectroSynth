@@ -60,6 +60,7 @@ private:
     GLuint vertex_buffer_;
     GLuint triangle_buffer_;
     juce::Component* component_;
-    juce::Component* scissor_component_ = nullptr;
+    juce::Component::SafePointer<juce::Component> scissor_component_;
+    bool scissor_component_required_ = false;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGlBackground)
 };

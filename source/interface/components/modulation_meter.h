@@ -40,7 +40,7 @@ class ModulationMeter : public juce::Component {
 
     void updateDrawing(bool use_poly);
     void setModulationAmountQuad(OpenGlQuad& quad, float amount, bool bipolar);
-    void setAmountQuadVertices(OpenGlQuad& quad);
+    void setAmountQuadVertices(OpenGlQuad& quad, int ringIndex = 0);
 
     bool isModulated() const { return modulated_; }
     bool isRotary() const { return rotary_; }

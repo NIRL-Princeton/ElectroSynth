@@ -76,6 +76,13 @@ namespace {
             return ShaderColors::kMasterEnvelopeTextColor;
         return ShaderColors::kNoise;
     }
+
+    bool isBipolarModulationSource(const juce::String& source_name) {
+        return source_name.startsWithIgnoreCase("lfo")
+            || source_name.startsWithIgnoreCase("noise")
+            || source_name.startsWithIgnoreCase("simpNos")
+            || source_name.startsWithIgnoreCase("perlNos");
+    }
 }
 
 // custom UI class inheriting from OpenGlToggleButton. When a modulation source has too many connections, instead of displaying
@@ -1424,6 +1431,13 @@ void MappingManager::componentAdded() {
         all_destinations_.clear();
         modulation_buttons_.clear();
         callout_buttons_.clear();
+        for (auto& arc : static_modulation_arcs_) {
+            if (arc.quad != nullptr) {
+                arc.quad->setTargetComponent(this);
+                arc.quad->setAlpha(0.0f, true);
+            }
+            arc.slider = nullptr;
+        }
         editing_rotary_amount_quad_.setTargetComponent(this);
         editing_rotary_amount_quad_.setAlpha(0.0f, true);
         editing_linear_amount_quad_.setTargetComponent(this);
@@ -2302,7 +2316,6 @@ void MappingManager::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate
             callout_button.second->renderSliderQuads(open_gl, animate);
     }
 
-
     editing_rotary_amount_quad_.render(open_gl, animate);
     editing_linear_amount_quad_.render(open_gl, animate);
 
@@ -2329,6 +2342,7 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
 
     SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
 
+    int activeArcCount = 0;
 
     for (auto& meter : meter_lookup_) {
         auto slider_it = meter_slider_lookup_.find(meter.first);
@@ -2352,36 +2366,94 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
            meter_group->second->setModColor(color);
        }
 
-        bool show = meter.second->isModulated() && allVisible(slider) && slider->isShowing();
+        const auto connections = parent != nullptr
+            ? parent->getSynth()->getDestinationConnections(meter.first)
+            : std::vector<electrosynth::ConnectionRecord>{};
+        const bool hasRotaryMappings = meter.second->isRotary()
+            && std::any_of(connections.begin(), connections.end(), [](const auto& connection) {
+                return connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass;
+            });
+        bool show = (meter.second->isRotary() ? hasRotaryMappings : meter.second->isModulated())
+            && allVisible(slider) && slider->isShowing();
         meter.second->setActive(show);
 
         if (show) {
-            if (parent) {
+            if (parent && !meter.second->isRotary()) {
                 meter.second->clearStaticModulationAmount();
                 float range = slider->getMaximum() - slider->getMinimum();
                 float display_value = slider->getValue();
 
-                for (const auto& connection : parent->getSynth()->getDestinationConnections(meter.first)) {
-                    if (!connection.bypass) {
+                for (const auto& connection : connections) {
+                    if (connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass) {
                         display_value += connection.amount * range;
-                        float amount = connection.amount;
-                        if (connection.bipolar)
-                            amount *= 2.0f;
-                        meter.second->setStaticModulationAmount(amount, connection.bipolar);
                     }
                 }
                 meter.second->setCurrentValue(display_value);
             }
-            meter.second->updateDrawing(num_voices);
+            if (!meter.second->isRotary())
+                meter.second->updateDrawing(num_voices);
+        }
+
+        if (show && meter.second->isRotary() && parent != nullptr) {
+            int ringIndex = 0;
+            for (const auto& connection : connections) {
+                if (connection.type != electrosynth::ConnectionType::Modulation || connection.bypass)
+                    continue;
+
+                if (static_modulation_arcs_.size() <= static_cast<std::size_t>(activeArcCount)) {
+                    StaticModulationArc arc;
+                    arc.quad = std::make_unique<OpenGlQuad>(Shaders::kRotaryModulationFragment);
+                    arc.quad->setTargetComponent(meter.second.get());
+                    arc.quad->setThickness(2.0f, true);
+                    arc.quad->setAlpha(1.0f, true);
+                    static_modulation_arcs_.push_back(std::move(arc));
+                }
+
+                auto& arc = static_modulation_arcs_[static_cast<std::size_t>(activeArcCount++)];
+                arc.slider = slider;
+                arc.quad->setTargetComponent(slider);
+                const auto color = getConnectionSourceColor(connection.source.endpointId);
+                arc.quad->setColor(color);
+                arc.quad->setAltColor(color);
+                arc.quad->setModColor(color);
+                arc.quad->setThickness(2.0f, true);
+                arc.quad->setAlpha(1.0f, true);
+                meter.second->setAmountQuadVertices(*arc.quad, ringIndex++);
+                const bool bipolarSource =
+                    connection.source.type == electrosynth::ConnectionType::Audio
+                    || isBipolarModulationSource(connection.source.endpointId);
+                meter.second->setModulationAmountQuad(*arc.quad,
+                                                      bipolarSource ? connection.amount * 2.0f : connection.amount,
+                                                      bipolarSource || connection.bipolar);
+            }
         }
     }
 
-    OpenGlComponent::setViewPort(this, open_gl);
-    for (auto& rotary_meter_group : rotary_meters_)
-        rotary_meter_group.second->render(open_gl, animate);
+    for (std::size_t i = static_cast<std::size_t>(activeArcCount); i < static_modulation_arcs_.size(); ++i) {
+        static_modulation_arcs_[i].quad->setTargetComponent(this);
+        static_modulation_arcs_[i].quad->setAlpha(0.0f, true);
+        static_modulation_arcs_[i].slider = nullptr;
+    }
 
+    OpenGlComponent::setViewPort(this, open_gl);
     for (auto& linear_meter_group : linear_meters_)
         linear_meter_group.second->render(open_gl, animate);
+}
+
+void MappingManager::renderRotaryModulationArcs(OpenGlWrapper& open_gl, bool animate) {
+    if (!animate)
+        return;
+
+    ScopedLock lock(open_gl_critical_section_);
+    if (!component_state_ready_.load(std::memory_order_acquire))
+        return;
+
+    for (auto& arc : static_modulation_arcs_) {
+        if (arc.quad != nullptr && arc.slider != nullptr && arc.slider->isShowing()) {
+            arc.quad->setTargetComponent(arc.slider.getComponent());
+            arc.quad->render(open_gl, animate);
+        }
+    }
 }
 
 
@@ -2407,6 +2479,10 @@ void MappingManager::destroyOpenGlComponents(juce::OpenGLContext& open_gl) {
 
     for (auto& linear_meter_group : linear_meters_)
         linear_meter_group.second->destroy(open_gl);
+
+    for (auto& arc : static_modulation_arcs_)
+        if (arc.quad != nullptr)
+            arc.quad->destroy(open_gl);
 }
 
 void MappingManager::showConnectionAmountOverlay(const juce::String& connectionId) {

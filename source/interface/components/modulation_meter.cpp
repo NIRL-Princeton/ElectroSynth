@@ -126,10 +126,11 @@ void ModulationMeter::collapseVertices() {
   mod_percent_ = 0.0f;
 }
 
-void ModulationMeter::setAmountQuadVertices(OpenGlQuad& quad) {
+void ModulationMeter::setAmountQuadVertices(OpenGlQuad& quad, int ringIndex) {
   juce::Rectangle<float> meter_bounds = getMeterBounds();
   if (rotary_)
-    meter_bounds.expand(2.0f, 2.0f);
+    meter_bounds.expand(2.0f + 3.0f * static_cast<float>(ringIndex),
+                        2.0f + 3.0f * static_cast<float>(ringIndex));
 
   float width = getWidth();
   float height = getHeight();
@@ -217,8 +218,8 @@ void ModulationMeter::updateDrawing(bool use_poly) {
 }
 
 void ModulationMeter::setModulationAmountQuad(OpenGlQuad& quad, float amount, bool bipolar) {
-  float range = destination_->getMaximum() - destination_->getMinimum();
-  float knob_percent = (destination_->getValue() - destination_->getMinimum()) / range;
+  const float knob_percent = static_cast<float>(
+      destination_->getNormalisableRange().convertTo0to1(destination_->getValue()));
 
   float min_percent = std::min(knob_percent + amount, knob_percent);
   float max_percent = std::max(knob_percent + amount, knob_percent);
@@ -226,6 +227,9 @@ void ModulationMeter::setModulationAmountQuad(OpenGlQuad& quad, float amount, bo
     min_percent = std::min(knob_percent + amount * 0.5f, knob_percent - amount * 0.5f);
     max_percent = std::max(knob_percent + amount * 0.5f, knob_percent - amount * 0.5f);
   }
+
+  min_percent = juce::jlimit(0.0f, 1.0f, min_percent);
+  max_percent = juce::jlimit(0.0f, 1.0f, max_percent);
 
   if (rotary_) {
     if (&destination_->getLookAndFeel() == TextLookAndFeel::instance()) {
