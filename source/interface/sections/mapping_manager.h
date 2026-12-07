@@ -299,7 +299,7 @@ class MappingManager : public SynthSection, public ConnectionSlots::Listener, pu
     // this will be called by both
     //  ModulesInterface<ModulationSection>::Listener,
     //    ModulesInterface<ModuleSection>::Listener
-    void added() override { componentAdded(); }
+    void added() override { scheduleComponentUpdate(); }
     void willRemove() override { invalidateComponentState(); }
     void refreshConnectionState() { scheduleComponentUpdate(); }
     void removed() override {

@@ -593,15 +593,9 @@ namespace electrosynth
                 //now doing this in the envelope
                 //note -= midiKeyMin;
                 //note -= midiKeyMin;
-                {
-                    juce::ScopedLock sl (myCoolLock);
-                    for (int j = 0; j < voiceHandler.eventEmitter.numListeners; j++)
-                    {
-                        callNoteOn (voiceHandler.eventEmitter.listeners[v][j],
-                            velocity);
-                        //printf("On On 1.  ");
-                    }
-                }
+                eventListeners.forEach(v, [velocity](ModuleHeader* listener) {
+                    callNoteOn(listener, velocity);
+                });
 
                 callNoteOn (&MasterVoiceEnvelopeProcessor->state_.params.modules[v]->header, velocity);
                 voiceHandler.voiceIsSounding[v] = true;
@@ -651,12 +645,9 @@ namespace electrosynth
         if (v >= 0)
         {
             //note -= midiKeyMin;
-            for (uint8_t j = 0; j < voiceHandler.eventEmitter.numListeners; j++)
-            {
-                callNoteOn (voiceHandler.eventEmitter.listeners[v][j],
-                    -1);
-                //printf("Off On 1.  ");
-            }
+            eventListeners.forEach(v, [](ModuleHeader* listener) {
+                callNoteOn(listener, -1);
+            });
 
             callNoteOn (&MasterVoiceEnvelopeProcessor->state_.params.modules[v]->header, -1);
             voiceHandler.voiceIsSounding[v] = true;

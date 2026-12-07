@@ -152,6 +152,12 @@ class ModulesInterface : public SynthSection, public juce::ScrollBar::Listener, 
     virtual PopupItems createPopupMenu() = 0;
     virtual void handlePopupResult(int result) = 0;
     bool isExpanded() const { return toggle_button_->getToggleState(); }
+    void detachFromModuleList() {
+        if (list_listener_registered_) {
+            list.removeListener(this);
+            list_listener_registered_ = false;
+        }
+    }
     std::function<void()> onExpandChanged;
     void buttonClicked(juce::Button* b) override
     {
@@ -178,6 +184,7 @@ protected:
 //
 //    std::vector<std::unique_ptr<SynthSection>> modules;
     std::unique_ptr<OpenGlShapeButton> toggle_button_;
+    bool list_listener_registered_ = false;
 
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ModulesInterface)
@@ -213,13 +220,14 @@ ModulesInterface<T>::ModulesInterface( ModuleList<T>& list_) : SynthSection("mod
 
     setOpaque(false);
     list.addListener(this);
+    list_listener_registered_ = true;
 
 
 
 }
 template<typename T>
 ModulesInterface<T>::~ModulesInterface() {
-    list.removeListener(this);
+    detachFromModuleList();
     //freeObjects(;
 
 }

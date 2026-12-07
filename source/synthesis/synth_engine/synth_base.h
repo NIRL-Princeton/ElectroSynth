@@ -204,7 +204,8 @@ public:
     static constexpr size_t actionSize = 48; // sizeof ([this, i = index] { callMessageThreadBroadcaster (i); })
     using AudioThreadAction = juce::dsp::FixedSizeFunction<actionSize, void()>;
     using DeleteThreadAction = juce::dsp::FixedSizeFunction<actionSize, void()>;
-    moodycamel::ReaderWriterQueue<AudioThreadAction> processorInitQueue{10};
+    using ProcessorInitQueue = moodycamel::ConcurrentQueue<AudioThreadAction>;
+    ProcessorInitQueue processorInitQueue;
     moodycamel::ReaderWriterQueue<DeleteThreadAction> processorDeleteQueue{10};
     moodycamel::ReaderWriterQueue<AudioThreadAction> modulationInitQueue{10};
 

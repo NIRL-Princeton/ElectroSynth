@@ -1534,7 +1534,6 @@ void MappingManager::componentAdded() {
         }
     }
 
-    updateSlotVisuals();
     updateConnectionSlots();
     for (const auto& destination : removed_modulation_destinations)
         modulationsChanged(destination);
@@ -1560,6 +1559,7 @@ void MappingManager::componentAdded() {
 
     resized();
     component_state_ready_.store(true, std::memory_order_release);
+    updateSlotVisuals();
 }
 
 void MappingManager::drawMappingMode(OpenGlWrapper& open_gl) {
@@ -1723,7 +1723,7 @@ bool MappingManager::isSlotOccupied(const std::string& destination, int destinat
 
 void MappingManager::updateSlotVisuals() {
     SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
-    if (parent == nullptr) return;
+    if (parent == nullptr || !component_state_ready_.load(std::memory_order_acquire)) return;
 
     std::vector<electrosynth::SlotComponent*> active_slots;
 
@@ -2332,6 +2332,14 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
     if (!animate)
         return;
 
+    if (!component_state_ready_.load(std::memory_order_acquire))
+        return;
+
+    SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
+    const auto connections = parent != nullptr && parent->getSynth() != nullptr
+        ? parent->getSynth()->getConnections()
+        : std::vector<electrosynth::ConnectionRecord>{};
+
     ScopedLock lock (open_gl_critical_section_);
     if (!component_state_ready_.load(std::memory_order_acquire))
         return;
@@ -2339,8 +2347,6 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
     int num_voices = 1;
 //  if (num_voices_readout_)
 //    num_voices = std::max<float>(0.0f, num_voices_readout_->value()[0]);
-
-    SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
 
     int activeArcCount = 0;
 
@@ -2366,12 +2372,10 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
            meter_group->second->setModColor(color);
        }
 
-        const auto connections = parent != nullptr
-            ? parent->getSynth()->getDestinationConnections(meter.first)
-            : std::vector<electrosynth::ConnectionRecord>{};
         const bool hasRotaryMappings = meter.second->isRotary()
-            && std::any_of(connections.begin(), connections.end(), [](const auto& connection) {
-                return connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass;
+            && std::any_of(connections.begin(), connections.end(), [&meter](const auto& connection) {
+                return connection.destination.endpointId.toStdString() == meter.first
+                    && connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass;
             });
         bool show = (meter.second->isRotary() ? hasRotaryMappings : meter.second->isModulated())
             && allVisible(slider) && slider->isShowing();
@@ -2384,7 +2388,8 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
                 float display_value = slider->getValue();
 
                 for (const auto& connection : connections) {
-                    if (connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass) {
+                    if (connection.destination.endpointId.toStdString() == meter.first
+                        && connection.type == electrosynth::ConnectionType::Modulation && !connection.bypass) {
                         display_value += connection.amount * range;
                     }
                 }
@@ -2397,7 +2402,8 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
         if (show && meter.second->isRotary() && parent != nullptr) {
             int ringIndex = 0;
             for (const auto& connection : connections) {
-                if (connection.type != electrosynth::ConnectionType::Modulation || connection.bypass)
+                if (connection.destination.endpointId.toStdString() != meter.first
+                    || connection.type != electrosynth::ConnectionType::Modulation || connection.bypass)
                     continue;
 
                 if (static_modulation_arcs_.size() <= static_cast<std::size_t>(activeArcCount)) {

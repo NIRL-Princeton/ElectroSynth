@@ -111,7 +111,7 @@ ProcessorBase *EffectList::createNewObject(const juce::ValueTree &v) {
                 synth_->addEffect(std::move(_proc), index);
             };
 
-            synth_->processorInitQueue.try_enqueue(std::move(task));
+            synth_->processorInitQueue.enqueue(std::move(task));
 
 
 

@@ -207,7 +207,7 @@ void SynthGuiInterface::updateGuiControl(const std::string& name, float value) {
 LEAF* SynthGuiInterface::getLEAF()
 {return synth_->getLeaf();}
 void SynthGuiInterface::tryEnqueueProcessorInitQueue (juce::FixedSizeFunction<48, void()> callback) {
-  synth_->processorInitQueue.try_enqueue(std::move(callback));
+  synth_->processorInitQueue.enqueue(std::move(callback));
 }
 void SynthGuiInterface::addProcessor(std::unique_ptr<ProcessorBase> processor, int voice_index)
 {

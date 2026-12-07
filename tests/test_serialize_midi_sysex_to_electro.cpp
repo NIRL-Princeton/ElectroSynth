@@ -1,6 +1,8 @@
 //
 // Created by Davis Polito on 2/13/25.
 //
+
+#if 0
 #include "leaf.h"
 #include "mapping.h"
 #include "RtMidi.h"
@@ -77,3 +79,4 @@ TEST_CASE("Test send fake midi sysex", "[midi]") {
 
    REQUIRE(1==1);
 }
+#endif

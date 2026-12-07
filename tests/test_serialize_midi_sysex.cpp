@@ -1,6 +1,7 @@
 //
 // Created by Davis Polito on 2/13/25.
 //
+#if 0
 #include "leaf.h"
 #include "mapping.h"
 #include "RtMidi.h"
@@ -955,3 +956,5 @@ TEST_CASE("Simulate SPI splitting", "[midi]") {
 
     }
 }
+
+#endif

@@ -189,6 +189,7 @@ void SynthBase::removeEffect(ProcessorBase *processor, int lane) {
                                    return ptr.get() == processor;
                                });
         if (it != effectLane.end()) {
+            engine_->eventListeners.remove(processor->procArray);
             // Transfer ownership out before erasing
             std::unique_ptr<ProcessorBase> released = std::move(*it);
             *effectLane.erase(it);
@@ -233,6 +234,7 @@ void SynthBase::removeProcessor(ProcessorBase *processor) {
                 if (it2 == chainPtr->end())
                     return; // already removed
 
+                engine_->eventListeners.remove(target->procArray);
                 // Move out then erase (correct order)
                 auto released = std::move(*it2);
                 it2->reset(); // leave empty slot; size unchanged
@@ -247,7 +249,7 @@ void SynthBase::removeProcessor(ProcessorBase *processor) {
                     jassertfalse;
             };
 
-            processorInitQueue.try_enqueue(std::move(task_));
+            processorInitQueue.enqueue(std::move(task_));
             moduleGraphTopologyDirty_ = true;
             return;
         }
@@ -278,6 +280,7 @@ void SynthBase::removeProcessor(ModulatorBase *processor) {
                 if (it2 == chainPtr->end())
                     return; // already removed
 
+                engine_->eventListeners.remove(target->procArray);
                 auto released = std::move(*it2);
                 it2->reset(); // leave empty slot; size unchanged
                 engine_->unregisterModule(released.get());
@@ -292,7 +295,7 @@ void SynthBase::removeProcessor(ModulatorBase *processor) {
                     jassertfalse;
             };
 
-            processorInitQueue.try_enqueue(std::move(task_));
+            processorInitQueue.enqueue(std::move(task_));
             return;
         }
 
@@ -332,7 +335,7 @@ void SynthBase::removeChainRouting(RoutingProcessor *processor) {
             jassertfalse;
     };
 
-        processorInitQueue.try_enqueue(std::move(task_));
+        processorInitQueue.enqueue(std::move(task_));
 }
 
 
@@ -351,12 +354,8 @@ void SynthBase::addProcessor(std::unique_ptr<ProcessorBase> processor, int chain
     auto proc0 = processor->procArray[0];
     std::atomic<float> *watchParameter = (proc0[0])->params[EVENT_WATCH_INDEX];
 
-    if (*proc0[0]->params[EVENT_WATCH_INDEX] == 1) {
-        for (int i = 0; i < MAX_NUM_VOICES; i++)
-            engine_->voiceHandler.eventEmitter.listeners[i][engine_->voiceHandler.eventEmitter.numListeners] =
-                    processor->procArray->at(i);
-    }
-    engine_->voiceHandler.eventEmitter.numListeners++;
+    engine_->eventListeners.add(processor->procArray,
+                                watchParameter->load(std::memory_order_relaxed) == 1.0f);
     engine_->registerModule(processor.get());
     engine_->processors[chain_index].push_back(std::move(processor));
     engine_->registerModulePlacement(engine_->processors[chain_index].back().get(),
@@ -373,12 +372,8 @@ void SynthBase::addEffect(std::unique_ptr<ProcessorBase> processor, int lane) {
     auto proc0 = processor->procArray[0];
     std::atomic<float> *watchParameter = (proc0[0])->params[EVENT_WATCH_INDEX];
 
-    if (*proc0[0]->params[EVENT_WATCH_INDEX] == 1) {
-        for (int i = 0; i < MAX_NUM_VOICES; i++)
-            engine_->voiceHandler.eventEmitter.listeners[i][engine_->voiceHandler.eventEmitter.numListeners] =
-                    processor->procArray->at(i);
-    }
-    engine_->voiceHandler.eventEmitter.numListeners++;
+    engine_->eventListeners.add(processor->procArray,
+                                watchParameter->load(std::memory_order_relaxed) == 1.0f);
     engine_->registerModule(processor.get());
     engine_->effects[lane].push_back(std::move(processor));
     engine_->registerModulePlacement(engine_->effects[lane].back().get(),
@@ -576,12 +571,8 @@ void SynthBase::addModulationSource(std::unique_ptr<ModulatorBase> modulationSou
     ModuleHeader* proc0 = modulationSource->procArray->at(0);//[0];
     std::atomic<float> *watchParameter = (proc0)->params[EVENT_WATCH_INDEX];
 
-    if (*proc0->params[EVENT_WATCH_INDEX] == 1) {
-        for (int i = 0; i < MAX_NUM_VOICES; i++)
-            engine_->voiceHandler.eventEmitter.listeners[i][engine_->voiceHandler.eventEmitter.numListeners] =
-                    modulationSource->procArray->at(i);
-    }
-    engine_->voiceHandler.eventEmitter.numListeners++;
+    engine_->eventListeners.add(modulationSource->procArray,
+                                watchParameter->load(std::memory_order_relaxed) == 1.0f);
     engine_->registerModule(modulationSource.get());
     engine_->modSources[voice_index].push_back(std::move(modulationSource));
     engine_->registerModulePlacement(engine_->modSources[voice_index].back().get(),

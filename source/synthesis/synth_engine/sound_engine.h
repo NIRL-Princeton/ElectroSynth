@@ -16,13 +16,16 @@
 
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <array>
 #include <atomic>
 #include <memory>
 #include <unordered_set>
+#include <vector>
 #include "../framework/note_handler.h"
 #include "ModuleBase.h"
 #include "ConnectionRecord.h"
 #include "ModuleGraph.h"
+#include "event_listener_registry.h"
 #include <map>
 #include <leaf.h>
 #include "event_emitter.h"
@@ -106,8 +109,7 @@ namespace electrosynth {
         uint8_t ccArray[127];
       juce::MidiBuffer empty;
 
-      juce::CriticalSection myCoolLock;
-        void process(juce::AudioSampleBuffer&, juce::MidiBuffer &);
+      void process(juce::AudioSampleBuffer&, juce::MidiBuffer &);
         void process(juce::AudioSampleBuffer&,int channels, int samples, int offset);
         void processMappings(const RuntimeTopologySnapshot& snapshot);
         void processAudioConnections(juce::AudioBuffer<float>& masterEnvelope,
@@ -277,9 +279,9 @@ namespace electrosynth {
             std::atomic<bool> voiceIsSounding[MAX_NUM_VOICES];
             bool mpeMode;
             int numVoicesActive;
-            tEventEmitter eventEmitter;
             tStack* voiceOrder;
       };
+      EventListenerRegistry eventListeners;
       std::unique_ptr<EnvModuleProcessor> MasterVoiceEnvelopeProcessor;
       VoiceHandler voiceHandler;
       void setOversamplingAmount(int oversampling_amount, int sample_rate);

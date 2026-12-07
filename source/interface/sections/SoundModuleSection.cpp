@@ -366,43 +366,44 @@ void SoundModuleSection::resized() {
 
 void SoundModuleSection::removeModule(ProcessorBase *newModule) {
     DBG("Remove module: " + newModule->state.getProperty(IDs::uuid).toString());
+    auto it = [&]() {
+        juce::ScopedLock lock(this->open_gl_critical_section_);
+        return std::find_if(module_sections.begin(), module_sections.end(),
+                            [newModule](auto& section) {
+                                return section->state == newModule->state;
+                            });
+    }();
+
+    if (it == module_sections.end())
+        return;
+
     for (auto* listener : listeners_)
         listener->willRemove();
 
-    // decltype(module_sections)::iterator it;
-    // {
-    //     juce::ScopedLock(this->open_gl_critical_section_);
-    //     it = std::remove_if(module_sections.begin(), module_sections.end(),
-    //                         [newModule](auto& section) {
-    //                             return section->state == newModule->state;
-    //                         });
-    // }
-    // leaving this here as its another way to accomplish this task
+    ModuleSection* section = it->get();
+    section->setVisible(false);
 
-    auto it = [&]() {
+    std::shared_ptr<ModuleSection> keep_alive;
+    {
         juce::ScopedLock lock(this->open_gl_critical_section_);
-        return std::partition(module_sections.begin(), module_sections.end(),
-                               [newModule](auto& section) {
-                                   return section->state != newModule->state;
-                               });
-     }();
+        keep_alive = std::shared_ptr<ModuleSection>(std::move(*it));
+        module_sections.erase(it);
+        this->container_->removeSubSection(keep_alive.get());
+    }
 
-    it->get()->setVisible(false);
-    auto *_parent = findParentComponentOfClass<SynthGuiInterface>();
-    _parent->getOpenGlWrapper()->context.executeOnGLThread([this, it](juce::OpenGLContext &openGLContext) {
-        auto a = it->get();
-        a->destroyOpenGlComponents(openGLContext);
-        this->container_->removeSubSection(a);
-        DBG("delete");
-    },true);
-
-    module_sections.erase(it);
     DBG("deletesection");
     resized();
-    for(auto listener : listeners_) {
+    for (auto* listener : listeners_)
         listener->removed();
-    }
     redoBackgroundImage();
+
+    auto* parent = findParentComponentOfClass<SynthGuiInterface>();
+    parent->getOpenGlWrapper()->context.executeOnGLThread([keep_alive](juce::OpenGLContext& openGLContext) {
+        keep_alive->destroyOpenGlComponents(openGLContext);
+        juce::MessageManager::callAsync([keep_alive]() mutable {
+            keep_alive.reset();
+        });
+    }, false);
 }
 
 void SoundModuleSection::moduleListChanged() {

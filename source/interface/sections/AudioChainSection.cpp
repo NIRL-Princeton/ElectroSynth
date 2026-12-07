@@ -204,35 +204,42 @@ void AudioChainSection::removeChain(ModuleList<ProcessorBase> *moduleToRemove) {
 
     auto it = [&]() {
         juce::ScopedLock lock(this->open_gl_critical_section_);
-        return std::partition(sound_module_sections.begin(), sound_module_sections.end(),
-                              [moduleToRemove](auto& section) {
-                                  return section->state != moduleToRemove->state;
-                              });
+        return std::find_if(sound_module_sections.begin(), sound_module_sections.end(),
+                            [moduleToRemove](auto& section) {
+                                return section->state == moduleToRemove->state;
+                            });
     }();
+
+    if (it == sound_module_sections.end())
+        return;
 
     for (auto* listener : listeners_)
         listener->willRemove();
 
-    it->get()->setVisible(false);
+    SoundModuleSection* section = it->get();
+    section->detachFromModuleList();
+    section->setVisible(false);
 
-    auto *_parent = findParentComponentOfClass<SynthGuiInterface>();
-    _parent->getOpenGlWrapper()->context.executeOnGLThread([this, it](juce::OpenGLContext &openGLContext) {
-        auto a = it->get();
-        a->destroyOpenGlComponents(openGLContext);
-        this->container_->removeSubSection(a);
-        DBG("deleteonopengl");
-        },true);
-
+    std::shared_ptr<SoundModuleSection> keep_alive;
     {
         juce::ScopedLock lock(open_gl_critical_section_);
+        keep_alive = std::shared_ptr<SoundModuleSection>(std::move(*it));
         sound_module_sections.erase(it);
-        DBG("deletesection");
+        container_->removeSubSection(keep_alive.get());
     }
 
-    for(auto listener : listeners_) {listener->removed();}
+    for (auto* listener : listeners_)
+        listener->removed();
 
-    DBG("finishcrit");
     resized();
+
+    auto* parent = findParentComponentOfClass<SynthGuiInterface>();
+    parent->getOpenGlWrapper()->context.executeOnGLThread([keep_alive](juce::OpenGLContext& openGLContext) {
+        keep_alive->destroyOpenGlComponents(openGLContext);
+        juce::MessageManager::callAsync([keep_alive]() mutable {
+            keep_alive.reset();
+        });
+    }, false);
 }
 
 void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {

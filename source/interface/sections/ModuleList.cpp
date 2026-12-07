@@ -92,13 +92,13 @@ T* ModuleList<T>::createNewObject(const juce::ValueTree& v) {
                 synth_->addProcessor(std::move(_proc), index);
             };
 
-            synth_->processorInitQueue.try_enqueue(std::move(task));
+            synth_->processorInitQueue.enqueue(std::move(task));
         }
         else if constexpr (std::is_same_v<T, ModulatorBase>) {
             auto task = [this, _proc = std::move(proc)]() mutable {
                 synth_->addModulationSource(std::move(_proc), 0);
             };
-            synth_->processorInitQueue.try_enqueue(std::move(task));
+            synth_->processorInitQueue.enqueue(std::move(task));
         }
 
         return rawPtr;
@@ -171,7 +171,7 @@ ModuleList<T> *ChainList<T>::createNewObject(const juce::ValueTree &v) {
         auto task = [this, _proc = std::move(proc),index = v.getParent().indexOf(v)  ]() mutable {
             synth_->addChainRouting(std::move(_proc), index);
         };
-        synth_->processorInitQueue.try_enqueue(std::move(task));
+        synth_->processorInitQueue.enqueue(std::move(task));
        list = new ModuleList<T>(synth_,v);
         list->router_ = rawPtr;
     } else {

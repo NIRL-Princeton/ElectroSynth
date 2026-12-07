@@ -521,8 +521,10 @@ void SynthSection::removeSubSection(SynthSection* section) {
     }
 
     auto location = std::find(sub_sections_.begin(), sub_sections_.end(), section);
-    if (location != sub_sections_.end())
+    if (location != sub_sections_.end()) {
         sub_sections_.erase(location);
+        section->setParent(nullptr);
+    }
 }
 
 void SynthSection::setScrollWheelEnabled(bool enabled) {
