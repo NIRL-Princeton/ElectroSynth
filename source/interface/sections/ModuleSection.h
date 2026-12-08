@@ -128,6 +128,7 @@ public:
     juce::String getNodeId() const {
         return state.getProperty(IDs::nodeID).toString();
     }
+    EndpointArrowComponent* getAudioOutputPort() const noexcept { return output_port_.get(); }
 
 
 private:

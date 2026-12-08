@@ -10,6 +10,8 @@
 #include "Identifiers.h"
 #include "mapping.h"
 #include "ProcessorBase.h"
+#include <atomic>
+#include <cstdint>
 
 class SynthBase;
 
@@ -89,12 +91,27 @@ class RoutingProcessor : public ProcessorStateBase<PluginStateImpl_<RoutingParam
 
     std::unique_ptr<SynthSection> createEditor() override;
     void synchronizeRoutingState() noexcept;
+    std::uint64_t getInstanceId() const noexcept { return instance_id_; }
     chowdsp::ScopedCallbackList callbacks;
     // std::array<leaf::tAudioRouting,MAX_NUM_VOICES> audio_routings;
     int curr_lane = 0;
     juce::AudioBuffer<float> *audio_out = nullptr;
     SynthBase* synthBase_ = nullptr;
+
+private:
+    std::uint64_t instance_id_ = 0;
 };
+
+namespace routing_detail {
+template <typename Processor>
+std::unique_ptr<Processor> takeIfInstanceMatches(std::unique_ptr<Processor>& slot,
+                                                  std::uint64_t expectedInstanceId) {
+    if (slot == nullptr || slot->getInstanceId() != expectedInstanceId)
+        return {};
+
+    return std::move(slot);
+}
+}
 
 
 #endif //VCAMODULEPROCESSOR_H

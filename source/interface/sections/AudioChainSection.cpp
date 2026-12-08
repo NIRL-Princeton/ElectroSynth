@@ -240,6 +240,9 @@ void AudioChainSection::removeChain(ModuleList<ProcessorBase> *moduleToRemove) {
             keep_alive.reset();
         });
     }, false);
+
+    if (onAudioSourcesChanged)
+        onAudioSourcesChanged();
 }
 
 void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {
@@ -278,6 +281,9 @@ void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {
 
     for (auto* listener : listeners_)
         listener->added();
+
+    if (onAudioSourcesChanged)
+        onAudioSourcesChanged();
 }
 
 void AudioChainSection::chainChanged() {
@@ -335,4 +341,16 @@ std::map<std::string, SynthSlider *> AudioChainSection::getAllSliders() {
         sliders.insert(section_sliders.begin(), section_sliders.end());
     }
     return sliders;
+}
+
+std::vector<EndpointArrowComponent*> AudioChainSection::getAudioSourceEndpoints() const {
+    std::vector<EndpointArrowComponent*> sources;
+    for (const auto& chain : sound_module_sections) {
+        if (chain == nullptr)
+            continue;
+
+        auto chain_sources = chain->getAudioSourceEndpoints();
+        sources.insert(sources.end(), chain_sources.begin(), chain_sources.end());
+    }
+    return sources;
 }

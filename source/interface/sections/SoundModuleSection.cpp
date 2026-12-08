@@ -242,6 +242,14 @@ std::map<std::string, SynthSlider *> SoundModuleSection::getAllSliders() {
     return sliders;
 }
 
+std::vector<EndpointArrowComponent*> SoundModuleSection::getAudioSourceEndpoints() const {
+    std::vector<EndpointArrowComponent*> sources;
+    for (const auto& section : module_sections)
+        if (section != nullptr && section->getAudioOutputPort() != nullptr)
+            sources.push_back(section->getAudioOutputPort());
+    return sources;
+}
+
 void SoundModuleSection::paintBackground(juce::Graphics& g) {
     paintBorder(g);
     redoBackgroundImage();

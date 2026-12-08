@@ -500,6 +500,8 @@ void ModulationModuleSection::updateTabs() {
         selected_tab_line_masks_[i]->setVisible(selected);
     }
 
+    if (onSourceButtonsChanged)
+        onSourceButtonsChanged();
 
 }
 PopupItems ModulationModuleSection::createPopupMenu() {
@@ -576,6 +578,18 @@ void ModulationModuleSection::redoBackgroundImage() {
 std::map<std::string, ConnectionButton*> ModulationModuleSection::getAllModulationButtons() {
     //test_->getAllSliders();
     return container_->getAllModulationButtons();
+}
+
+std::vector<ConnectionButton*> ModulationModuleSection::getSourceButtons() const {
+    std::vector<ConnectionButton*> buttons;
+    if (master_env_button_ != nullptr)
+        buttons.push_back(master_env_button_.get());
+
+    for (const auto& section : module_sections)
+        if (section != nullptr && section->getModulationButton() != nullptr)
+            buttons.push_back(section->getModulationButton());
+
+    return buttons;
 }
 
 std::map<std::string, SynthSlider*> ModulationModuleSection::getAllSliders() {

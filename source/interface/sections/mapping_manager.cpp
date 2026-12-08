@@ -399,6 +399,40 @@ void MappingManager::registerEndpoint(EndpointArrowComponent& endpoint) {
     scheduleComponentUpdate();
 }
 
+void MappingManager::registerEndpointAlias(EndpointArrowComponent& endpoint) {
+    if (!endpoint.hasEndpoint()
+        || endpoint.getEndpoint().address.direction != electrosynth::EndpointType::Source)
+        return;
+
+    const auto already_registered = std::any_of(endpoint_aliases_.begin(), endpoint_aliases_.end(),
+        [&endpoint](const auto& alias) { return alias.getComponent() == &endpoint; });
+    if (already_registered)
+        return;
+
+    endpoint.addMouseListener(this, false);
+    endpoint_aliases_.emplace_back(&endpoint);
+}
+
+void MappingManager::unregisterEndpointAlias(EndpointArrowComponent& endpoint) {
+    const auto& address = endpoint.getEndpoint().address;
+    endpoint.removeMouseListener(this);
+    std::erase_if(endpoint_aliases_, [&endpoint](const auto& alias) {
+        return alias.getComponent() == &endpoint;
+    });
+
+    if (!endpoint_drag_source_.has_value() || !endpoint_drag_source_->matches(address))
+        return;
+
+    clearEndpointDestinationVisuals();
+    drag_icon_.setVisible(false);
+    drag_icon_.setActive(false);
+    endpoint_drag_source_.reset();
+    endpoint_drag_source_component_ = nullptr;
+    endpoint_drag_destination_.reset();
+    endpoint_drag_destination_component_ = nullptr;
+    endpoint_drag_bipolar_ = false;
+}
+
 void MappingManager::unregisterEndpoint(const EndpointArrowComponent& endpoint) {
     if (auto* slots = endpoint.getConnectionSlots())
         slots->removeListener(this);
@@ -500,6 +534,16 @@ void MappingManager::mouseDown(const juce::MouseEvent& event) {
     auto* endpoint = registered_endpoint != nullptr
         ? registered_endpoint->component.getComponent()
         : nullptr;
+    if (endpoint == nullptr) {
+        for (const auto& alias : endpoint_aliases_) {
+            auto* candidate = alias.getComponent();
+            if (candidate != nullptr
+                && (candidate == event.eventComponent || candidate->isParentOf(event.eventComponent))) {
+                endpoint = candidate;
+                break;
+            }
+        }
+    }
     if (endpoint == nullptr
         || endpoint->getEndpoint().address.direction != electrosynth::EndpointType::Source)
         return;

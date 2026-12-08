@@ -204,6 +204,8 @@ class MappingManager : public SynthSection, public ConnectionSlots::Listener, pu
 
     void registerEndpoint(EndpointArrowComponent& endpoint);
     void unregisterEndpoint(const EndpointArrowComponent& endpoint);
+    void registerEndpointAlias(EndpointArrowComponent& endpoint);
+    void unregisterEndpointAlias(EndpointArrowComponent& endpoint);
 
     void mouseDown(const juce::MouseEvent& event) override;
     void mouseDrag(const juce::MouseEvent& event) override;
@@ -424,6 +426,7 @@ private:
     OpenGlQuad mapping_mode_dim_quad_;
 
     std::map<juce::String, RegisteredMappingEndpoint> mapping_endpoints_;
+    std::vector<juce::Component::SafePointer<EndpointArrowComponent>> endpoint_aliases_;
     std::optional<electrosynth::EndpointAddress> endpoint_drag_source_;
     juce::Component::SafePointer<EndpointArrowComponent> endpoint_drag_source_component_;
     std::optional<electrosynth::EndpointAddress> endpoint_drag_destination_;

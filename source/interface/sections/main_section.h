@@ -15,6 +15,7 @@
 class ModulationSection;
 class SoundModuleSection;
 class ModulationModuleSection;
+class ModulationSourceFooter;
 struct SynthGuiData;
 class MappingManager;
 class EffectList;
@@ -49,6 +50,7 @@ public:
 
     std::map<std::string, SynthSlider*> getAllSliders() override;
     std::map<std::string, ConnectionButton*> getAllModulationButtons() override;
+    void updateSourceFooter();
 
     void addListener(Listener* listener) { listeners_.push_back(listener); }
 
@@ -62,6 +64,7 @@ private:
     std::unique_ptr<EffectModuleSection> effects_section_0;
     std::vector<Listener*> listeners_;
     std::unique_ptr<ModulationModuleSection> modulation_interface;
+    std::unique_ptr<ModulationSourceFooter> source_footer_;
     std::unique_ptr<MasterVoiceEnvelopeSection> master_voice_envelope_section;
     std::unique_ptr<juce::Component> fx_drag_clip_;
     std::unique_ptr<FxDragCoordinator> fx_drag_coordinator_;

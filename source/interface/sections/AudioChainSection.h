@@ -84,6 +84,8 @@ public:
     PopupItems createPopupMenu();
     void handlePopupResult(int result);
     std::map<std::string, SynthSlider *> getAllSliders() override;
+    std::vector<EndpointArrowComponent*> getAudioSourceEndpoints() const;
+    std::function<void()> onAudioSourcesChanged;
     ChainList<ProcessorBase>& chains_;
     std::vector<Listener*> listeners_;
     EffectsViewport viewport_;
@@ -98,11 +100,15 @@ public:
 
     void added() override {
         resized();
+        if (onAudioSourcesChanged)
+            onAudioSourcesChanged();
     }
 
     void removed() override{
         resized();
         redoBackgroundImage();
+        if (onAudioSourcesChanged)
+            onAudioSourcesChanged();
     }
     void effectsMoved() override { }
 

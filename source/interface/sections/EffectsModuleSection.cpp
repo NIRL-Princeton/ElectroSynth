@@ -460,6 +460,18 @@ std::map<std::string, SynthSlider *> EffectModuleSection::getAllSliders() {
     return container_->getAllSliders();
 }
 
+std::vector<EndpointArrowComponent*> EffectModuleSection::getAudioSourceEndpoints() const {
+    std::vector<EndpointArrowComponent*> sources;
+    if (lane_output_port_ != nullptr)
+        sources.push_back(lane_output_port_.get());
+
+    for (const auto& section : module_sections)
+        if (section != nullptr && section->getAudioOutputPort() != nullptr)
+            sources.push_back(section->getAudioOutputPort());
+
+    return sources;
+}
+
 void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
     auto module_section = std::make_unique<ModuleSection>(newModule->state, newModule->getAudioNodeDescriptor(),
         std::move (newModule->createEditor()), undo, mapping_manager_);
@@ -490,6 +502,8 @@ void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
     for (auto listener: listeners_) {
         listener->added();
     }
+    if (onAudioSourcesChanged)
+        onAudioSourcesChanged();
     auto interface = findParentComponentOfClass<SynthGuiInterface>();
 
     for (auto sub : sub_sections_) {
@@ -785,6 +799,8 @@ void EffectModuleSection::removeModule(ProcessorBase *newModule) {
     for (auto listener : listeners_)
         listener->removed();
     resized();
+    if (onAudioSourcesChanged)
+        onAudioSourcesChanged();
 
     // Async GL-only cleanup: free GL resources on the GL thread (non-blocking, so the
     // message thread is never parked), then drop the keep-alive back on the message

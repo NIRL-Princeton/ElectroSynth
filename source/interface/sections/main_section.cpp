@@ -14,6 +14,176 @@
 #include "synth_base.h"
 #include "synth_gui_interface.h"
 #include "synth_slider.h"
+#include <algorithm>
+#include <iterator>
+#include <string>
+
+namespace {
+struct FooterSource {
+    electrosynth::EndpointDescriptor endpoint;
+    juce::String component_id;
+    juce::String label;
+    juce::Colour color;
+};
+}
+
+class ModulationSourceFooter : public SynthSection {
+public:
+    explicit ModulationSourceFooter(MappingManager* manager)
+        : SynthSection("modulation_source_footer"), mapping_manager_(manager) {
+        title_ = std::make_shared<PlainTextComponent>("source_footer_title", "Sources");
+        title_->setFontType(PlainTextComponent::kLight);
+        title_->setJustification(juce::Justification::centredLeft);
+        title_->setInterceptsMouseClicks(false, false);
+        addOpenGlComponent(title_);
+    }
+
+    ~ModulationSourceFooter() override {
+        for (const auto& icon : icons_)
+            detachButton(icon);
+    }
+
+    void updateSources(const std::vector<FooterSource>& sources) {
+        std::vector<std::string> active_keys;
+        active_keys.reserve(sources.size());
+
+        for (const auto& source : sources) {
+            if (!source.endpoint.address.isValid()
+                || source.endpoint.address.direction != electrosynth::EndpointType::Source)
+                continue;
+
+            const auto key = getSourceKey(source.endpoint.address);
+            active_keys.push_back(key);
+            auto icon = std::find_if(icons_.begin(), icons_.end(), [&key](const auto& candidate) {
+                return candidate.key == key;
+            });
+
+            if (icon == icons_.end()) {
+                auto button = std::make_shared<ConnectionButton>("footer_source", source.endpoint);
+                auto label = std::make_shared<PlainTextComponent>("footer_source_label", source.label);
+                label->setFontType(PlainTextComponent::kLight);
+                label->setJustification(juce::Justification::centred);
+                label->setAlwaysOnTop(true);
+                addOpenGlComponent(label);
+                const bool modulation_source = source.endpoint.address.type == electrosynth::ConnectionType::Modulation;
+                if (modulation_source)
+                    button->addListener(mapping_manager_);
+                else
+                    mapping_manager_->registerEndpointAlias(*button);
+                button->setAlwaysOnTop(true);
+                addOpenGlComponent(std::static_pointer_cast<OpenGlImageComponent>(button));
+                icons_.push_back({ key, modulation_source, std::move(button), std::move(label) });
+                icon = std::prev(icons_.end());
+            }
+
+            icon->button->setComponentID(source.component_id);
+            icon->button->setSourceColor(source.color);
+            icon->button->setDisplayLabel(source.label);
+            icon->button->setVisible(true);
+            icon->label->setText(source.label);
+            icon->label->setTextSize(size_ratio_ * 9.0f);
+            icon->label->setColor(findColour(Skin::kHeadingText, true));
+            icon->label->setVisible(true);
+        }
+
+        for (auto icon = icons_.begin(); icon != icons_.end();) {
+            if (std::find(active_keys.begin(), active_keys.end(), icon->key) != active_keys.end()) {
+                ++icon;
+                continue;
+            }
+
+            retireIcon(*icon);
+            icon = icons_.erase(icon);
+        }
+
+        resized();
+    }
+
+    void paintBackground(juce::Graphics& g) override {
+        paintBody(g);
+        paintChildrenBackgrounds(g);
+    }
+
+    void resized() override {
+        const int title_width = std::min(getWidth() / 3, static_cast<int>(90 * size_ratio_));
+        const int title_height = getHeight();
+        title_->setBounds(8, 0, std::max(0, title_width - 8), title_height);
+        title_->setTextSize(size_ratio_ * 13.0f);
+        title_->setColor(findColour(Skin::kHeadingText, true));
+
+        const int left = title_width + static_cast<int>(8 * size_ratio_);
+        const int available_width = std::max(0, getWidth() - left - static_cast<int>(8 * size_ratio_));
+        const int count = static_cast<int>(icons_.size());
+        const int cell_width = count == 0 ? 0 : std::max(1, available_width / count);
+        const int label_height = std::max(1, static_cast<int>(12 * size_ratio_));
+        const int button_y = label_height + static_cast<int>(2 * size_ratio_);
+        const int icon_size = count == 0 ? 0
+            : std::max(1, std::min({ static_cast<int>(26 * size_ratio_), cell_width,
+                                     getHeight() - button_y - static_cast<int>(2 * size_ratio_) }));
+
+        for (int i = 0; i < count; ++i) {
+            const int cell_x = left + i * cell_width;
+            icons_[i].label->setBounds(cell_x, 0, cell_width, label_height);
+            icons_[i].label->setTextSize(size_ratio_ * 9.0f);
+            icons_[i].button->setBounds(cell_x + (cell_width - icon_size) / 2, button_y,
+                                        icon_size, icon_size);
+        }
+
+        SynthSection::resized();
+    }
+
+private:
+    struct SourceIcon {
+        std::string key;
+        bool modulation_source;
+        std::shared_ptr<ConnectionButton> button;
+        std::shared_ptr<PlainTextComponent> label;
+    };
+
+    static std::string getSourceKey(const electrosynth::EndpointAddress& address) {
+        return "endpoint:" + std::to_string(static_cast<int>(address.type)) + ":"
+            + address.nodeId.toStdString() + ":" + address.endpointId.toStdString() + ":"
+            + std::to_string(static_cast<int>(address.direction));
+    }
+
+    void detachButton(const SourceIcon& icon) {
+        if (icon.modulation_source)
+            icon.button->removeListener(mapping_manager_);
+        else
+            mapping_manager_->unregisterEndpointAlias(*icon.button);
+    }
+
+    void retireIcon(const SourceIcon& icon) {
+        detachButton(icon);
+        icon.button->setVisible(false);
+        icon.label->setVisible(false);
+
+        auto* gui = findParentComponentOfClass<SynthGuiInterface>();
+        if (gui == nullptr || !gui->getOpenGlWrapper()->context.isAttached()) {
+            retired_buttons_.push_back(icon.button);
+            retired_labels_.push_back(icon.label);
+            return;
+        }
+
+        juce::Component::SafePointer<ModulationSourceFooter> safe_this(this);
+        const auto button = icon.button;
+        const auto label = icon.label;
+        gui->getOpenGlWrapper()->context.executeOnGLThread(
+            [safe_this, button, label](juce::OpenGLContext& open_gl) {
+                if (safe_this != nullptr) {
+                    safe_this->destroyOpenGlComponent(*button, open_gl);
+                    safe_this->destroyOpenGlComponent(*label, open_gl);
+                }
+                juce::MessageManager::callAsync([button, label] {});
+            }, false);
+    }
+
+    MappingManager* mapping_manager_;
+    std::shared_ptr<PlainTextComponent> title_;
+    std::vector<SourceIcon> icons_;
+    std::vector<std::shared_ptr<ConnectionButton>> retired_buttons_;
+    std::vector<std::shared_ptr<PlainTextComponent>> retired_labels_;
+};
 
 MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGlWrapper & open_gl, SynthGuiData* data,
     MappingManager* modulation_manager) : SynthSection("main_section"),
@@ -25,12 +195,22 @@ MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGl
     modulation_interface = std::make_unique<ModulationModuleSection>(modulation_manager,*data->synth->modulators_, um);
     addSubSection(modulation_interface.get());
 
+    source_footer_ = std::make_unique<ModulationSourceFooter>(modulation_manager);
+    addSubSection(source_footer_.get());
+    modulation_interface->onSourceButtonsChanged = [this] {
+        updateSourceFooter();
+    };
+
     effects_section_0 = std::make_unique<EffectModuleSection>(modulation_manager,  *data->synth->effects_0,data->synth->effects_0->state,um);
     addSubSection(effects_section_0.get());
     effects_section_1 = std::make_unique<EffectModuleSection>(modulation_manager, *data->synth->effects_1,data->synth->effects_1->state,um);
     addSubSection(effects_section_1.get());
     effects_section_2 = std::make_unique<EffectModuleSection>(modulation_manager, *data->synth->effects_2,data->synth->effects_2->state,um);
     addSubSection(effects_section_2.get());
+    sound_interface->onAudioSourcesChanged = [this] { updateSourceFooter(); };
+    effects_section_0->onAudioSourcesChanged = [this] { updateSourceFooter(); };
+    effects_section_1->onAudioSourcesChanged = [this] { updateSourceFooter(); };
+    effects_section_2->onAudioSourcesChanged = [this] { updateSourceFooter(); };
 
     // Shared, mouse-transparent visual layer above the sibling lanes. The clip
     // component is sized to the union of their content viewports in resized().
@@ -109,9 +289,15 @@ MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGl
 //    test_ = std::make_unique<TestSection>();
 //    addSubSection(test_.get());
     setSkinOverride(Skin::kNone);
+    updateSourceFooter();
 }
 
 MainSection::~MainSection() {
+    modulation_interface->onSourceButtonsChanged = nullptr;
+    sound_interface->onAudioSourcesChanged = nullptr;
+    effects_section_0->onAudioSourcesChanged = nullptr;
+    effects_section_1->onAudioSourcesChanged = nullptr;
+    effects_section_2->onAudioSourcesChanged = nullptr;
     for (auto* list : effect_lists_)
         if (list != nullptr)
             list->onUiTransferRequested = nullptr;
@@ -139,11 +325,12 @@ void MainSection::resized() {
     const int width = getWidth();
     const int padding = static_cast<int>(getPadding() * size_ratio_);
     const int bottom_row_height = static_cast<int>(size_ratio_ * 200);
+    const int footer_height = static_cast<int>(size_ratio_ * 48);
     const int content_x = padding;
     const int content_y = padding;
     const int content_width = std::max(0, width - 2 * padding);
-    const int content_height = std::max(0, height - 2 * padding);
-    const int modulation_y = height - padding - bottom_row_height;
+    const int content_height = std::max(0, height - padding - footer_height);
+    const int modulation_y = content_y + content_height - bottom_row_height;
     const int top_left_height = std::max(0, modulation_y - content_y - padding);
 
     const int left_column_width = std::max(0, (content_width - 2 * padding) / 2 - 100);
@@ -153,6 +340,7 @@ void MainSection::resized() {
 
     sound_interface->setBounds(content_x, content_y, left_column_width, top_left_height);
     modulation_interface->setBounds(content_x, modulation_y, left_column_width, bottom_row_height);
+    source_footer_->setBounds(0, height - footer_height, width, footer_height);
 
     effects_section_0->setBounds(fx_x, content_y, fx_width, content_height);
     effects_section_1->setBounds(effects_section_0->getRight() + padding, content_y, fx_width, content_height);
@@ -191,4 +379,36 @@ std::map<std::string, ConnectionButton*> MainSection::getAllModulationButtons()
     const auto& extraButtons = master_voice_envelope_section->getAllModulationButtons();
     result.insert(extraButtons.begin(), extraButtons.end());
     return result;
+}
+
+void MainSection::updateSourceFooter() {
+    std::vector<FooterSource> sources;
+
+    for (auto* source : modulation_interface->getSourceButtons()) {
+        if (source == nullptr || !source->hasEndpoint())
+            continue;
+
+        sources.push_back({ source->getEndpoint(), source->getComponentID(),
+                            source->getDisplayLabel(), source->getSourceColor() });
+    }
+
+    const auto appendAudioSources = [&sources](const std::vector<EndpointArrowComponent*>& endpoints) {
+        for (auto* endpoint : endpoints) {
+            if (endpoint == nullptr || !endpoint->hasEndpoint())
+                continue;
+
+            const auto& address = endpoint->getEndpoint().address;
+            auto* owner = endpoint->getParentComponent();
+            const auto label = owner != nullptr && owner->getName().isNotEmpty()
+                ? owner->getName() : juce::String("Audio Source");
+            sources.push_back({ endpoint->getEndpoint(), address.nodeId, label,
+                                endpoint->getArrowColor() });
+        }
+    };
+
+    appendAudioSources(sound_interface->getAudioSourceEndpoints());
+    appendAudioSources(effects_section_0->getAudioSourceEndpoints());
+    appendAudioSources(effects_section_1->getAudioSourceEndpoints());
+    appendAudioSources(effects_section_2->getAudioSourceEndpoints());
+    source_footer_->updateSources(sources);
 }

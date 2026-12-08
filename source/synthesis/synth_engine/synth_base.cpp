@@ -317,18 +317,20 @@ void SynthBase::removeChainRouting(RoutingProcessor *processor) {
         return;
     const size_t idx = static_cast<size_t>(std::distance(post.begin(), it));
 
-    auto* postPtr   = &engine_->chainPostGain;
-    auto* chainsPtr = &engine_->processors;   // <-- the parallel structure
-    auto* target    = processor;
+    auto* postPtr = &engine_->chainPostGain;
+    const auto targetInstanceId = processor->getInstanceId();
 
-    auto task_ = [this, postPtr, chainsPtr, idx, target]() mutable
+    auto task_ = [this, postPtr, idx, targetInstanceId]() mutable
 
     {
-        if (idx >= postPtr->size() || idx >= chainsPtr->size())
+        if (idx >= postPtr->size())
             return;
-        std::unique_ptr<RoutingProcessor> released = std::move((*postPtr)[idx]);
+
+        auto released = routing_detail::takeIfInstanceMatches((*postPtr)[idx], targetInstanceId);
+        if (released == nullptr)
+            return;
+
         engine_->unregisterModule(released.get());
-        (*chainsPtr)[idx].clear();
         DeleteThreadAction del = [ptr = std::move(released)]() mutable { ptr.reset(); };
 
         if (!processorDeleteQueue.try_enqueue(std::move(del)))

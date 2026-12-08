@@ -8,8 +8,13 @@
 #include "synth_base.h"
 #include "sound_engine.h"
 
+namespace {
+std::atomic<std::uint64_t> nextRoutingProcessorInstanceId{1};
+}
+
 RoutingProcessor::RoutingProcessor(electrosynth::SoundEngine *engine, SynthBase* synthBase, const juce::ValueTree &v, LEAF *leaf,juce::UndoManager * um)
-: ProcessorStateBase(engine,leaf,v,um) {
+: ProcessorStateBase(engine,leaf,v,um),
+  instance_id_(nextRoutingProcessorInstanceId.fetch_add(1, std::memory_order_relaxed)) {
     synthBase_ = synthBase;
 
         callbacks += {

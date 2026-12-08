@@ -27,6 +27,8 @@ public:
     void mouseExit(const juce::MouseEvent& event) override;
 
     std::map<std::string, SynthSlider*> getAllSliders() override;
+    std::vector<EndpointArrowComponent*> getAudioSourceEndpoints() const;
+    std::function<void()> onAudioSourcesChanged;
     std::vector<std::unique_ptr<ModuleSection>> module_sections;
     void moduleAdded(ProcessorBase* newModule) override;
     void resized() override;

@@ -45,7 +45,9 @@ public:
     void buttonClicked(juce::Button* button) override;
     std::map<std::string, SynthSlider*> getAllSliders() override;
     std::map<std::string, ConnectionButton*> getAllModulationButtons() override;
+    std::vector<ConnectionButton*> getSourceButtons() const;
     void setVCAModulationSection(SynthSection* section, std::shared_ptr<ConnectionButton> mod_button);
+    std::function<void()> onSourceButtonsChanged;
 
      MappingManager* modulation_manager;
      std::shared_ptr<OpenGlQuad> header_body_;
