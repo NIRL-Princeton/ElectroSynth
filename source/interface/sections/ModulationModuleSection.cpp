@@ -622,8 +622,15 @@ void ModulationModuleSection::redoBackgroundImage() {
     Colour background = findColour(Skin::kBackground, true);
 
     int width = std::max(container_->getWidth(), getWidth());
-    auto mult = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds())->scale;
-    Image background_image = Image(Image::ARGB, width * mult,  container_->getHeight() * mult, true);
+    const int height = container_->getHeight();
+    if (width <= 0 || height <= 0)
+        return;
+
+    const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+    const float mult = display != nullptr ? display->scale : 1.0f;
+    const int image_width = std::max(1, static_cast<int>(std::round(width * mult)));
+    const int image_height = std::max(1, static_cast<int>(std::round(height * mult)));
+    Image background_image = Image(Image::ARGB, image_width, image_height, true);
 
     Graphics background_graphics(background_image);
     background_graphics.addTransform(AffineTransform::scale(mult));

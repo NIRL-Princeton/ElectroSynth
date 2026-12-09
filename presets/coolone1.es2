@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="1.0" preset_name="coolone1">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="7664697e7bd64150a05de65d7cfcd78a">
+      <SOUNDMODULE harmonic="1.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-4.617"
+                   oscType="4.000" type="osc" uuid="3" nodeID="972689d9cf6d400db853f33787940334"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="4.000" type="chain" uuid="5" nodeID="3eadd52ecc694997941403fd1ec0cf18">
+      <SOUNDMODULE harmonic="1.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-8.675"
+                   oscType="4.000" type="osc" uuid="6" nodeID="be8c60c2f7ea4b9da10342ac0ead8eb9"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="0.005" decay="3209.589" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="-0.727" decayShape="-0.540"
+               type="simpleEnv" uuid="19" nodeID="7ee59434dee74ec7930366316c1ae173"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="cd231c71b369405ab357fbc31ba360c8">
+    <EFFECTMODULE cutoff="127.745" resonance="0.589" keyfollow="0.235" gain="-0.000"
+                  filtMix="1.000" filterType="0.000" type="filt" uuid="4" nodeID="2b473b738d3f4e65acb5e168f1764f24"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="b463426e3c6341c3be280720bc1846ae"/>
+  <EFFECTS effect_lane="2" nodeID="4987d25096af4bc1a295414be343e230"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="37bb2340bc00410a835443c9456204a7" connection_type="0"
+                      source_type="1" source_node="be8c60c2f7ea4b9da10342ac0ead8eb9"
+                      source_endpoint="audio_out" destination_type="0" destination_node="osc3_freqoffset"
+                      destination_endpoint="osc3_freqoffset" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="c08094cac3464a3194b02f9b97ad466b" connection_type="0"
+                      source_type="0" source_node="7ee59434dee74ec7930366316c1ae173"
+                      source_endpoint="simpleEnv19_mod" destination_type="0" destination_node="filt4"
+                      destination_endpoint="filt4_cutoff" destination_slot="0" amount="0.4399999976158142"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

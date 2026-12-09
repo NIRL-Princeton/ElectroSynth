@@ -107,6 +107,8 @@ void ConnectionButton::mouseExit(const MouseEvent& e) {
 void ConnectionButton::mouseWheelMove(const MouseEvent& e, const MouseWheelDetails& wheel) {
   for (Listener* listener : listeners_)
     listener->connectionWheelMoved(e, wheel);
+
+  Component::mouseWheelMove(e, wheel);
 }
 
 void ConnectionButton::focusLost(FocusChangeType cause) {

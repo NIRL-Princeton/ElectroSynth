@@ -310,7 +310,7 @@ class MappingManager : public SynthSection, public ConnectionSlots::Listener, pu
         // listener->removed() path re-enters the GL dispatch mid-removal and crashes.
         scheduleComponentUpdate();
     }
-    void effectsMoved() override { return; }
+    void effectsMoved() override;
 
 
 private:
@@ -354,6 +354,8 @@ private:
     void componentAdded();
     void invalidateComponentState();
     void scheduleComponentUpdate();
+    void scheduleEffectsMoved();
+    juce::Colour getSourceColorForEndpoint(const electrosynth::EndpointAddress& source);
 
     static juce::String getEndpointKey(const electrosynth::EndpointAddress& address);
     void unregisterEndpoint(const electrosynth::EndpointAddress& address);
@@ -402,6 +404,7 @@ private:
     bool dragging_;
     bool changing_hover_;
     bool component_update_pending_;
+    bool effects_moved_pending_ = false;
     std::atomic<bool> component_state_ready_{true};
 
     ConnectionButton* current_modulator_;

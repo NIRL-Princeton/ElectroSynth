@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH preset_name="coolone_fadey">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="b8e6ae1e6c5f41d88c6a5165c41ac119">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" oscType="4.000" amp="1.000"
+                   gain="-0.000" type="osc" uuid="3" nodeID="2570b942a57e45a5ab620b054217a3cb"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="2.000" type="chain" uuid="6" nodeID="826c3e16e9c54622b4deef180fef62b1">
+      <SOUNDMODULE harmonic="1.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" oscType="4.000" amp="0.000"
+                   gain="-0.000" type="osc" uuid="7" nodeID="89ba9e4aea394af8a28067ca58a4bb18"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="726.572" decay="4067.439" type="ADEnv"
+               uuid="8" nodeID="eadbff5da3e94c9cbead00f7b31d0d42"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="5becd5cbc7cb41c09bba8272afe44255">
+    <EFFECTMODULE CVOffset="1.000" amp="1.000" gain="-13.347" type="VCA" uuid="4"
+                  nodeID="717d5ab2415147c9a936c1f2815d492a"/>
+    <EFFECTMODULE inputGain="12.000" offset="-0.293" shape="0.500" outputGain="-2.333"
+                  mix="1.000" type="softclip" uuid="5" nodeID="97abf145e32a4f7c9856b9abbbe6580e"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="15add7bf490b472e9a71749379f90d9f">
+    <EFFECTMODULE inputGain="7.771" offset="0.787" shape="0.500" outputGain="-10.263"
+                  mix="1.000" type="softclip" uuid="57" nodeID="afa80920f653473ebe77f554b5e46ecb"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="2" nodeID="c556d4fc801f45c08f7ed93c57907490"/>
+  <MODULATOR velocity="0.000" attack="2799.541" decay="7235.294" sustain="0.546"
+             release="4585.831" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="8aa6a3c8c6da4ca3b346a4675d2ab0c2" connection_type="0"
+                      source_type="0" source_node="eadbff5da3e94c9cbead00f7b31d0d42"
+                      source_endpoint="ADEnv8_mod" destination_type="0" destination_node="osc7"
+                      destination_endpoint="osc7_amp" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

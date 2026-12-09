@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6499999761581421" preset_name="masterfadertest">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="27394082e9354e1698001f5588bebb14">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="0.850" gain="-3.527"
+                   oscType="0.000" type="osc" uuid="3" nodeID="c97fccff0b7246e29224e7014911049c"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rate="30.000" shape="0.484" phase="0.456" syncToNoteOn="0.000"
+               oscType="2.000" type="lfo" uuid="4" nodeID="9f01da2026c14934a8583b63594aa141"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="0.300" sustain="1.000"
+               release="3.000" leak="0.000" type="simpleEnv" uuid="29" nodeID="86c0d57bf8ca47d59c5f47567d5cc1c3"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="42b4cc8fbae04e599bddab7cbf72f63e">
+    <EFFECTMODULE cutoff="1078.925" resonance="0.764" keyfollow="0.000" gain="-3.617"
+                  filtMix="1.000" filterType="0.000" type="filt" uuid="30" nodeID="e160077aee344fedb05bfbddd09febe1"/>
+    <EFFECTMODULE cutoff="241.272" resonance="0.808" keyfollow="0.000" gain="-8.150"
+                  filtMix="1.000" filterType="1.000" type="filt" uuid="31" nodeID="4ea3ac75f2714bdfbaa2ad53ba0e0548"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="cea593324abb4e8d9009ea4cc0871458"/>
+  <EFFECTS effect_lane="2" nodeID="d208370fecf84384a2a0cf8a13ce84c0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="1f1a698f75694bed87caba951968ab08" connection_type="0"
+                      source_type="0" source_node="9f01da2026c14934a8583b63594aa141"
+                      source_endpoint="lfo4_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_pitch" destination_slot="0" amount="0.2800000011920929"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

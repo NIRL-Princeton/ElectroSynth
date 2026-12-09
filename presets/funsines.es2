@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.4099999964237213" preset_name="funsines">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="05f126a0b24d4bad815702ca36ca1835">
+      <SOUNDMODULE harmonic="0.000" pitchFine="-0.001" amp="0.000" gain="-0.000"
+                   type="sine" uuid="13" nodeID="8f45b376b4cd4d259804b078ba1614ad"/>
+      <SOUNDMODULE inputGain="10.906" offset="0.220" shape="0.500" outputGain="-15.073"
+                   mix="1.000" type="softclip" uuid="557" nodeID="a112c7b32d5f402a875c63f2e045aaf0"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="4" nodeID="885e1adaa9ad487ebb463272e9ef187a">
+      <SOUNDMODULE harmonic="3.000" pitchFine="0.000" amp="0.000" gain="-0.000"
+                   type="sine" uuid="5" nodeID="273c953fda0b4270892d502771a0ff26"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="8" nodeID="a6552aaf728d4bd4b02c015c9b551aef">
+      <SOUNDMODULE harmonic="4.000" pitchFine="0.000" amp="0.000" gain="-0.000"
+                   type="sine" uuid="9" nodeID="b35803ba771a4087852fbad587b57124"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="0.005" decay="677.958" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.553"
+               type="simpleEnv" uuid="10" nodeID="da88a6addbaa4b399714f81c1da3f983"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="506.448" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.635"
+               type="simpleEnv" uuid="11" nodeID="b33f2d41725d4ed4a0ae109f71d1b7f9"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="36.368" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.630"
+               type="simpleEnv" uuid="12" nodeID="ab828b4b4d4f4c42be9fa764a8791bbd"/>
+    <MODULATOR rate="6.873" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="290" nodeID="714dac32225d49da9a1a913c0d652889"/>
+    <MODULATOR rate="0.741" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="423" nodeID="c6415ea08ffe49108059e9bb536ad412"/>
+    <MODULATOR rate="5.527" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="484" nodeID="ee1ba5f3650f4090adfeba0cfcdbf666"/>
+    <MODULATOR rateHz="0.109" energy="0.140" amp="0.082" type="perlNos" uuid="558"
+               nodeID="5abba70d21014ccf93d4612514e72e1c"/>
+    <MODULATOR rateHz="0.203" energy="0.103" amp="0.044" type="perlNos" uuid="799"
+               nodeID="2eec2f2d81e6473dbdbece09824e690e"/>
+    <MODULATOR rateHz="0.821" energy="0.150" amp="0.023" type="perlNos" uuid="1064"
+               nodeID="a1d87a4ac44a4617ad1c199aec49fec4"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="3d430de425ef423a9845925314c88e49"/>
+  <EFFECTS effect_lane="1" nodeID="a425225f5a4a4cab8bb7b95593798430"/>
+  <EFFECTS effect_lane="2" nodeID="e4775fd3cf8b493898d8a6b1e3f6a20b"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="7513c439093b423d86e479e562d79e57" connection_type="0"
+                      source_type="0" source_node="da88a6addbaa4b399714f81c1da3f983"
+                      source_endpoint="simpleEnv10_mod" destination_type="0" destination_node="sine13"
+                      destination_endpoint="sine13_amp" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="3694e0fb8b0c4145acdaedf75ed1eb80" connection_type="0"
+                      source_type="0" source_node="b33f2d41725d4ed4a0ae109f71d1b7f9"
+                      source_endpoint="simpleEnv11_mod" destination_type="0" destination_node="sine5"
+                      destination_endpoint="sine5_amp" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="4ba4f315b35f44e6894ce02ac34a0336" connection_type="0"
+                      source_type="0" source_node="ab828b4b4d4f4c42be9fa764a8791bbd"
+                      source_endpoint="simpleEnv12_mod" destination_type="0" destination_node="sine9"
+                      destination_endpoint="sine9_amp" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="923cafade73244ea99364b3cf4a2273e" connection_type="0"
+                      source_type="0" source_node="714dac32225d49da9a1a913c0d652889"
+                      source_endpoint="lfo290_mod" destination_type="0" destination_node="sine13"
+                      destination_endpoint="sine13_gain" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="cfe7fd6f99ee49b08ece17c7e32cf906" connection_type="0"
+                      source_type="0" source_node="c6415ea08ffe49108059e9bb536ad412"
+                      source_endpoint="lfo423_mod" destination_type="0" destination_node="sine5"
+                      destination_endpoint="sine5_gain" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="0478fdd9e9ad4e6580d1b7e46a0adf72" connection_type="0"
+                      source_type="0" source_node="ee1ba5f3650f4090adfeba0cfcdbf666"
+                      source_endpoint="lfo484_mod" destination_type="0" destination_node="sine9"
+                      destination_endpoint="sine9_gain" destination_slot="0" amount="0.3700000047683716"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="a0fbda45ad624f239b62d751fa100cb6" connection_type="0"
+                      source_type="0" source_node="5abba70d21014ccf93d4612514e72e1c"
+                      source_endpoint="perlNos558_mod" destination_type="0" destination_node="sine9"
+                      destination_endpoint="sine9_pitchFine" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="8450d5748e1c4723be082a1e19ad8cd5" connection_type="0"
+                      source_type="0" source_node="2eec2f2d81e6473dbdbece09824e690e"
+                      source_endpoint="perlNos799_mod" destination_type="0" destination_node="sine5"
+                      destination_endpoint="sine5_pitchFine" destination_slot="0" amount="0.1500000059604645"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="0046b82131174170a9f84b6051396aa8" connection_type="0"
+                      source_type="0" source_node="a1d87a4ac44a4617ad1c199aec49fec4"
+                      source_endpoint="perlNos1064_mod" destination_type="0" destination_node="sine13"
+                      destination_endpoint="sine13_pitchFine" destination_slot="0"
+                      amount="0.2202929556369781" bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

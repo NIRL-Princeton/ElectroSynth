@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="1.0" preset_name="test1yes">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="2031f971398a48c4bf40a2e7885a81f8">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-0.000"
+                   oscType="0.000" type="osc" uuid="3" nodeID="18cf42ce86134be0bf080d7544846b4e"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS/>
+  <EFFECTS effect_lane="0" nodeID="2dc4dd5ba6ed4c9586b6beca105181ab"/>
+  <EFFECTS effect_lane="1" nodeID="bf7a114d4cb94ce68e7e1dffccce18ae"/>
+  <EFFECTS effect_lane="2" nodeID="8b37a405082d428c9da058026043307d"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS/>
+</ELECTROSYNTH>

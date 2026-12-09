@@ -419,6 +419,9 @@ void EffectModuleSection::setEffectPositions() {
     add_effect_button_->setBounds(button_x, button_y, button_width, button_width);
     add_effect_button_background_->setBounds(add_effect_button_->getBounds().reduced(4));
     viewport_.setViewPosition(view_position);
+
+    for (Listener* listener : listeners_)
+        listener->effectsMoved();
 }
 
 

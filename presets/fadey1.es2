@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.3799999952316284" preset_name="fadey1">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="26bdb24b4c2549bd8d78f8dfae49825c">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-0.000"
+                   oscType="5.000" type="osc" uuid="3" nodeID="136197c47b60462ab270498c5400d3f5"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="2.000" type="chain" uuid="4" nodeID="c0ce7c39493a477ea05ba468e2e46cb2">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-0.000"
+                   oscType="2.000" type="osc" uuid="5" nodeID="0d73dd5cf326414b962756196075342f"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="2325.409" decay="3488.233" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="0.000"
+               type="simpleEnv" uuid="20" nodeID="d95602a8f9ad4ce1bbf1715c0657bfa2"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="768bf06c04cf403d8ac2d3aba231c180">
+    <EFFECTMODULE cutoff="1000.000" resonance="0.500" keyfollow="0.000" gain="-0.000"
+                  filtMix="1.000" filterType="0.000" type="filt" uuid="6" nodeID="fce4a915e67d4f1b8a9e8838b1a9dc89"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="aa3de0bf218043c6961230bffc56906c">
+    <EFFECTMODULE cutoff="679.978" resonance="0.500" keyfollow="0.000" gain="-0.000"
+                  filtMix="1.000" filterType="0.000" type="filt" uuid="7" nodeID="a033b34e279c471fb271a2213c3da06f"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="2" nodeID="ec282153dec34c7e8356c16b91805fea"/>
+  <MODULATOR velocity="0.500" attack="3125.997" decay="7155.724" sustain="0.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="bea3dc20212a4ddfa90ff3905417a0f6" connection_type="1"
+                      source_type="1" source_node="a033b34e279c471fb271a2213c3da06f"
+                      source_endpoint="audio_out" destination_type="1" destination_node="fce4a915e67d4f1b8a9e8838b1a9dc89"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="a39e87b24f4b441c84fdbe40398812f5" connection_type="0"
+                      source_type="1" source_node="136197c47b60462ab270498c5400d3f5"
+                      source_endpoint="audio_out" destination_type="0" destination_node="osc5_freqoffset"
+                      destination_endpoint="osc5_freqoffset" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="3be2def2dfd9479ba6a7756038d35616" connection_type="0"
+                      source_type="0" source_node="d95602a8f9ad4ce1bbf1715c0657bfa2"
+                      source_endpoint="simpleEnv20_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_shape" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

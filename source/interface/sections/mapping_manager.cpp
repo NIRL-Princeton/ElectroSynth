@@ -18,6 +18,7 @@
 
 #include "FullInterface.h"
 #include "ModulationConnection.h"
+#include "ModuleSection.h"
 #include "ParameterView/ParametersView.h"
 #include "connection_slots.h"
 #include "midi_manager.h"
@@ -39,6 +40,28 @@ namespace {
         if (component == nullptr || component->getParentComponent() == nullptr)
             return true;
         return component->isVisible() && allVisible(component->getParentComponent());
+    }
+
+    juce::String abbreviateModuleLabel(const juce::String& label) {
+        const auto abbreviate = [&label](const juce::String& full_label,
+                                         const juce::String& short_label) -> std::optional<juce::String> {
+            if (!label.startsWithIgnoreCase(full_label))
+                return std::nullopt;
+
+            const auto suffix = label.substring(full_label.length()).trimStart();
+            return suffix.isEmpty() ? short_label : short_label + suffix;
+        };
+
+        if (auto result = abbreviate("Oscillator", "Osc")) return *result;
+        if (auto result = abbreviate("Filter", "Flt")) return *result;
+        if (auto result = abbreviate("String", "Str")) return *result;
+        if (auto result = abbreviate("Soft Clip", "Clp")) return *result;
+        if (auto result = abbreviate("Delay", "Dly")) return *result;
+        if (auto result = abbreviate("Noise", "Ns")) return *result;
+        if (auto result = abbreviate("Sine", "Sin")) return *result;
+        if (auto result = abbreviate("Sample & Hold", "S&H")) return *result;
+        if (auto result = abbreviate("Lane", "Ln")) return *result;
+        return label;
     }
 
     juce::String getConnectionSourceLabel(const juce::String& source_name) {
@@ -819,22 +842,6 @@ bool MappingManager::connectEndpoints (const electrosynth::EndpointAddress& sour
 
 void MappingManager::updateConnectionSlots()
 {
-    const auto get_label = [](const juce::String& label) {
-        const auto abbreviate = [&label](const juce::String& full_label, const juce::String& new_label) -> std::optional<juce::String> {
-            if (!label.startsWithIgnoreCase (full_label)) return std::nullopt;
-            const auto suffix = label.substring(full_label.length()).trimStart();
-            return suffix.isEmpty() ? new_label : new_label + " " + suffix;
-        };
-        if (auto result = abbreviate("Oscillator", "osc")) return *result;
-        if (auto result = abbreviate("Filter", "flt")) return *result;
-        if (auto result = abbreviate("String", "str")) return *result;
-        if (auto result = abbreviate("Soft Clip", "clp")) return *result;
-        if (auto result = abbreviate("Delay", "dly")) return *result;
-        if (auto result = abbreviate("Noise", "ns")) return *result;
-        if (auto result = abbreviate("Lane", "ln")) return *result;
-        return label;
-    };
-
     for (auto& [key, registered_endpoint] : mapping_endpoints_) {
         auto* port = registered_endpoint.component.getComponent();
         if (port == nullptr) continue;
@@ -871,7 +878,7 @@ void MappingManager::updateConnectionSlots()
                 slots_for_port.push_back({
                     .connectionId = connection.id,
                     .peer = peer_address,
-                    .label = get_label(full_label),
+                    .label = abbreviateModuleLabel(full_label),
                     .colour = peer->findColour(Skin::kWidgetPrimary1, true),
 
                     .hasAmount = destination_component->getEndpoint().features.hasAmount,
@@ -893,13 +900,15 @@ void MappingManager::updateConnectionSlots()
                 continue;
 
             auto* slider = slider_iter->second;
-            auto* owner = slider->getParentComponent();
+            juce::Component* owner = slider->findParentComponentOfClass<ModuleSection>();
+            if (owner == nullptr)
+                owner = slider->getParentComponent();
             const auto full_label = owner != nullptr && owner->getName().isNotEmpty() ? owner->getName() : slider->getName();
 
             slots_for_port.push_back({
                 .connectionId = connection.id,
                 .peer = connection.destination,
-                .label = get_label(full_label),
+                .label = abbreviateModuleLabel(full_label),
                 .colour = port->findColour(Skin::kWidgetPrimary1, true),
                 .hasAmount = true,
                 .hasBipolar = true,
@@ -1323,6 +1332,26 @@ bool MappingManager::hasFreeConnection() {
     return false;
 
   return connection_records_.size() < static_cast<size_t>(electrosynth::kMaxConnections);
+}
+
+void MappingManager::effectsMoved() {
+    scheduleEffectsMoved();
+}
+
+void MappingManager::scheduleEffectsMoved() {
+    if (effects_moved_pending_)
+        return;
+
+    effects_moved_pending_ = true;
+    juce::Component::SafePointer<MappingManager> safe_this(this);
+    juce::MessageManager::callAsync([safe_this]() {
+        if (safe_this == nullptr)
+            return;
+
+        safe_this->effects_moved_pending_ = false;
+        safe_this->updateConnectionSlots();
+        safe_this->updateSlotVisuals();
+    });
 }
 
 void MappingManager::scheduleComponentUpdate()
@@ -1765,6 +1794,21 @@ bool MappingManager::isSlotOccupied(const std::string& destination, int destinat
   return false;
 }
 
+juce::Colour MappingManager::getSourceColorForEndpoint(const electrosynth::EndpointAddress& source) {
+    if (source.type == electrosynth::ConnectionType::Audio) {
+        if (auto* endpoint = getRegisteredMappingEndpoint(source)) {
+            if (auto* component = endpoint->component.getComponent())
+                return component->findColour(Skin::kWidgetPrimary1, true);
+        }
+        return ShaderColors::kEffectTextColor;
+    }
+
+    const auto button = modulation_buttons_.find(source.endpointId.toStdString());
+    return button != modulation_buttons_.end() && button->second != nullptr
+        ? button->second->getSourceColor()
+        : getConnectionSourceColor(source.endpointId);
+}
+
 void MappingManager::updateSlotVisuals() {
     SynthGuiInterface* parent = findParentComponentOfClass<SynthGuiInterface>();
     if (parent == nullptr || !component_state_ready_.load(std::memory_order_acquire)) return;
@@ -1783,10 +1827,10 @@ void MappingManager::updateSlotVisuals() {
                 if (auto* component = endpoint->component.getComponent()) {
                     if (auto* owner = component->getParentComponent(); owner != nullptr
                         && owner->getName().isNotEmpty())
-                        return owner->getName();
+                        return abbreviateModuleLabel(owner->getName());
 
                     if (component->getName().isNotEmpty())
-                        return component->getName();
+                        return abbreviateModuleLabel(component->getName());
                 }
             }
         }
@@ -1810,20 +1854,13 @@ void MappingManager::updateSlotVisuals() {
         }
             active_slots.push_back(slot);
 
-            const auto source_name = connection.source.endpointId.toStdString();
-            const auto source_button = modulation_buttons_.find(source_name);
-            const auto source_colour = source_button != modulation_buttons_.end()
-                    && source_button->second != nullptr
-                ? source_button->second->getSourceColor()
-                : getConnectionSourceColor(connection.source.endpointId);
+            const auto source_colour = getSourceColorForEndpoint(connection.source);
 
             ConnectionSlotData data {
 	            .connectionId = connection.id,
                 .peer = connection.source,
                 .label = get_display_label(connection),
-                .colour = connection.source.type == electrosynth::ConnectionType::Audio
-                    ? ShaderColors::kEffectTextColor
-                    : source_colour,
+                .colour = source_colour,
                 .hasAmount = true,
                 .hasBipolar = true,
 	            .hasStereo = true,
@@ -1839,9 +1876,7 @@ void MappingManager::updateSlotVisuals() {
             if (aux != aux_connections_to_from_.end()) {
                 const auto aux_connection = connection_records_[static_cast<size_t>(aux->second)];
                 if (!aux_connection.source.endpointId.isEmpty()) {
-                    auto button = modulation_buttons_.find(aux_connection.source.endpointId.toStdString());
-                    const auto colour = button != modulation_buttons_.end() && button->second != nullptr ?
-                    button->second->getSourceColor() : getConnectionSourceColor(aux_connection.source.endpointId);
+                    const auto colour = getSourceColorForEndpoint(aux_connection.source);
 
                     data.auxiliary = ConnectionSlotData::Auxiliary {
                         .connectionId = aux_connection.id,
@@ -2462,7 +2497,7 @@ void MappingManager::renderMeters(OpenGlWrapper& open_gl, bool animate) {
                 auto& arc = static_modulation_arcs_[static_cast<std::size_t>(activeArcCount++)];
                 arc.slider = slider;
                 arc.quad->setTargetComponent(slider);
-                const auto color = getConnectionSourceColor(connection.source.endpointId);
+                const auto color = getSourceColorForEndpoint(connection.source);
                 arc.quad->setColor(color);
                 arc.quad->setAltColor(color);
                 arc.quad->setModColor(color);
@@ -2549,6 +2584,10 @@ void MappingManager::showConnectionAmountOverlay(const juce::String& connectionI
     return;
 
   if (meter->isRotary()) {
+      const auto color = getSourceColorForEndpoint(connection->source);
+      editing_rotary_amount_quad_.setColor(color);
+      editing_rotary_amount_quad_.setAltColor(color);
+      editing_rotary_amount_quad_.setModColor(color);
       editing_rotary_amount_quad_.setTargetComponent(meter);
       editing_rotary_amount_quad_.setAdditive(false);
       meter->setAmountQuadVertices(editing_rotary_amount_quad_);
@@ -2562,6 +2601,10 @@ void MappingManager::showConnectionAmountOverlay(const juce::String& connectionI
   }
 
   else {
+      const auto color = getSourceColorForEndpoint(connection->source);
+      editing_linear_amount_quad_.setColor(color);
+      editing_linear_amount_quad_.setAltColor(color);
+      editing_linear_amount_quad_.setModColor(color);
       editing_linear_amount_quad_.setTargetComponent(meter);
       editing_linear_amount_quad_.setAdditive(false);
       meter->setAmountQuadVertices(editing_linear_amount_quad_);

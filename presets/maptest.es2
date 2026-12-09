@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH preset_name="maptest">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="c515bc0f65cc42a8b85ac627d2dc630d">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" oscType="0.000" amp="1.000"
+                   gain="-0.000" type="osc" uuid="3" nodeID="73c4a4b0a5cc4e9db24fd9fd95283d4e"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rate="2.000" shape="0.000" phase="0.000" oscType="0.000" syncToNoteOn="0.000"
+               type="lfo" uuid="4" nodeID="dd7ea69cf57849489de6ca40f5c5ff5b"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="eed7438271bc49688e2a1bf0a58af678"/>
+  <EFFECTS effect_lane="1" nodeID="8b5030e0f08a44d49c7499881396ed6a"/>
+  <EFFECTS effect_lane="2" nodeID="2539a226fa5b48fa8d6250c54b4bcce1"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="a74d20b44fb74b3da7ff50365e9dd93a" connection_type="0"
+                      source_type="0" source_node="dd7ea69cf57849489de6ca40f5c5ff5b"
+                      source_endpoint="lfo4_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_octave" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

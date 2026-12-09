@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH preset_name="crazytimes">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="36bac624f500461a8cf8860a3530e3f6">
+      <SOUNDMODULE harmonic="15.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="-2.000" shape="0.492" oscType="5.000" amp="1.000"
+                   gain="-9.549" type="osc" uuid="3" nodeID="d8962af43f444c6fbd7cbe1469969467"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rateHz="0.002" energy="0.695" amp="0.010" type="perlNos" uuid="5"
+               nodeID="b31fbe9a633547e0ab9d11d50d67eaa5"/>
+    <MODULATOR amp="0.000" type="simpNos" uuid="54" nodeID="e5ba5232be80402eb43534fd1cfa608b"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="6223.436" sustain="0.000"
+               release="3.000" leak="0.000" type="simpleEnv" uuid="67" nodeID="599e4c75ecb64a06b7f4ec18ededce01"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="7052b347b29b45a08ca5caed97fa500c">
+    <EFFECTMODULE delayTime="1973.730" delayHP="0.363" delayLP="0.668" delayFB="0.762"
+                  delayGain="1.000" delayMix="0.324" type="delay" uuid="4" nodeID="f1cc496c827f49d69de8c6f9e568d144"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="f4fb3c19143a4a6aa0255d5e4f708db5"/>
+  <EFFECTS effect_lane="2" nodeID="ca485371b5064377baf6ea8f7f74cfb7"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="e9c6d2b8638b4a6c9a298134f10a6352" connection_type="0"
+                      source_type="0" source_node="b31fbe9a633547e0ab9d11d50d67eaa5"
+                      source_endpoint="perlNos5_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_shape" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="90d8eda342204c8887b70a5d9b5174d1" connection_type="0"
+                      source_type="0" source_node="b31fbe9a633547e0ab9d11d50d67eaa5"
+                      source_endpoint="perlNos5_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_pitch" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="d7345f8e6ef3407f81f86cd68289e755" connection_type="0"
+                      source_type="0" source_node="e5ba5232be80402eb43534fd1cfa608b"
+                      source_endpoint="simpNos54_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_octave" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>
