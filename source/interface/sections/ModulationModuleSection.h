@@ -13,24 +13,23 @@ class ModulationModuleSection : public ModulesInterface<ModulatorBase>
 {
 public:
     static constexpr int kTabStripHeight = 34;
-    static constexpr int kMaxTabs = 13;
 
     ModulationModuleSection( MappingManager*,ModuleList<ModulatorBase>&, juce::UndoManager& um);
     virtual ~ModulationModuleSection();
 
      void effectsScrolled(int position) override {
-         setScrollBarRange();
-         scroll_bar_->setCurrentRange(position, viewport_.getWidth());
-        //DBG("pspootion" + juce::String(position));
-         for (Listener* listener : listeners_)
-             listener->effectsMoved();
+        juce::ignoreUnused(position);
+        for (Listener* listener : listeners_)
+            listener->effectsMoved();
      }
 
     void redoBackgroundImage() override;
     void renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) override;
     void paintBackground(juce::Graphics& g) override;
+    void setSkinValues(const Skin& skin, bool top_level) override;
     void setEffectPositions() override;
     void resized() override;
+    void mouseWheelMove(const juce::MouseEvent& event, const juce::MouseWheelDetails& wheel) override;
     PopupItems createPopupMenu() override;
     void handlePopupResult(int result) override;
 
@@ -53,12 +52,12 @@ public:
      std::shared_ptr<OpenGlQuad> header_body_;
      std::shared_ptr<PlainTextComponent> header_title_;
      std::vector<std::unique_ptr<ModulationSection>> module_sections;
-     std::array<std::unique_ptr<OpenGlToggleButton>, kMaxTabs> tab_buttons_;
-     std::array<std::shared_ptr<OpenGlQuad>, kMaxTabs> tab_borders_;
-     std::array<std::shared_ptr<OpenGlQuad>, kMaxTabs> selected_tab_bottoms_;
-     std::array<std::shared_ptr<OpenGlQuad>, kMaxTabs> selected_tab_lefts_;
-     std::array<std::shared_ptr<OpenGlQuad>, kMaxTabs> selected_tab_rights_;
-     std::array<std::shared_ptr<OpenGlQuad>, kMaxTabs> selected_tab_line_masks_;
+     std::vector<std::unique_ptr<OpenGlToggleButton>> tab_buttons_;
+     std::vector<std::shared_ptr<OpenGlQuad>> tab_borders_;
+     std::vector<std::shared_ptr<OpenGlQuad>> selected_tab_bottoms_;
+     std::vector<std::shared_ptr<OpenGlQuad>> selected_tab_lefts_;
+     std::vector<std::shared_ptr<OpenGlQuad>> selected_tab_rights_;
+     std::vector<std::shared_ptr<OpenGlQuad>> selected_tab_line_masks_;
  void moduleAdded(ModulatorBase* newModule) override;
 
 
@@ -68,8 +67,14 @@ public:
     juce::UndoManager& undo;
 private:
     void updateTabs();
+    void ensureTabComponents(int count);
+    void layoutTabs();
+    void setTabScrollOffset(int offset);
+    int getTabWidth() const;
+    int getTabContentWidth() const;
     static constexpr int kDefaultTab = -1;
     int getVisibleTabCount() const;
+    int tab_scroll_offset_ = 0;
     bool hasVCATab() const { return master_env_section_ != nullptr; }
     int selected_tab_ = kDefaultTab;
     SynthSection* master_env_section_ = nullptr;

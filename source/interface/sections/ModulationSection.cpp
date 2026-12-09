@@ -66,7 +66,6 @@ void ModulationSection::resized() {
     SynthSection::resized();
 }
 
-
 void ModulationSection::addModButtonListener(MappingManager* manager) const {
     mod_button->addListener(manager);
 }

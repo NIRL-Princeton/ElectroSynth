@@ -5,9 +5,33 @@
 #include "MasterEnvelopeSection.h"
 #include "connection_button.h"
 #include "main_section.h"
+#include "Modulators/EnvModuleProcessor.h"
+#include "sound_engine.h"
+#include "synth_base.h"
+#include "synth_gui_interface.h"
+
+namespace {
+electrosynth::EndpointDescriptor createMasterEnvelopeEndpoint(SynthGuiData* data) {
+    auto* engine = data != nullptr && data->synth != nullptr ? data->synth->getEngine() : nullptr;
+    const auto node_id = engine != nullptr && engine->MasterVoiceEnvelopeProcessor != nullptr
+        ? engine->MasterVoiceEnvelopeProcessor->getNodeId() : juce::String{};
+
+    return {
+        .address {
+            .type = electrosynth::ConnectionType::Modulation,
+            .nodeId = node_id,
+            .endpointId = "VCA_mod",
+            .direction = electrosynth::EndpointType::Source
+        },
+        .features {
+            .maxIncomingConnections = 0
+        }
+    };
+}
+}
 
 MasterVoiceEnvelopeSection:: MasterVoiceEnvelopeSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGlWrapper &open_gl,
-                                                        SynthGuiData * data, std::unique_ptr<SynthSection>&& view) : SynthSection("MasterEnv"), mod_button(std::make_unique<ConnectionButton>("mod_masterenv")), master_voice_envelope(std::move(view)) {
+                                                        SynthGuiData * data, std::unique_ptr<SynthSection>&& view) : SynthSection("MasterEnv"), mod_button(std::make_unique<ConnectionButton>("mod_masterenv", createMasterEnvelopeEndpoint(data))), master_voice_envelope(std::move(view)) {
     setName("Master Voice Envelope");
     setSkinOverride(Skin::kMasterEnv);
     setSidewaysHeading(false);

@@ -144,7 +144,7 @@ const std::array<std::vector<std::string>, 16> paramsAllArray =
         // simpleNoise
         {
             "eventWatch",
-            "gain"
+            "amp"
         },
 
         // perlinNoise

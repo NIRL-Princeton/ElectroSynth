@@ -11,6 +11,7 @@
 #include "mapping_manager.h"
 #include "synth_base.h"
 #include "synth_gui_interface.h"
+#include <cmath>
 
 namespace electrosynth {
     class SoundEngine;
@@ -70,37 +71,6 @@ ModulationModuleSection::ModulationModuleSection(MappingManager *modulation_mana
     header_title_->setInterceptsMouseClicks(false, false);
     addOpenGlComponent(header_title_);
 
-    // Modulation tabs
-    for (int i = 0; i < kMaxTabs; ++i) {
-        tab_buttons_[i] = std::make_unique<OpenGlToggleButton>("modulation_tab_ " + juce::String(i));
-        tab_buttons_[i]->setClickingTogglesState(false);
-        tab_buttons_[i]->setJustification(juce::Justification::centredLeft);
-        addButton(tab_buttons_[i].get(), true);
-
-        tab_borders_[i] = std::make_shared<OpenGlQuad>(Shaders::kRoundedRectangleBorderFragment, "modulation_tab_border_" + juce::String(i));
-        tab_borders_[i]->setInterceptsMouseClicks(false, false);
-        tab_borders_[i]->setThickness(1.3f, true);
-        addOpenGlComponent(tab_borders_[i]);
-
-        selected_tab_bottoms_[i] = std::make_shared<OpenGlQuad>(
-            Shaders::kColorFragment, "selected_modulation_tab_bottom_" + juce::String(i));
-        selected_tab_lefts_[i] = std::make_shared<OpenGlQuad>(
-            Shaders::kColorFragment, "selected_modulation_tab_left_" + juce::String(i));
-        selected_tab_rights_[i] = std::make_shared<OpenGlQuad>(
-            Shaders::kColorFragment, "selected_modulation_tab_right_" + juce::String(i));
-        selected_tab_line_masks_[i] = std::make_shared<OpenGlQuad>(
-            Shaders::kColorFragment, "selected_modulation_tab_line_mask_" + juce::String(i));
-
-        selected_tab_line_masks_[i]->setInterceptsMouseClicks(false, false);
-        addOpenGlComponent(selected_tab_line_masks_[i]);
-
-        for (auto edge : { selected_tab_bottoms_[i], selected_tab_lefts_[i], selected_tab_rights_[i] }) {
-            edge->setInterceptsMouseClicks(false, false);
-            edge->setColor(juce::Colours::white);
-            addOpenGlComponent(edge);
-        }
-    }
-
     // Add modulator plus sign
     add_mod_button_background_ = std::make_shared<OpenGlQuad>(Shaders::kRoundedRectangleFragment, "modulation_button_background_");
     add_mod_button_background_->setInterceptsMouseClicks(false, false);
@@ -138,6 +108,135 @@ int ModulationModuleSection::getVisibleTabCount() const {
     return static_cast<int>(module_sections.size()) + (hasVCATab() ? 1 : 0);
 }
 
+int ModulationModuleSection::getTabWidth() const {
+    return std::max(78, static_cast<int>(std::round(98.0f * size_ratio_)));
+}
+
+int ModulationModuleSection::getTabContentWidth() const {
+    static constexpr int kAddButtonSize = 24;
+    static constexpr int kAddButtonGap = 6;
+    return getVisibleTabCount() * getTabWidth() + kAddButtonGap + kAddButtonSize;
+}
+
+void ModulationModuleSection::ensureTabComponents(int count) {
+    while (static_cast<int>(tab_buttons_.size()) < count) {
+        const auto index = static_cast<int>(tab_buttons_.size());
+        auto button = std::make_unique<OpenGlToggleButton>("modulation_tab_ " + juce::String(index));
+        button->setClickingTogglesState(false);
+        button->setJustification(juce::Justification::centredLeft);
+        addButton(button.get(), true);
+        tab_buttons_.push_back(std::move(button));
+
+        auto border = std::make_shared<OpenGlQuad>(Shaders::kRoundedRectangleBorderFragment,
+                                                   "modulation_tab_border_" + juce::String(index));
+        border->setInterceptsMouseClicks(false, false);
+        border->setThickness(1.3f, true);
+        addOpenGlComponent(border);
+        tab_borders_.push_back(std::move(border));
+
+        auto bottom = std::make_shared<OpenGlQuad>(Shaders::kColorFragment,
+                                                   "selected_modulation_tab_bottom_" + juce::String(index));
+        auto left = std::make_shared<OpenGlQuad>(Shaders::kColorFragment,
+                                                 "selected_modulation_tab_left_" + juce::String(index));
+        auto right = std::make_shared<OpenGlQuad>(Shaders::kColorFragment,
+                                                  "selected_modulation_tab_right_" + juce::String(index));
+        auto line_mask = std::make_shared<OpenGlQuad>(Shaders::kColorFragment,
+                                                      "selected_modulation_tab_line_mask_" + juce::String(index));
+        line_mask->setInterceptsMouseClicks(false, false);
+        addOpenGlComponent(line_mask);
+
+        for (auto edge : { bottom, left, right }) {
+            edge->setInterceptsMouseClicks(false, false);
+            edge->setColor(juce::Colours::white);
+            addOpenGlComponent(edge);
+        }
+
+        selected_tab_bottoms_.push_back(std::move(bottom));
+        selected_tab_lefts_.push_back(std::move(left));
+        selected_tab_rights_.push_back(std::move(right));
+        selected_tab_line_masks_.push_back(std::move(line_mask));
+    }
+}
+
+void ModulationModuleSection::layoutTabs() {
+    static constexpr int kAddButtonSize = 24;
+    static constexpr int kAddButtonGap = 6;
+    static constexpr int kTabTopPadding = 0;
+    static constexpr int kTabSidePadding = 2;
+    static constexpr int kTabTextRightGap = 12;
+    static constexpr int kModButtonSize = 25;
+    static constexpr int kSelectedTabLineThickness = 1;
+    static constexpr int kSelectedTabSideExtension = 4;
+
+    const int tab_count = getVisibleTabCount();
+    ensureTabComponents(tab_count);
+    const int tab_width = getTabWidth();
+    const int tab_height = kTabStripHeight - 8;
+    const int tab_y = getHeight() - kTabStripHeight + kTabTopPadding;
+    const int max_scroll = std::max(0, getTabContentWidth() - getWidth());
+    tab_scroll_offset_ = juce::jlimit(0, max_scroll, tab_scroll_offset_);
+
+    for (int i = 0; i < static_cast<int>(tab_buttons_.size()); ++i) {
+        if (i >= tab_count)
+            continue;
+
+        const int x = i * tab_width - tab_scroll_offset_;
+        const juce::Rectangle<int> outline_bounds(
+            x + kTabSidePadding, tab_y, tab_width - 2 * kTabSidePadding, tab_height);
+        tab_borders_[i]->setBounds(outline_bounds);
+        tab_buttons_[i]->setBounds(outline_bounds.getX() + 4, outline_bounds.getY(),
+                                   std::max(0, outline_bounds.getWidth() - kModButtonSize - kTabTextRightGap),
+                                   outline_bounds.getHeight());
+
+        const bool is_default_tab = hasVCATab() && i == 0;
+        const int module_index = hasVCATab() ? i - 1 : i;
+        auto* mod_button = is_default_tab ? master_env_button_.get()
+                                          : module_sections[module_index]->getModulationButton();
+        if (mod_button != nullptr) {
+            static constexpr int kIconRightPadding = 6;
+            const int icon_x = outline_bounds.getRight() - kModButtonSize - kIconRightPadding;
+            mod_button->setBounds(icon_x, outline_bounds.getCentreY() - kModButtonSize / 2,
+                                  kModButtonSize, kModButtonSize);
+        }
+
+        selected_tab_bottoms_[i]->setBounds(
+            outline_bounds.getX(), outline_bounds.getBottom() - kSelectedTabLineThickness,
+            outline_bounds.getWidth(), kSelectedTabLineThickness);
+        selected_tab_lefts_[i]->setBounds(
+            outline_bounds.getX(), outline_bounds.getY() - kSelectedTabSideExtension,
+            kSelectedTabLineThickness, outline_bounds.getHeight() + kSelectedTabSideExtension);
+        selected_tab_rights_[i]->setBounds(
+            outline_bounds.getRight() - kSelectedTabLineThickness,
+            outline_bounds.getY() - kSelectedTabSideExtension,
+            kSelectedTabLineThickness, outline_bounds.getHeight() + kSelectedTabSideExtension);
+        selected_tab_line_masks_[i]->setBounds(
+            outline_bounds.getX() + kSelectedTabLineThickness,
+            outline_bounds.getY() - kSelectedTabSideExtension - 1,
+            std::max(0, outline_bounds.getWidth() - 2 * kSelectedTabLineThickness),
+            kSelectedTabSideExtension + 2);
+    }
+
+    const int add_button_x = tab_count * tab_width + kAddButtonGap - tab_scroll_offset_;
+    const int add_button_y = tab_y + (tab_height - kAddButtonSize) / 2;
+    add_modulator_button_->setVisible(true);
+    add_modulator_button_->setBounds(add_button_x, add_button_y, kAddButtonSize, kAddButtonSize);
+    add_modulator_button_->setColour(Skin::kIconButtonOff, findColour(Skin::kIconButtonOff, true));
+    add_modulator_button_->setColour(Skin::kIconButtonOffHover, findColour(Skin::kIconButtonOffHover, true));
+    add_modulator_button_->setColour(Skin::kIconButtonOffPressed, findColour(Skin::kIconButtonOffPressed, true));
+    add_mod_button_background_->setVisible(true);
+    add_mod_button_background_->setBounds(add_modulator_button_->getBounds().reduced(4));
+    add_mod_button_background_->setColor(findColour(Skin::kBorder, true));
+
+    setScrollBarRange();
+}
+
+void ModulationModuleSection::setTabScrollOffset(int offset) {
+    ScopedLock lock(open_gl_critical_section_);
+    const int max_scroll = std::max(0, getTabContentWidth() - getWidth());
+    tab_scroll_offset_ = juce::jlimit(0, max_scroll, offset);
+    layoutTabs();
+}
+
 void ModulationModuleSection::setVCAModulationSection(SynthSection* section, std::shared_ptr<ConnectionButton> mod_button) {
     master_env_section_ = section;
     master_env_button_ = std::move(mod_button);
@@ -151,85 +250,32 @@ void ModulationModuleSection::setVCAModulationSection(SynthSection* section, std
     }
 
     updateTabs();
+
     resized();
+}
+
+void ModulationModuleSection::setSkinValues(const Skin& skin, bool top_level) {
+    SynthSection::setSkinValues(skin, top_level);
+
+    ScopedLock lock(open_gl_critical_section_);
+    const float text_size = findValue(Skin::kButtonFontSize);
+    for (auto& tab_button : tab_buttons_)
+        tab_button->getGlComponent()->text().setTextSize(text_size);
 }
 
 void ModulationModuleSection::resized() {
 
-    static constexpr int kAddButtonSize = 34;
-    static constexpr int kAddButtonGap = 6;
+    static constexpr int kTabScrollBarHeight = 8;
 
     ScopedLock lock(open_gl_critical_section_);
 
     const int title_width = static_cast<int>(getTitleWidth());
-    const int tab_strip_y = getHeight() - kTabStripHeight;
-
-    // set horizontal bounds of modulation tabs
-    const int tab_width = (getWidth()- kMaxTabs) / kMaxTabs;
-    for (int i = 0; i < kMaxTabs; ++i) {
-        const int left = i * tab_width;
-        const int right = (i + 1) * tab_width;
-        const juce::Rectangle<int> outline_bounds(
-            left, tab_strip_y + 4, std::max(0, right - left - 8), kTabStripHeight - 8);
-        tab_borders_[i]->setBounds(outline_bounds);
-
-        // Shift the text two pixels right without moving the outline.
-        tab_buttons_[i]->setBounds(outline_bounds.getX() + 4, outline_bounds.getY(),
-                                   std::max(0, outline_bounds.getWidth() - 4), outline_bounds.getHeight());
-
-        static constexpr int kSelectedTabLineThickness = 1;
-        static constexpr int kSelectedTabSideExtension = 4;
-        selected_tab_bottoms_[i]->setBounds(
-            outline_bounds.getX(), outline_bounds.getBottom() - kSelectedTabLineThickness,
-            outline_bounds.getWidth(), kSelectedTabLineThickness);
-        selected_tab_lefts_[i]->setBounds(
-            outline_bounds.getX(), outline_bounds.getY() - kSelectedTabSideExtension,
-            kSelectedTabLineThickness,
-            outline_bounds.getHeight() + kSelectedTabSideExtension);
-        selected_tab_rights_[i]->setBounds(
-            outline_bounds.getRight() - kSelectedTabLineThickness,
-            outline_bounds.getY() - kSelectedTabSideExtension,
-            kSelectedTabLineThickness,
-            outline_bounds.getHeight() + kSelectedTabSideExtension);
-        selected_tab_line_masks_[i]->setBounds(
-            outline_bounds.getX() + kSelectedTabLineThickness,
-            outline_bounds.getY() - kSelectedTabSideExtension - 1,
-            std::max(0, outline_bounds.getWidth() - 2 * kSelectedTabLineThickness),
-            kSelectedTabSideExtension + 2);
-    }
-
-    const int tabCount = getVisibleTabCount();
-    if (tabCount < kMaxTabs) {
-        const int lastTabIndex = std::max(0, tabCount - 1);
-        const auto lastTabBounds = tabCount > 0 ? tab_buttons_[lastTabIndex]->getBounds()
-        : juce::Rectangle<int>(0, getHeight()-kTabStripHeight + 4, 0, kTabStripHeight - 8);
-
-        const int x = lastTabBounds.getRight() + kAddButtonGap;
-        const int y = lastTabBounds.getCentreY() - kAddButtonSize/2;
-
-        add_modulator_button_->setVisible(true);
-        add_modulator_button_->setBounds(x, y, kAddButtonSize, kAddButtonSize);
-        add_modulator_button_->setColour(Skin::kIconButtonOff, findColour(Skin::kIconButtonOff, true));
-        add_modulator_button_->setColour(Skin::kIconButtonOffHover, findColour(Skin::kIconButtonOffHover, true));
-        add_modulator_button_->setColour(Skin::kIconButtonOffPressed, findColour(Skin::kIconButtonOffPressed, true));
-
-
-        add_mod_button_background_->setVisible(true);
-        add_mod_button_background_->setBounds(add_modulator_button_->getBounds().reduced(5.f));
-        add_mod_button_background_->setColor(findColour(Skin::kBorder, true));
-    }
-    else {
-        add_modulator_button_->setVisible(false);
-        add_mod_button_background_->setVisible(false);
-    }
-
-
     viewport_.setBounds(0, title_width, getWidth(),
                         std::max(0, getHeight() - title_width - kTabStripHeight));
+    scroll_bar_->setBounds(6, getHeight() - kTabScrollBarHeight,
+                           std::max(0, getWidth() - 12), kTabScrollBarHeight);
+    scroll_bar_->setColor(findColour(Skin::kLightenScreen, true));
     setEffectPositions();
-
-    scroll_bar_->setBounds(0, 0, 0, 0);
-    scroll_bar_->setVisible(false);
 
     SynthSection::resized();
 
@@ -240,6 +286,21 @@ void ModulationModuleSection::resized() {
     header_title_->setTextSize(size_ratio_ * 14.0f);
     header_title_->setColor(findColour(Skin::kHeadingText, true));
     updateTabs();
+}
+
+void ModulationModuleSection::mouseWheelMove(const juce::MouseEvent& event,
+                                              const juce::MouseWheelDetails& wheel) {
+    const auto local_event = event.getEventRelativeTo(this);
+    if (local_event.y >= getHeight() - kTabStripHeight) {
+        const float delta = wheel.deltaX != 0.0f ? wheel.deltaX : -wheel.deltaY;
+        if (delta != 0.0f) {
+            const int scroll_amount = static_cast<int>(std::round(delta * 400.0f));
+            setTabScrollOffset(tab_scroll_offset_ + scroll_amount);
+            return;
+        }
+    }
+
+    SynthSection::mouseWheelMove(event, wheel);
 }
 
 void ModulationModuleSection::paintBackground(juce::Graphics& g) {
@@ -343,7 +404,8 @@ void ModulationModuleSection::setEffectPositions() {
     for (int i = 0; i < static_cast<int>(module_sections.size()); ++i) {
         const bool selected = (i == selected_tab_);
         module_sections[i]->setVisible(selected);
-        if (selected) module_sections[i]->setBounds(0, 0, viewport_.getWidth(), effect_height);
+        if (selected)
+            module_sections[i]->setBounds(0, 0, viewport_.getWidth(), effect_height);
     }
 
     container_->setBounds(0, 0, viewport_.getWidth(), viewport_.getHeight());
@@ -353,7 +415,6 @@ void ModulationModuleSection::setEffectPositions() {
         listener->effectsMoved();
 
     container_->setScrollWheelEnabled(true);
-    setScrollBarRange();
     repaintBackground();
 }
 
@@ -365,7 +426,7 @@ void ModulationModuleSection::buttonClicked(juce::Button* button) {
     }
 
 
-    for (int i = 0; i < kMaxTabs; ++i) {
+    for (int i = 0; i < static_cast<int>(tab_buttons_.size()); ++i) {
         if (button == tab_buttons_[i].get() && i < getVisibleTabCount()) {
             selected_tab_ = hasVCATab() ? i - 1 : i;
             setEffectPositions();
@@ -377,11 +438,15 @@ void ModulationModuleSection::buttonClicked(juce::Button* button) {
 }
 
 void ModulationModuleSection::updateTabs() {
+    ScopedLock lock(open_gl_critical_section_);
     int env_number = 0;
     int lfo_number = 0;
+    const int tab_count = getVisibleTabCount();
+    ensureTabComponents(tab_count);
+    layoutTabs();
 
-    for (int i = 0; i < kMaxTabs; ++i) {
-        const bool occupied = i < getVisibleTabCount();
+    for (int i = 0; i < static_cast<int>(tab_buttons_.size()); ++i) {
+        const bool occupied = i < tab_count;
         tab_buttons_[i]->setVisible(occupied);
         if (!occupied) {
             tab_borders_[i]->setVisible(false);
@@ -406,8 +471,9 @@ void ModulationModuleSection::updateTabs() {
         const bool selected = is_default_tab ? selected_tab_ == kDefaultTab : module_index == selected_tab_;
         auto color = (Skin::kEnvelopeAccent);
         const auto accent = is_default_tab
-                                ? ShaderColors::kMasterEnvelopeTextColor
-                                : (is_envelope ? ShaderColors::kEnvelopeTextColor : (is_lfo ? ShaderColors::kLfoTextColor : ShaderColors::kNoise));
+                        ? ShaderColors::kMasterEnvelopeTextColor
+                        : electrosynth::getModulationSourceColor(
+                              module_sections[module_index]->getModulatorType());
 
         const int number = is_default_tab ? 0 : (is_envelope ? ++env_number : ++lfo_number);
         // const auto label = is_default_tab ? juce::String("Master")
@@ -416,7 +482,7 @@ void ModulationModuleSection::updateTabs() {
         String label;
         if (is_default_tab)
         {
-            label = juce::String("Master ") + juce::String(number);
+            label = "Master";
         }
         else if (is_envelope)
         {
@@ -450,7 +516,7 @@ void ModulationModuleSection::updateTabs() {
         // {
         //     label = juce::String("SampHold ") + juce::String(number);
         // }
-        tab_buttons_[i]->setText("   " + label);
+        tab_buttons_[i]->setText(" " + label);
         tab_buttons_[i]->setToggleState(selected, juce::dontSendNotification);
         tab_buttons_[i]->setColour(Skin::kBody, findColour(Skin::kBody, true));
         tab_buttons_[i]->setColour(Skin::kTextComponentBackground, selected ? juce::Colours::transparentBlack : juce::Colours::black);
@@ -462,6 +528,7 @@ void ModulationModuleSection::updateTabs() {
         tab_buttons_[i]->setColour(Skin::kIconButtonOffHover, accent.brighter(0.15f));
         tab_buttons_[i]->getGlComponent()->setColors();
 
+
         ConnectionButton* mod_button = nullptr;
         if (is_default_tab)
             mod_button = master_env_button_.get();
@@ -469,21 +536,8 @@ void ModulationModuleSection::updateTabs() {
             mod_button = module_sections[module_index]->getModulationButton();
 
         if (mod_button != nullptr) {
-            static constexpr int kModButtonSize = 25;
-            static constexpr int kTextLeftPadding = 12;
-            static constexpr int kTextIconGap = 35;
-
-            const auto tab_bounds = tab_buttons_[i]->getBounds();
-            const int text_width = juce::GlyphArrangement::getStringWidth(getLabelFont(), label);
-            const int max_icon_x = tab_bounds.getRight() - kModButtonSize;
-            const int wanted_icon_x = tab_bounds.getX() + kTextLeftPadding + text_width + kTextIconGap;
-            const int icon_x = max_icon_x >= tab_bounds.getX()
-                                   ? juce::jlimit(tab_bounds.getX(), max_icon_x, wanted_icon_x)
-                                   : tab_bounds.getX();
             mod_button->setSourceColor(accent);
             mod_button->setVisible(occupied);
-            mod_button->setBounds(icon_x, tab_bounds.getCentreY() - kModButtonSize / 2,
-                                  kModButtonSize, kModButtonSize);
             mod_button->toFront(false);
             mod_button->setDisplayLabel(label);
         }
@@ -518,18 +572,22 @@ PopupItems ModulationModuleSection::createPopupMenu() {
     return options;
 }
 void ModulationModuleSection::scrollBarMoved(ScrollBar* scroll_bar, double range_start) {
-    viewport_.setViewPosition(juce::Point<int>(range_start,0));
-    DBG("rangestart "  + juce::String(range_start));
+    if (scroll_bar != scroll_bar_.get())
+        return;
+
+    setTabScrollOffset(static_cast<int>(std::round(range_start)));
 }
 
 void ModulationModuleSection::setScrollBarRange() {
-    scroll_bar_->setRangeLimits(0.0, container_->getWidth() );
-    scroll_bar_->setCurrentRange(scroll_bar_->getCurrentRangeStart(), viewport_.getWidth(), dontSendNotification);
-    // repaintBackground();
-    //DBG("container width " + String(container_->getWidth()));
-   // DBG("viewport wdith " + String(viewport_.getWidth()));
+    if (scroll_bar_ == nullptr)
+        return;
 
-   // DBG("scrollbar range: " + String(scroll_bar_->getCurrentRangeStart()) );
+    const int content_width = getTabContentWidth();
+    const int visible_width = getWidth();
+    tab_scroll_offset_ = juce::jlimit(0, std::max(0, content_width - visible_width), tab_scroll_offset_);
+    scroll_bar_->setRangeLimits(0.0, content_width);
+    scroll_bar_->setCurrentRange(tab_scroll_offset_, visible_width, dontSendNotification);
+    scroll_bar_->setVisible(content_width > visible_width);
 }
 void ModulationModuleSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) {
     ScopedLock lock(open_gl_critical_section_);
@@ -628,6 +686,7 @@ void ModulationModuleSection::moduleAdded(ModulatorBase *newModule) {
         addOpenGlComponent(std::static_pointer_cast<OpenGlImageComponent>(mod_button));
     }
     selected_tab_ = static_cast<int>(module_sections.size()) - 1;
+    setTabScrollOffset(std::max(0, getTabContentWidth() - getWidth()));
     updateTabs();
 
     for(auto listener : listeners_) {
