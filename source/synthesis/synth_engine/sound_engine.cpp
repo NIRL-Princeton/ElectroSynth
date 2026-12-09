@@ -16,6 +16,7 @@
 
 #include "sound_engine.h"
 
+#include "EffectLaneOutputRouting.h"
 #include "ModuleGraph.h"
 #include "../framework/Processors/OscillatorModuleProcessor.h"
 #include "MasterVoiceProcessor.h"
@@ -201,6 +202,28 @@ namespace electrosynth
                && effectLaneTransitions_[static_cast<std::size_t>(lane)].isSilent();
     }
 
+    void SoundEngine::setEffectLaneOutputSettings(int lane, bool muted, bool preVca) noexcept
+    {
+        if (!juce::isPositiveAndBelow(lane, static_cast<int>(effectLaneMuted_.size())))
+            return;
+
+        const auto index = static_cast<std::size_t>(lane);
+        effectLaneMuted_[index].store(muted, std::memory_order_relaxed);
+        effectLanePreVca_[index].store(preVca, std::memory_order_relaxed);
+    }
+
+    bool SoundEngine::isEffectLaneMuted(int lane) const noexcept
+    {
+        return juce::isPositiveAndBelow(lane, static_cast<int>(effectLaneMuted_.size()))
+            && effectLaneMuted_[static_cast<std::size_t>(lane)].load(std::memory_order_relaxed);
+    }
+
+    bool SoundEngine::isEffectLanePreVca(int lane) const noexcept
+    {
+        return juce::isPositiveAndBelow(lane, static_cast<int>(effectLanePreVca_.size()))
+            && effectLanePreVca_[static_cast<std::size_t>(lane)].load(std::memory_order_relaxed);
+    }
+
     void SoundEngine::processMappings(const RuntimeTopologySnapshot& snapshot)
     {
         for (const auto& runtimeConnection : snapshot.modulationConnections)
@@ -253,7 +276,12 @@ namespace electrosynth
                     continue;
 
                 const auto envValue = masterEnvelope.getSample (v * 2, 0);
-                const auto sourceOut = connection.sourceIsChainExit ? src->outputs[0].load() * envValue : src->outputs[0].load(); // intervene with the master envelope baby !
+                const bool applyMasterVca = audio::shouldApplyMasterVcaToConnection(
+                    connection.sourceIsChainExit, connection.destinationEffectLane,
+                    isEffectLanePreVca(connection.destinationEffectLane));
+                const auto sourceOut = applyMasterVca
+                    ? src->outputs[0].load() * envValue
+                    : src->outputs[0].load();
                 dst->inputs[0] = dst->inputs[0] + sourceOut * connection.amount;
                 dst->inputs[0] = LEAF_clip(-1.f, dst->inputs[0], 1.f); // might get aliasing... could replace with soft clip.
             }
@@ -304,6 +332,11 @@ namespace electrosynth
         const int voiceCount = juce::jmin(voiceHandler.numVoicesActive, MAX_NUM_VOICES);
         for (const auto& terminalModule : snapshot.terminalAudioModules)
         {
+            if (!audio::shouldMixTerminalToMaster(
+                    terminalModule.effectLane,
+                    isEffectLaneMuted(terminalModule.effectLane)))
+                continue;
+
             auto* module = terminalModule.module;
             if (module == nullptr || module->procArray == nullptr)
                 continue;
@@ -316,7 +349,10 @@ namespace electrosynth
                     continue;
 
                 const int envelopeChannel = v * 2;
-                const float env = terminalModule.isChainExit
+                const bool applyMasterVca = audio::shouldApplyMasterVcaToTerminal(
+                    terminalModule.isChainExit, terminalModule.effectLane,
+                    isEffectLanePreVca(terminalModule.effectLane));
+                const float env = applyMasterVca
                     && juce::isPositiveAndBelow(envelopeChannel, masterEnvelope.getNumChannels())
                     && masterEnvelope.getNumSamples() > 0
                         ? masterEnvelope.getSample(envelopeChannel, 0)

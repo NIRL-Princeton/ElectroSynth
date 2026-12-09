@@ -500,16 +500,19 @@ namespace electrosynth
                     sourceNode->module,
                     destinationNode->module,
                     connection.amount,
-                    chainExitModules_.contains(sourceNode->module)
+                    chainExitModules_.contains(sourceNode->module),
+                    destinationNode->inLane ? destinationNode->groupIndex : -1
                 });
             }
 
             snapshot->terminalAudioModules.reserve(terminalAudioModules_.size());
             for (auto* module : terminalAudioModules_)
             {
+                const auto* node = module != nullptr ? moduleGraph_->getNode(module->getNodeId()) : nullptr;
                 snapshot->terminalAudioModules.push_back({
                     module,
-                    module != nullptr && chainExitModules_.contains(module)
+                    module != nullptr && chainExitModules_.contains(module),
+                    node != nullptr && node->inLane ? node->groupIndex : -1
                 });
             }
             snapshot->audioConnections.reserve(snapshot->audioConnections.size() + laneBridgeAudioConnections_.size());
@@ -520,7 +523,12 @@ namespace electrosynth
                     bridgeConnection.destinationModule,
                     bridgeConnection.amount,
                     bridgeConnection.sourceModule != nullptr
-                        && chainExitModules_.contains(bridgeConnection.sourceModule)
+                        && chainExitModules_.contains(bridgeConnection.sourceModule),
+                    bridgeConnection.destinationModule != nullptr
+                        && moduleGraph_->getNode(bridgeConnection.destinationModule->getNodeId()) != nullptr
+                        && moduleGraph_->getNode(bridgeConnection.destinationModule->getNodeId())->inLane
+                            ? moduleGraph_->getNode(bridgeConnection.destinationModule->getNodeId())->groupIndex
+                            : -1
                 });
             }
             snapshot->chainExitModules.reserve(chainExitModules_.size());

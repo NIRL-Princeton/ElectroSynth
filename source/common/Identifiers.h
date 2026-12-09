@@ -64,6 +64,8 @@ namespace IDs
     DECLARE_ID(EFFECTS)
     DECLARE_ID(EFFECTMODULE)
     DECLARE_ID(effect_lane)
+    DECLARE_ID(effectLaneMuted)
+    DECLARE_ID(effectLanePreVca)
     DECLARE_ID(GRAPH_CONNECTIONS)
     DECLARE_ID(GRAPH_CONNECTION)
     DECLARE_ID(connection_id)

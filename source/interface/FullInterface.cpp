@@ -15,6 +15,7 @@
 */
 
 #include "FullInterface.h"
+#include "../synthesis/synth_engine/EffectLaneOutputRouting.h"
 #include "Identifiers.h"
 #include "ModulationModuleSection.h"
 #include "SoundModuleSection.h"
@@ -461,6 +462,13 @@ void FullInterface::sendToDeviceRequested() {
         std::vector<uint32_t> chainExitModules;
         for (int i = 0; auto module : runtimeSnapshot->terminalAudioModules) terminalModules.push_back(module.module->getUUID());
         for (int i = 0; auto module : runtimeSnapshot->chainExitModules) chainExitModules.push_back(module->getUUID());
+        for (const auto& terminalModule : runtimeSnapshot->terminalAudioModules)
+        {
+            if (terminalModule.module != nullptr
+                && electrosynth::audio::shouldSetEffectLaneChainEnd(
+                    terminalModule.effectLane, engine->isEffectLaneMuted(terminalModule.effectLane)))
+                chainExitModules.push_back(terminalModule.module->getUUID());
+        }
 
         // Transfer master envelope module, not included in traditional module registry
         const ModuleHeader* masterHeader  = runtimeSnapshot->masterEnvelope->procArray->at(0);

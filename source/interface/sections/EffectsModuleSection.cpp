@@ -88,6 +88,7 @@ mapping_manager_ (m),ModulesInterface( module_list), footer_body(new OpenGlQuad(
     // Lane label derives from the EffectList's lane index (0/1/2) rather than a
     // hardcoded "FX" string, so the three lanes read "Lane 1/2/3".
     setName("Lane " + juce::String(module_list.lane + 1));
+    state.addListener(this);
 
     header_body_ = std::make_shared<OpenGlQuad>(Shaders::kColorFragment, "effect_module_header");
     header_body_->setInterceptsMouseClicks(false, false);
@@ -95,17 +96,30 @@ mapping_manager_ (m),ModulesInterface( module_list), footer_body(new OpenGlQuad(
 
     header_title_ = std::make_shared<PlainTextComponent>("effect_module_title", getName());
     header_title_->setFontType(PlainTextComponent::kLight);
-    header_title_->setJustification(juce::Justification::centred);
+    header_title_->setJustification(juce::Justification::centredLeft);
     header_title_->setInterceptsMouseClicks(false, false);
     addOpenGlComponent(header_title_);
 
-    // FX routing state is not currently exposed. Keep the lane-header control
-    // visibly present but disabled rather than attaching it to sound-chain routing.
-    routing_combo_box_ = std::make_unique<OpenGLComboBox>();
-    routing_combo_box_->addItem("Master", 1);
-    routing_combo_box_->setSelectedId(1, juce::dontSendNotification);
-    routing_combo_box_->setInterceptsMouseClicks(false, false);
-    routing_combo_box_->setWantsKeyboardFocus(false);
+    mute_button_ = std::make_unique<OpenGlToggleButton>("Mute FX lane");
+    mute_button_->setClickingTogglesState(true);
+    mute_button_->setWantsKeyboardFocus(false);
+    mute_button_->onClick = [this] {
+        undo.beginNewTransaction("Toggle FX lane mute");
+        static_cast<EffectList&>(list).setMuted(mute_button_->getToggleState(), &undo);
+    };
+    addAndMakeVisible(mute_button_.get());
+    addOpenGlComponent(mute_button_->getGlComponent());
+
+    pre_vca_button_ = std::make_unique<OpenGlToggleButton>("Pre/Post Master VCA");
+    pre_vca_button_->setClickingTogglesState(true);
+    pre_vca_button_->setWantsKeyboardFocus(false);
+    pre_vca_button_->onClick = [this] {
+        undo.beginNewTransaction("Change FX lane VCA position");
+        static_cast<EffectList&>(list).setPreVca(pre_vca_button_->getToggleState(), &undo);
+    };
+    addAndMakeVisible(pre_vca_button_.get());
+    addOpenGlComponent(pre_vca_button_->getGlComponent());
+    updateLaneControlsFromState();
 
     add_effect_button_background_ = std::make_shared<AddButtonBackground>();
     container_->addOpenGlComponent(add_effect_button_background_);
@@ -227,6 +241,7 @@ mapping_manager_ (m),ModulesInterface( module_list), footer_body(new OpenGlQuad(
 }
 
 EffectModuleSection::~EffectModuleSection() {
+    state.removeListener(this);
     if (mapping_manager_ != nullptr) {
         if (lane_input_port_ != nullptr) mapping_manager_->unregisterEndpoint(*lane_input_port_);
         if (lane_output_port_ != nullptr) mapping_manager_->unregisterEndpoint(*lane_output_port_);
@@ -420,7 +435,7 @@ void EffectModuleSection::setEffectPositions() {
     add_effect_button_background_->setBounds(add_effect_button_->getBounds().reduced(4));
     viewport_.setViewPosition(view_position);
 
-    for (Listener* listener : listeners_)
+    for (ModulesInterface<ProcessorBase>::Listener* listener : listeners_)
         listener->effectsMoved();
 }
 
@@ -623,6 +638,9 @@ bool EffectModuleSection::transferModuleTo(EffectModuleSection& target,
 void EffectModuleSection::resized() {
     //ModulesInterface::resized();
     static constexpr float kEffectOrderWidthPercent = 0.2f;
+    static constexpr int kLanePortSize = 24;
+    static constexpr int kLanePortInset = 6;
+    static constexpr int kConnectionSlotSpacing = 2;
 
     ScopedLock lock(open_gl_critical_section_);
 
@@ -701,8 +719,20 @@ void EffectModuleSection::resized() {
         std::max(0.5f, findValue(Skin::kBodyRounding)));
     external_transfer_dim_->setScissorComponent(&viewport_);
 
-    routing_combo_box_->setBounds(0, 0, 0, 0);
-    // routing_combo_box_->setBounds(kHeaderSidePadding, control_y, combo_width, control_height);
+    const int control_height = std::max(16, static_cast<int>(20 * size_ratio_));
+    const int control_spacing = std::max(2, static_cast<int>(3 * size_ratio_));
+    const int controls_y = std::max(0, (title_width - control_height) / 2);
+    const int button_width = std::max(0, std::min(static_cast<int>(48 * size_ratio_),
+                                                 (getWidth() - control_spacing) / 2));
+    const int name_width = static_cast<int>(64 * size_ratio_);
+    const int controls_width = name_width + control_spacing + button_width
+        + control_spacing + button_width;
+    const int group_left = (getWidth() - controls_width) / 2;
+    const int controls_left = group_left + name_width + control_spacing;
+    header_title_->setBounds(group_left, 0, name_width, title_width);
+    pre_vca_button_->setBounds(controls_left, controls_y, button_width, control_height);
+    mute_button_->setBounds(controls_left + button_width + control_spacing,
+                            controls_y, button_width, control_height);
 
     add_effect_button_background_->setBounds(add_effect_button_->getBounds().reduced(4));
     add_effect_button_->setColour(Skin::kIconButtonOff, findColour(Skin::kIconButtonOff, true));
@@ -721,10 +751,6 @@ void EffectModuleSection::resized() {
         border->setRounding(border_rounding);
         border->setThickness(1.0f, true);
     }
-
-    static constexpr int kLanePortSize = 24;
-    static constexpr int kLanePortInset = 6;
-    static constexpr int kConnectionSlotSpacing = 2;
 
     const int port_y = (title_width - kLanePortSize) / 2;
 
@@ -750,6 +776,23 @@ void EffectModuleSection::resized() {
             ConnectionSlots::kPreferredWidth,
             lane_output_port_->getHeight());
     }
+}
+
+void EffectModuleSection::valueTreePropertyChanged(juce::ValueTree& tree,
+                                                    const juce::Identifier& property) {
+    if (tree == state
+        && (property == IDs::effectLaneMuted || property == IDs::effectLanePreVca))
+        updateLaneControlsFromState();
+}
+
+void EffectModuleSection::updateLaneControlsFromState() {
+    const auto& effectList = static_cast<const EffectList&>(list);
+    const bool muted = effectList.isMuted();
+    const bool preVca = effectList.isPreVca();
+    mute_button_->setToggleState(muted, juce::dontSendNotification);
+    mute_button_->setText(muted ? "Muted" : "Mute");
+    pre_vca_button_->setToggleState(preVca, juce::dontSendNotification);
+    pre_vca_button_->setText(preVca ? "Pre" : "Post");
 }
 
 void EffectModuleSection::removeModule(ProcessorBase *newModule) {

@@ -67,6 +67,9 @@ SynthBase::SynthBase(AudioDeviceManager *deviceManager) : tree(ValueTree(IDs::EL
     engine_->registerEffectLaneNodeId(0, effects_0->getNodeId());
     engine_->registerEffectLaneNodeId(1, effects_1->getNodeId());
     engine_->registerEffectLaneNodeId(2, effects_2->getNodeId());
+    engine_->setEffectLaneOutputSettings(0, effects_0->isMuted(), effects_0->isPreVca());
+    engine_->setEffectLaneOutputSettings(1, effects_1->isMuted(), effects_1->isPreVca());
+    engine_->setEffectLaneOutputSettings(2, effects_2->isMuted(), effects_2->isPreVca());
 
     mod_connections_.reserve(electrosynth::kMaxConnections);
 

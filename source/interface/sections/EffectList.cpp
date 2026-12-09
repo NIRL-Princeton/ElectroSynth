@@ -3,6 +3,7 @@
 //
 #include "EffectList.h"
 #include "synth_base.h"
+#include "sound_engine.h"
 #include <algorithm>
 #include <iterator>
 
@@ -35,6 +36,10 @@ private:
 
 EffectList::EffectList(SynthBase *synth, const ValueTree &v, int _lane) : ModuleList<ProcessorBase>(synth,v), lane(_lane) {
     electrosynth::audio::ensureNodeId(state);
+    if (!state.hasProperty(IDs::effectLaneMuted))
+        state.setProperty(IDs::effectLaneMuted, false, nullptr);
+    if (!state.hasProperty(IDs::effectLanePreVca))
+        state.setProperty(IDs::effectLanePreVca, false, nullptr);
     synth_->registerEffectList(this);
 }
 
@@ -75,6 +80,33 @@ void EffectList::objectOrderChanged() {
     const auto followingObject = std::next(movedObject);
     auto* nextObject = followingObject != this->objects.end() ? *followingObject : nullptr;
     synth_->submitEffectOrder(lane, *movedObject, nextObject);
+}
+
+void EffectList::valueTreePropertyChanged(juce::ValueTree& tree,
+                                          const juce::Identifier& property) {
+    ModuleList<ProcessorBase>::valueTreePropertyChanged(tree, property);
+    if (tree != state
+        || (property != IDs::effectLaneMuted && property != IDs::effectLanePreVca))
+        return;
+
+    if (synth_ != nullptr && synth_->getEngine() != nullptr)
+        synth_->getEngine()->setEffectLaneOutputSettings(lane, isMuted(), isPreVca());
+}
+
+bool EffectList::isMuted() const noexcept {
+    return static_cast<bool>(state.getProperty(IDs::effectLaneMuted, false));
+}
+
+bool EffectList::isPreVca() const noexcept {
+    return static_cast<bool>(state.getProperty(IDs::effectLanePreVca, false));
+}
+
+void EffectList::setMuted(bool muted, juce::UndoManager* undoManager) {
+    state.setProperty(IDs::effectLaneMuted, muted, undoManager);
+}
+
+void EffectList::setPreVca(bool preVca, juce::UndoManager* undoManager) {
+    state.setProperty(IDs::effectLanePreVca, preVca, undoManager);
 }
 
 void EffectList::publishCurrentOrder() {

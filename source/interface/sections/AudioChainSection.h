@@ -25,6 +25,20 @@ public:
     }
 };
 
+class AudioChainViewport : public EffectsViewport {
+public:
+    std::function<void(juce::Point<int>)> onPopupMenu;
+
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu() && onPopupMenu) {
+            onPopupMenu(e.getPosition());
+            return;
+        }
+
+        EffectsViewport::mouseDown(e);
+    }
+};
+
 class AudioChainSection : public SynthSection , public ChainList<ProcessorBase>::Listener, ModulesInterface<ProcessorBase>::Listener,
 public juce::ScrollBar::Listener, EffectsViewport::Listener {
 
@@ -46,15 +60,12 @@ public:
     void paintChildrenShadows(juce::Graphics& g) override { }
     void resized() override;
     virtual void redoBackgroundImage();
-    // void mouseDown (const juce::MouseEvent& e) override;
     void setFocus() { grabKeyboardFocus(); }
     void setEffectPositions() ;
-   void  mouseDown (const juce::MouseEvent& e) {
-        if(e.mods.isPopupMenu())
-        {
-            PopupItems options = createPopupMenu();
-            showPopupSelector(this, e.getPosition(), options, [=](int selection) { handlePopupResult(selection); });
-        }
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu())
+            showAddModuleMenu(e.getPosition());
+
         juce::Component::mouseDown(e);
     }
     void initOpenGlComponents(OpenGlWrapper& open_gl) override;
@@ -82,13 +93,14 @@ public:
     }
 
     PopupItems createPopupMenu();
+    void showAddModuleMenu(juce::Point<int> position);
     void handlePopupResult(int result);
     std::map<std::string, SynthSlider *> getAllSliders() override;
     std::vector<EndpointArrowComponent*> getAudioSourceEndpoints() const;
     std::function<void()> onAudioSourcesChanged;
     ChainList<ProcessorBase>& chains_;
     std::vector<Listener*> listeners_;
-    EffectsViewport viewport_;
+    AudioChainViewport viewport_;
     std::unique_ptr<ModulesListContainer> container_;
     OpenGlImage background_;
     CriticalSection open_gl_critical_section_;

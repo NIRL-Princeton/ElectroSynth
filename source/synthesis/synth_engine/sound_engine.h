@@ -65,11 +65,13 @@ namespace electrosynth {
         ModuleBase* destinationModule = nullptr;
         float amount = 1.0f;
         bool sourceIsChainExit = false;
+        int destinationEffectLane = -1;
     };
 
     struct RuntimeTerminalAudioModule {
         ModuleBase* module = nullptr;
         bool isChainExit = false;
+        int effectLane = -1;
     };
 
     struct RuntimeModulationConnection {
@@ -127,6 +129,9 @@ namespace electrosynth {
         void debugPrintChainExitModules() const;
         int getEffectLaneIndex(const juce::String& nodeId) const noexcept;
         void registerEffectLaneNodeId(int lane, const juce::String& nodeId) noexcept;
+        void setEffectLaneOutputSettings(int lane, bool muted, bool preVca) noexcept;
+        bool isEffectLaneMuted(int lane) const noexcept;
+        bool isEffectLanePreVca(int lane) const noexcept;
         void registerModulePlacement(ModuleBase* module,
                                      ModuleGraph::NodeKind kind,
                                      int groupIndex,
@@ -295,6 +300,8 @@ namespace electrosynth {
       std::array<juce::AudioBuffer<float>, 3> laneSummedInputs;
       std::array<juce::String, 3> laneNodeIds {};
       std::array<effect_order::EffectLaneTransition, 3> effectLaneTransitions_;
+      std::array<std::atomic<bool>, 3> effectLaneMuted_ {};
+      std::array<std::atomic<bool>, 3> effectLanePreVca_ {};
 
       juce::UndoManager& undo;
       //benchmark::ProcessBlock benchmark;

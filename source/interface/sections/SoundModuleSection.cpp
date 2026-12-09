@@ -19,6 +19,8 @@ SoundModuleSection::SoundModuleSection(MappingManager *m,  ModuleList<ProcessorB
         juce::UndoManager& um) : mapping_manager_(m), ModulesInterface( module_list),
         footer_body(new OpenGlQuad(Shaders::kRoundedRectangleFragment)), state(v), undo(um) {
 
+    viewport_.setInterceptsMouseClicks(true, true);
+
     setName("Sound Module");
     setSkinOverride (Skin::kSoundModule);
 

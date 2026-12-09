@@ -25,7 +25,10 @@ AudioChainSection::AudioChainSection(ChainList<ProcessorBase> &chains, MappingMa
     addAndMakeVisible(viewport_);
     viewport_.setViewedComponent(container_.get());
     viewport_.addListener(this);
-    viewport_.setInterceptsMouseClicks(false, true);
+    viewport_.setInterceptsMouseClicks(true, true);
+    viewport_.onPopupMenu = [this](juce::Point<int> position) {
+        showAddModuleMenu(viewport_.getPosition() + position);
+    };
     addSubSection(container_.get(), false);
     setOpaque(true);
     chains_.addListener(this);
@@ -296,6 +299,11 @@ PopupItems AudioChainSection::createPopupMenu() {
     options.addItem(3, "add noise");
     options.addItem(4, "add sine");
     return options;
+}
+
+void AudioChainSection::showAddModuleMenu(juce::Point<int> position) {
+    PopupItems options = createPopupMenu();
+    showPopupSelector(this, position, options, [this](int selection) { handlePopupResult(selection); });
 }
 
 void AudioChainSection::handlePopupResult(int result) {

@@ -22,7 +22,12 @@ public:
     void newObjectAdded(ProcessorBase*) override;
     void objectOrderChanged() override;
     void valueTreeChildOrderChanged(juce::ValueTree& tree, int oldIndex, int newIndex) override;
+    void valueTreePropertyChanged(juce::ValueTree& tree, const juce::Identifier& property) override;
     void publishCurrentOrder();
+    bool isMuted() const noexcept;
+    bool isPreVca() const noexcept;
+    void setMuted(bool muted, juce::UndoManager* undoManager);
+    void setPreVca(bool preVca, juce::UndoManager* undoManager);
     bool moveEffectTo(EffectList& target, const juce::String& moduleAudioNodeId,
                       int targetEffectIndex, juce::UndoManager& undoManager);
     bool transferEffectTo(EffectList& target, const juce::String& moduleAudioNodeId,

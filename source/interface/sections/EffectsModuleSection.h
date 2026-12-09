@@ -4,7 +4,7 @@
 
 #pragma once
 #include "modules_interface.h"
-#include "open_gl_combobox.h"
+#include "synth_button.h"
 #include "ModuleList.h"
 class ModuleSection;
 class ProcessorBase;
@@ -13,7 +13,7 @@ class FxDragCoordinator;
 #include "ModuleList.h"
 class EffectList;
 
-class EffectModuleSection : public ModulesInterface<ProcessorBase> {
+class EffectModuleSection : public ModulesInterface<ProcessorBase>, public juce::ValueTree::Listener {
 public:
     explicit EffectModuleSection( MappingManager* m,EffectList &,const juce::ValueTree &, juce::UndoManager& um);
     virtual ~EffectModuleSection();
@@ -36,13 +36,15 @@ public:
     void removeModule(ProcessorBase* newModule)   override;
     void moduleListChanged() ;
     void moduleOrderChanged() override;
+    void valueTreePropertyChanged(juce::ValueTree& tree, const juce::Identifier& property) override;
     void paintBackground(Graphics &g) override;
     void redoBackgroundImage() override;
     void parentHierarchyChanged() override { redoBackgroundImage(); SynthSection::parentHierarchyChanged(); }
     std::shared_ptr<OpenGlQuad> footer_body;
     std::shared_ptr<OpenGlQuad> header_body_;
     std::shared_ptr<PlainTextComponent> header_title_;
-    std::unique_ptr<OpenGLComboBox> routing_combo_box_;
+    std::unique_ptr<OpenGlToggleButton> mute_button_;
+    std::unique_ptr<OpenGlToggleButton> pre_vca_button_;
     std::unique_ptr<OpenGlShapeButton> add_effect_button_;
     std::shared_ptr<OpenGlImageComponent> add_effect_button_background_;
     // Coincident GL overlays reproduce the Modulation panel's twice-painted 1.0 outline
@@ -85,6 +87,7 @@ public:
     MappingManager* mapping_manager_ = nullptr;
 
 private:
+    void updateLaneControlsFromState();
     void configureModuleSectionDragCallbacks(ModuleSection& module);
     // Drag-reorder session. UI order previews live in module_sections; the ValueTree
     // is updated exactly once on drop, and EffectList publishes the corresponding
