@@ -15,6 +15,7 @@
 #include "Modulators/ControlModuleProcessor.h"
 #include "Processors/SineModuleProcessor.h"
 #include "Processors/VCAModuleProcessor.h"
+#include "Processors/WestCoastOscModuleProcessor.h"
 
 #include "Node.h"
 #include "NoiseModuleProcessor.h"
@@ -37,6 +38,7 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<SineModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("sine");
         factory.template registerType<VCAModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("VCA");
         factory.template registerType<SampleAndHoldProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("sampHold");
+        factory.template registerType<WCOscModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("WCOsc");
 
     }
     else if constexpr (std::is_same_v<T, ModulatorBase>)

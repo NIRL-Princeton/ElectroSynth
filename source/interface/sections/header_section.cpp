@@ -138,7 +138,7 @@ HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0),
     master_volume_slider_ = std::make_unique<MasterVolumeSlider>("master_volume");
     master_volume_slider_->setSliderStyle(juce::Slider::LinearBar);
     master_volume_slider_->setRange(0.0, 1.0, 0.01);
-    master_volume_slider_->setDoubleClickReturnValue(true, 1.0);
+    master_volume_slider_->setDoubleClickReturnValue(true, 0.6);
     master_volume_slider_->setScrollWheelEnabled(false);
     master_volume_slider_->setTooltip("Master volume");
     addSlider(master_volume_slider_.get(), true, true);

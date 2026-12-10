@@ -43,7 +43,8 @@ const juce::Identifier masterVolumeProperty{"master_volume"};
 }
 
 SynthBase::SynthBase(AudioDeviceManager *deviceManager) : tree(ValueTree(IDs::ELECTROSYNTH)), manager(deviceManager) {
-    tree.setProperty(masterVolumeProperty, 1.0f, nullptr);
+    //tree.setProperty(masterVolumeProperty, 1.0f, nullptr);
+    setMasterVolume(0.6f);
     tree.addChild(juce::ValueTree{IDs::CHAINS}, -1, nullptr);
     tree.addChild(juce::ValueTree{IDs::MODULATORS}, -1, nullptr);
     juce::ValueTree effect1{IDs::EFFECTS};

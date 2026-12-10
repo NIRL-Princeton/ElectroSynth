@@ -125,6 +125,8 @@ add_library(SharedCode INTERFACE
         source/smexoscope/Smexoscope.cpp
         source/smexoscope/Smexoscope.h
         source/smexoscope/smex_defines.h
+        source/synthesis/framework/Processors/WestCoastOscModuleProcessor.cpp
+        source/synthesis/framework/Processors/WestCoastOscModuleProcessor.h
 
 
 )

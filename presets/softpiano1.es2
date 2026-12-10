@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6700000166893005" preset_name="softpiano1">
+  <CHAINS>
+    <CHAIN gain="0.000" reffundamental="1.000" type="" uuid="2" nodeID="71ab9538c45741479be57ce0152723d0">
+      <SOUNDMODULE harmonic="0.000" pitchFine="-0.028" timbre="0.000" amp="1.000"
+                   gain="-10000.000" type="WCOsc" uuid="4" nodeID="f01ef3a1cc1f4b60a901af5a861d4472"/>
+      <SOUNDMODULE inputGain="-5.673" offset="-0.085" shape="0.624" outputGain="6.762"
+                   mix="1.000" type="softclip" uuid="30" nodeID="8f7d053ca6954bd9ac9f6f0244d182c8"/>
+    </CHAIN>
+    <CHAIN gain="0.000" reffundamental="2.000" type="chain" uuid="31" nodeID="f657fdf713ab44c583d5afb98b391aac">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.043" timbre="0.023" amp="0.000"
+                   gain="12.000" type="WCOsc" uuid="33" nodeID="1ec7ee5c59d84fd1832afbfee99a8df3"/>
+      <SOUNDMODULE inputGain="-10.473" offset="0.007" shape="0.487" outputGain="12.000"
+                   mix="1.000" type="softclip" uuid="34" nodeID="ecd740c6e15046c5983597db9d81bdd9"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.192" attack="0.005" decay="10139.482" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.571" decayShape="-0.677"
+               type="simpleEnv" uuid="5" nodeID="1be08f8fc021466db13f794c24d00980"/>
+    <MODULATOR velocity="0.241" attack="0.005" decay="8993.920" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.473"
+               type="simpleEnv" uuid="35" nodeID="ee9dac2226d749feb7e9d0c5ff9aa664"/>
+    <MODULATOR velocity="0.000" attack="0.005" decay="6930.002" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-1.000"
+               type="simpleEnv" uuid="132" nodeID="0c461b542957428588a61284d561fef7"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="d19e5ebc12484f2d93c92444e83dde44" effectLaneMuted="0"
+           effectLanePreVca="1"/>
+  <EFFECTS effect_lane="1" nodeID="db6c7d865d904d9b9edee80b8f36296e" effectLaneMuted="0"
+           effectLanePreVca="1">
+    <EFFECTMODULE cutoff="350.836" resonance="0.283" keyfollow="1.000" gain="9.734"
+                  filtMix="1.000" filterType="7.000" type="filt" uuid="540" nodeID="5b20be943427414d89e388d1f20e720e"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="2" nodeID="9f2bfe530a45440695b5c9a26de2fa18" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="0.000" decay="8315.039" sustain="1.000"
+             release="6.000" leak="0.210" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="009ac261c91d4c7da0536863197a8667" connection_type="0"
+                      source_type="0" source_node="1be08f8fc021466db13f794c24d00980"
+                      source_endpoint="simpleEnv5_mod" destination_type="0" destination_node="WCOsc4"
+                      destination_endpoint="WCOsc4_timbre" destination_slot="0" amount="0.3199999928474426"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="1fd75556a4d546aa88224a898a25ea07" connection_type="0"
+                      source_type="0" source_node="ee9dac2226d749feb7e9d0c5ff9aa664"
+                      source_endpoint="simpleEnv35_mod" destination_type="0" destination_node="WCOsc33"
+                      destination_endpoint="WCOsc33_timbre" destination_slot="0" amount="0.2099414169788361"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="da370ea9139f42d9b6776826c7f9ca99" connection_type="0"
+                      source_type="0" source_node="0c461b542957428588a61284d561fef7"
+                      source_endpoint="simpleEnv132_mod" destination_type="0" destination_node="WCOsc33"
+                      destination_endpoint="WCOsc33_amp" destination_slot="0" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="c4be8867e365428e928990499e57576c" connection_type="0"
+                      source_type="1" source_node="1ec7ee5c59d84fd1832afbfee99a8df3"
+                      source_endpoint="audio_out" destination_type="0" destination_node="WCOsc4_harmonic"
+                      destination_endpoint="WCOsc4_harmonic" destination_slot="0" amount="-0.1199999749660492"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

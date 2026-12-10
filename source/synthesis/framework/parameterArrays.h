@@ -6,6 +6,8 @@
 #define ELECTORSYNTH_PARAMETERARRAYS_H
 //only include this in the sound_engine.cpp file so that it only creates one instance
 #include <array>
+#include <string>
+#include <vector>
 // typedef enum {
 //     ModuleTypeOscModule,
 //     ModuleTypeLFOModule,
@@ -16,7 +18,7 @@
 //
 // } ModuleType;
 // Keep this array in exactly the same order as ModuleType in defs.h.
-const std::array<std::vector<std::string>, 16> paramsAllArray =
+const std::array<std::vector<std::string>, 19> paramsAllArray =
 {
     {
         // oscillator
@@ -201,6 +203,21 @@ const std::array<std::vector<std::string>, 16> paramsAllArray =
             "ccParam",     // ControlCCParam
             "ccValue"      // ControlCCValue
         },
+        // String B (reserved module type)
+        {},
+        // String C (reserved module type)
+        {},
+        // West Coast Oscillator
+        {
+            "eventWatch", // WCOscEventWatchFlag
+            "harmonic", // WCOscHarmonic
+            "pitchFine", // WCOscPitchFine
+            "pitch", // WCOscPitch
+            "timbre", // WCOscTimbre
+            "amp", // WCOscAmp
+            "gain" // WCOscGain
+        }
+
 
     }
 

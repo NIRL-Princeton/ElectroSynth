@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="wcosc_warprecs">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="ab3673f093fb43f39e48d12461f8c333">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.000" timbre="0.264" amp="1.000"
+                   gain="1.811" type="WCOsc" uuid="4" nodeID="556379606d9d460480511b8d48b24939"/>
+      <SOUNDMODULE inputGain="-0.000" offset="0.097" shape="0.500" outputGain="-8.912"
+                   mix="1.000" type="softclip" uuid="30" nodeID="08e95e0140fc43608ce1132edd139ff6"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="1177.236" decay="3785.077" sustain="0.356"
+               release="2221.922" leak="0.000" attackShape="0.000" decayShape="-1.000"
+               type="simpleEnv" uuid="5" nodeID="27ab4539eca04cba85241c677d1953a3"/>
+    <MODULATOR rate="0.162" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="31" nodeID="22f67c12ad9e49a7994a8647f23c41b3"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="9eeab6c188c045dd81b0b535ca405ab0" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="1" nodeID="ec92c2dd8c484d72bdbce8c11593b422" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="c06ab398e7824ae5983313efeef396f8" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="af56998e5e0f49b78878a6f52d911c2a" connection_type="0"
+                      source_type="0" source_node="27ab4539eca04cba85241c677d1953a3"
+                      source_endpoint="simpleEnv5_mod" destination_type="0" destination_node="WCOsc4"
+                      destination_endpoint="WCOsc4_timbre" destination_slot="0" amount="0.6275976896286011"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="46a936220e0241cfb20fb8659733a10d" connection_type="0"
+                      source_type="0" source_node="22f67c12ad9e49a7994a8647f23c41b3"
+                      source_endpoint="lfo31_mod" destination_type="0" destination_node="softclip30"
+                      destination_endpoint="softclip30_offset" destination_slot="0"
+                      amount="0.3745507597923279" bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

@@ -27,6 +27,7 @@ struct TypeMap {
     // Function to get value for type T
     template <typename T>
     static constexpr int get() {
+        static_assert((std::is_same_v<T, typename Pairs::type> || ...), "Type not found in map");
         return get_impl<T, Pairs...>();
     }
 
@@ -67,8 +68,9 @@ constexpr TypeMap map{
     TypeValuePair<_tSimpleEnvModule, 13>{},
     TypeValuePair<_tADEnvModule, 14>{},
     TypeValuePair<_tControlModule, 15>{},
+    TypeValuePair<_tWCOscModule, 16>{},
 };
-const std::array<std::string, 16> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control"};
+const std::array<std::string, 17> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control", "WCOsc"};
 
 
 #endif //ELECTORSYNTH_MODULE_TYPE_INFO_H
