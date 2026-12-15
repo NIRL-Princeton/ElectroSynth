@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="earlystrings">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="b31960bd648e4bad8b3d094b7c6935ef">
+      <SOUNDMODULE harmonic="1.000" pitchFine="0.000" timbre="0.255" amp="0.553"
+                   gain="-0.000" type="WCOsc" uuid="4" nodeID="10a95aeaedec4911afde202a4d58863c"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="chain" uuid="5" nodeID="32668e282d03473a921190901a43698a">
+      <SOUNDMODULE harmonic="1.000" pitchFine="0.000" timbre="0.299" amp="0.609"
+                   gain="-0.000" type="WCOsc" uuid="7" nodeID="6eb43ce5eec04134b5f6ae58cc8bb289"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="chain" uuid="82" nodeID="e6c57dba653c4c9d8a48ddd15d4b805e">
+      <SOUNDMODULE harmonic="2.000" pitchFine="0.000" timbre="0.220" amp="0.421"
+                   gain="-0.000" type="WCOsc" uuid="84" nodeID="ccc13ef578584b1a9b2290facf9d616e"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rate="0.174" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="8" nodeID="9387afb56dcb4cacb35be19a4830bfb2"/>
+    <MODULATOR rate="0.175" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="33" nodeID="a5a3ed59b5fe4130830b4153655a05b4"/>
+    <MODULATOR rate="0.313" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="86" nodeID="7e096174d6fe431aadaa0cb76dad99d9"/>
+    <MODULATOR rate="0.436" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="183" nodeID="d3c88ab08d7443089dc834c0dc204649"/>
+    <MODULATOR rate="0.366" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="304" nodeID="b91dabdb57394b2091fb46c999b4ac2f"/>
+    <MODULATOR rate="0.162" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="473" nodeID="ca896d9b82d94f4db9bcf5f9e88a8e14"/>
+    <MODULATOR rate="0.158" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="678" nodeID="b91efe9a0f10492a867c84c978c40c7a"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="4137.103" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.200" decayShape="-0.713"
+               type="simpleEnv" uuid="919" nodeID="46dadf73de2b424ba527bf3e81ef09c5"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="cfecc06bcb7041f2a506f1bd00324c63" effectLaneMuted="0"
+           effectLanePreVca="0">
+    <EFFECTMODULE cutoff="45.636" resonance="0.492" keyfollow="0.904" gain="2.100"
+                  filtMix="1.000" filterType="2.000" type="filt" uuid="85" nodeID="8f44b7163169475dad4ea3270802aac3"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="7b4d763e58274fcb9b38590608b1554f" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="c7d5fa2d99aa486290bc784a06be79de" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="49e0223ff0be40299b5ca9865c4d5aa9" connection_type="0"
+                      source_type="0" source_node="9387afb56dcb4cacb35be19a4830bfb2"
+                      source_endpoint="lfo8_mod" destination_type="0" destination_node="WCOsc7"
+                      destination_endpoint="WCOsc7_timbre" destination_slot="0" amount="0.08615235984325409"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="5b0b0522a60e4997825cf69364abf046" connection_type="0"
+                      source_type="0" source_node="a5a3ed59b5fe4130830b4153655a05b4"
+                      source_endpoint="lfo33_mod" destination_type="0" destination_node="WCOsc4"
+                      destination_endpoint="WCOsc4_timbre" destination_slot="0" amount="0.04974611103534698"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="a1eac21ade554c12917e933423dd2ec3" connection_type="0"
+                      source_type="0" source_node="7e096174d6fe431aadaa0cb76dad99d9"
+                      source_endpoint="lfo86_mod" destination_type="0" destination_node="WCOsc7"
+                      destination_endpoint="WCOsc7_amp" destination_slot="0" amount="0.3911718726158142"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="a349e23d23094600b7f83fb66529fff7" connection_type="0"
+                      source_type="0" source_node="d3c88ab08d7443089dc834c0dc204649"
+                      source_endpoint="lfo183_mod" destination_type="0" destination_node="WCOsc4"
+                      destination_endpoint="WCOsc4_amp" destination_slot="0" amount="-0.300000011920929"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="d28741fee2ca491aa949bc999e5c7ab0" connection_type="0"
+                      source_type="0" source_node="b91dabdb57394b2091fb46c999b4ac2f"
+                      source_endpoint="lfo304_mod" destination_type="0" destination_node="WCOsc84"
+                      destination_endpoint="WCOsc84_timbre" destination_slot="0" amount="0.06691404432058334"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="e57aa98fe0ae44779ab31245411a2161" connection_type="0"
+                      source_type="0" source_node="ca896d9b82d94f4db9bcf5f9e88a8e14"
+                      source_endpoint="lfo473_mod" destination_type="0" destination_node="WCOsc84"
+                      destination_endpoint="WCOsc84_amp" destination_slot="0" amount="0.3499999940395355"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="54349aae3bea43069a858a1bf3d8904c" connection_type="0"
+                      source_type="0" source_node="46dadf73de2b424ba527bf3e81ef09c5"
+                      source_endpoint="simpleEnv919_mod" destination_type="0" destination_node="filt85"
+                      destination_endpoint="filt85_cutoff" destination_slot="0" amount="0.2767577767372131"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>
