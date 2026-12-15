@@ -185,6 +185,9 @@ namespace electrosynth
         if (nodeId.isEmpty())
             return;
 
+        module->setModuleSampleRate (curr_sample_rate);
+        module->prepareParameterSmoothers (curr_sample_rate);
+
         if (module->procArray != nullptr)
         {
             for (auto* header : *module->procArray)

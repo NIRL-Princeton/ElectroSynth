@@ -8,6 +8,7 @@
 #include "ParameterView/ParametersView.h"
 #include "PluginStateImpl_.h"
 #include "leaf.h"
+#include "sound_engine.h"
 
 namespace electrosynth {
     class SoundEngine;
@@ -53,6 +54,20 @@ public :
     if(state.isValid())
         chowdsp::Serialization::deserialize<chowdsp::XMLSerializer>(state.createXml(),state_);
     applyParameterSetters(state_.params);
+    ::prepareParameterSmoothers (state_.params, engine != nullptr ? engine->getSampleRate() : 48000.0);
+    }
+    void tick() override
+    {
+        processParameterSmoothers (state_.params);
+        ProcessorBase::tick();
+    }
+    void prepareParameterSmoothers (double sampleRate) override
+    {
+        ::prepareParameterSmoothers (state_.params, sampleRate);
+    }
+    void setModuleSampleRate (double sampleRate) override
+    {
+        ::setModuleSampleRates (state_.params, static_cast<float> (sampleRate));
     }
     PluginStateType state_;
     void getStateInformation(MemoryBlock &destData) override {

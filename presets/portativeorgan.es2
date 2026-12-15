@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="portativeorgan">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="8e40aa427e9649f2a19ef5f6707da991">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.000" timbre="0.357" amp="1.000"
+                   gain="-0.000" type="WCOsc" uuid="356" nodeID="1791e55fc183485292ad972f1dc503a4"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="0.005" decay="11032.038" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.994"
+               type="simpleEnv" uuid="18" nodeID="d0ea629b07b94cb3bed22c3337b21a1a"/>
+    <MODULATOR rate="0.201" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="358" nodeID="572dd9a1b48b4a67ac4f3a5b0be81127"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="01a87208a3f64ae2ab2731d7841c65e7" effectLaneMuted="0"
+           effectLanePreVca="0">
+    <EFFECTMODULE cutoff="1016.804" resonance="0.800" keyfollow="0.241" gain="-0.000"
+                  filtMix="1.000" filterType="7.000" type="filt" uuid="127" nodeID="a214ef5eac864ed6848218fcbe6b2994"/>
+    <EFFECTMODULE delayTime="416.836" delayHP="0.349" delayLP="0.596" delayFB="0.906"
+                  delayGain="1.000" delayMix="0.431" type="delay" uuid="357" nodeID="5c74157d9ef844798a230ef75306dff0"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="f08c20098873461194cf5f766e891274" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="40f0be85c0ee44c7bf1834fdccdbc754" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="b81c743547434291a5f191923852536c" connection_type="1"
+                      source_type="1" source_node="2253b208a5e54b068d3c5fbb12171c40"
+                      source_endpoint="audio_out" destination_type="1" destination_node="a214ef5eac864ed6848218fcbe6b2994"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="ca3c95c3ea93463692d87e038acb1e9e" connection_type="0"
+                      source_type="0" source_node="572dd9a1b48b4a67ac4f3a5b0be81127"
+                      source_endpoint="lfo358_mod" destination_type="0" destination_node="filt127"
+                      destination_endpoint="filt127_cutoff" destination_slot="0" amount="0.258007824420929"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

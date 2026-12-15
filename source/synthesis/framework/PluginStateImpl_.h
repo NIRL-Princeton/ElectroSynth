@@ -67,7 +67,64 @@ struct LEAFParams : public chowdsp::ParamHolder
     std::array<std::array<std::atomic<float>**,MAX_NUM_VOICES>,MAX_NUM_PARAMS> all_params;
     std::array<ModuleHeader*, MAX_NUM_VOICES> headers {};
     T* modules[MAX_NUM_VOICES];
+
+    void setModuleSampleRate (float sampleRate)
+    {
+        for (auto* module : modules)
+        {
+            if (module == nullptr)
+                continue;
+
+            if constexpr (std::is_same_v<T, _tOscModule>)
+                tOscModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tFiltModule>)
+                tFiltModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tEnvModule>)
+                tEnvModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tLFOModule>)
+                tLFOModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tStringModule>)
+                tStringModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tVCAModule>)
+                tVCAModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tSoftClipModule>)
+                tSoftClipModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tDelayModule>)
+                tDelayModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tNoiseModule>)
+                tNoiseModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tSimpNoiseModule>)
+                tSimpNoiseModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tPerlNoiseModule>)
+                tPerlinNoiseModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tSineModule>)
+                tSineModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tSampleAndHoldModule>)
+                tSampleAndHoldModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tSimpleEnvModule>)
+                tSimpleEnvModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tWCOscModule>)
+                tWCOscModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tADEnvModule>)
+                tADEnvModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tControlModule>)
+                tControlModule_setSampleRate (module, sampleRate);
+        }
+    }
 };
+
+template <typename ParamHolderType>
+void setModuleSampleRates (ParamHolderType& params, float sampleRate)
+{
+    if constexpr (requires { params.setModuleSampleRate (sampleRate); })
+        params.setModuleSampleRate (sampleRate);
+
+    params.doForAllParameterContainers(
+        [] (auto&) {},
+        [sampleRate] (auto& nestedParams) {
+            setModuleSampleRates (nestedParams, sampleRate);
+        });
+}
 
 // Trait to detect whether a type derives from LEAFParams<T> for any T
 
@@ -142,6 +199,9 @@ void applyParameterSetter(ParameterPointer& parameter)
         parameter->setFunc(parameter->convertTo0to1(parameter->getIndex()));
     else if constexpr (requires { parameter->get(); parameter->convertTo0to1(parameter->get()); })
         parameter->setFunc(parameter->convertTo0to1(parameter->get()));
+
+    if constexpr (requires { parameter->resetSmootherToCurrentValue(); })
+        parameter->resetSmootherToCurrentValue();
 }
 
 template <typename ParamHolderType>
@@ -154,6 +214,38 @@ void applyParameterSetters(ParamHolderType& params)
         },
         [] (auto& nestedParams) {
             applyParameterSetters(nestedParams);
+        });
+}
+
+template <typename ParamHolderType>
+void prepareParameterSmoothers (ParamHolderType& params, double sampleRate)
+{
+    params.doForAllParameterContainers(
+        [sampleRate] (auto& parameters) {
+            for (auto& parameter : parameters)
+            {
+                if constexpr (requires { parameter->prepareSmoother (sampleRate); })
+                    parameter->prepareSmoother (sampleRate);
+            }
+        },
+        [sampleRate] (auto& nestedParams) {
+            prepareParameterSmoothers (nestedParams, sampleRate);
+        });
+}
+
+template <typename ParamHolderType>
+void processParameterSmoothers (ParamHolderType& params)
+{
+    params.doForAllParameterContainers(
+        [] (auto& parameters) {
+            for (auto& parameter : parameters)
+            {
+                if constexpr (requires { parameter->processSmoother(); })
+                    parameter->processSmoother();
+            }
+        },
+        [] (auto& nestedParams) {
+            processParameterSmoothers (nestedParams);
         });
 }
 

@@ -49,6 +49,8 @@ public:
     // One-sample evaluation hook. Default no-op so block-based modules can
     // continue to compile while the routing graph is being unified.
     virtual void tick() {}
+    virtual void setModuleSampleRate (double) {}
+    virtual void prepareParameterSmoothers (double) {}
 
     virtual std::unique_ptr<SynthSection> createEditor() = 0;
 

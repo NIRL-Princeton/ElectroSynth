@@ -12,6 +12,8 @@ EnvModuleProcessor::EnvModuleProcessor(electrosynth::SoundEngine* engine,juce::V
 {
 }
 juce::AudioBuffer<float>* EnvModuleProcessor::processMasterEnvelope() {
+        state_.getParameterListeners().callAudioThreadBroadcasters();
+        processParameterSmoothers (state_.params);
         static juce::AudioBuffer<float> temp_voice_buffer{MAX_NUM_VOICES*2,1};
         temp_voice_buffer.clear();
         for (uint8_t i = 0; i < engine->voiceHandler.numVoicesActive; i++) {

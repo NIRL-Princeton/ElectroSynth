@@ -146,14 +146,7 @@ namespace electrosynth {
         void releaseResources() {
         }
 
-      void prepareToPlay(double sampleRate, int samplesPerBlock)
-      {
-          setSampleRate(sampleRate);
-          setBufferSize(samplesPerBlock);
-          for (auto& transition : effectLaneTransitions_)
-              transition.setSampleRate(sampleRate);
-
-      }
+      void prepareToPlay(double sampleRate, int samplesPerBlock);
 
       //void correctToTime(double seconds) override;
       int getDefaultSampleRate()
@@ -293,7 +286,7 @@ namespace electrosynth {
       int last_oversampling_amount_;
       int last_sample_rate_;
       int buffer_size;
-      int curr_sample_rate;
+      int curr_sample_rate { kDefaultSampleRate };
       juce::AudioBuffer<float> temp_voice_buffer{MAX_NUM_VOICES*2,1};
         std::array<juce::AudioBuffer<float>, 4> temp_fx_buffers;
       std::array<juce::AudioBuffer<float>, 3> laneProcessingBuffers;

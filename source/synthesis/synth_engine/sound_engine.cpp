@@ -31,9 +31,36 @@
 
 #include <unordered_set>
 #include <string_view>
+#include <cmath>
 
 namespace electrosynth
 {
+    void SoundEngine::prepareToPlay (double sampleRate, int samplesPerBlock)
+    {
+        if (! std::isfinite (sampleRate) || sampleRate <= 0.0)
+            return;
+
+        setSampleRate (static_cast<int> (sampleRate));
+        setBufferSize (samplesPerBlock);
+        LEAF_setSampleRate (&leaf, static_cast<float> (sampleRate));
+        if (MasterVoiceEnvelopeProcessor != nullptr)
+        {
+            MasterVoiceEnvelopeProcessor->setModuleSampleRate (sampleRate);
+            MasterVoiceEnvelopeProcessor->prepareParameterSmoothers (sampleRate);
+        }
+        for (const auto& [nodeId, module] : moduleRegistry_)
+        {
+            juce::ignoreUnused (nodeId);
+            if (module != nullptr)
+            {
+                module->setModuleSampleRate (sampleRate);
+                module->prepareParameterSmoothers (sampleRate);
+            }
+        }
+        for (auto& transition : effectLaneTransitions_)
+            transition.setSampleRate (sampleRate);
+    }
+
     static void LEAF_errorCallback(LEAF* const leaf, LEAFErrorType error)
     {
         // (void)leaf;
@@ -106,6 +133,8 @@ namespace electrosynth
 
         MasterVoiceEnvelopeProcessor = std::make_unique<EnvModuleProcessor> (
             this, juce::ValueTree (IDs::MODULATOR).setProperty (IDs::type, "env", nullptr), &leaf, &undo);
+        MasterVoiceEnvelopeProcessor->setModuleSampleRate (curr_sample_rate);
+        MasterVoiceEnvelopeProcessor->prepareParameterSmoothers (curr_sample_rate);
         MasterVoiceEnvelopeProcessor->state.setProperty (IDs::name, "master_voice", nullptr);
         //temp_voice_buffer.set
         for (auto& buffer : temp_fx_buffers)
