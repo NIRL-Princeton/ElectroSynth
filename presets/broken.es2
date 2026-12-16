@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="broken">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="c44e36a16b1446a4b29dd0db5f1a4238">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.000" even="0.572" odd="0.832" amp="1.000"
+                   gain="-0.000" type="WCOsc2" uuid="7" nodeID="8e4342694f8048d79f0d56ac46fdd812"/>
+      <SOUNDMODULE inputGain="9.454" offset="0.000" drive="0.484" warmth="1.000"
+                   aura="0.950" outputGain="-0.000" mix="1.000" type="tubeDistortion"
+                   uuid="8" nodeID="f97900d5fe364e5c9497690e40d7a988"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS/>
+  <EFFECTS effect_lane="0" nodeID="fd780e32006a478b9761a0fa3a5c2b14" effectLaneMuted="0"
+           effectLanePreVca="0">
+    <EFFECTMODULE cutoff="248.908" resonance="0.447" keyfollow="1.000" gain="-1.980"
+                  filtMix="0.771" filterType="0.000" type="filt" uuid="5" nodeID="d237e537f6e64c8b9e12ab6a4d5a9118"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="765177cfc9fd430e9a727c43feeca0d3" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="9afa0b485b7b49f5b6d716605d3709bd" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="846f2803cb4b4bad8c10517526905a78" connection_type="1"
+                      source_type="1" source_node="d237e537f6e64c8b9e12ab6a4d5a9118"
+                      source_endpoint="audio_out" destination_type="1" destination_node="f97900d5fe364e5c9497690e40d7a988"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

@@ -11,7 +11,7 @@ struct TubeDistortionParams : public LEAFParams<_tTubeDistortionModule>
 {
     TubeDistortionParams(LEAF* leaf) : LEAFParams<_tTubeDistortionModule>(leaf)
     {
-        add(inputGain, offset, shape, outputGain, mix);
+        add(inputGain, offset, drive, warmth, aura, outputGain, mix);
     }
 
     chowdsp::FloatParameter::Ptr envwatchparam {
@@ -45,17 +45,43 @@ struct TubeDistortionParams : public LEAFParams<_tTubeDistortionModule>
         &chowdsp::ParamUtils::stringToFloatVal
     };
 
-    chowdsp::FloatParameter::Ptr shape {
-        juce::ParameterID { "shape", 100 }, "Shape",
+    chowdsp::FloatParameter::Ptr drive {
+        juce::ParameterID { "drive", 100 }, "Drive",
         chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
-        0.5f, all_params[TubeDistortionShape],
+        0.5f, all_params[TubeDistortionDrive],
         [this](float value) {
             for (auto module : modules)
-                tTubeDistortionModule_setParameter(module, TubeDistortionShape, value);
+                tTubeDistortionModule_setParameter(module, TubeDistortionDrive, value);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal
     };
+
+    chowdsp::FloatParameter::Ptr warmth {
+        juce::ParameterID { "warmth", 100 }, "Warmth",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
+        0.5f, all_params[TubeDistortionWarmth],
+        [this](float value) {
+            for (auto module : modules)
+                tTubeDistortionModule_setParameter(module, TubeDistortionWarmth, value);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    chowdsp::FloatParameter::Ptr aura {
+        juce::ParameterID { "aura", 100 }, "Aura",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
+        0.5f, all_params[TubeDistortionAura],
+        [this](float value) {
+            for (auto module : modules)
+                tTubeDistortionModule_setParameter(module, TubeDistortionAura, value);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+
 
     chowdsp::GainDBParameter::Ptr outputGain {
         juce::ParameterID { "outputGain", 100 }, "Output Gain",

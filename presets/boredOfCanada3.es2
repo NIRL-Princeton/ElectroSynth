@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="boredOfCanada3">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="c44e36a16b1446a4b29dd0db5f1a4238">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.000" even="0.055" odd="0.208" amp="1.000"
+                   gain="-0.000" type="WCOsc2" uuid="7" nodeID="8e4342694f8048d79f0d56ac46fdd812"/>
+      <SOUNDMODULE inputGain="-15.617" offset="-1.000" drive="0.325" warmth="0.651"
+                   aura="0.945" outputGain="-0.690" mix="1.000" type="tubeDistortion"
+                   uuid="8" nodeID="f97900d5fe364e5c9497690e40d7a988"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rateHz="0.017" energy="0.193" amp="0.127" type="perlNos" uuid="9"
+               nodeID="02b721d59f2944bc9f1fd842464f6247"/>
+    <MODULATOR rateHz="0.008" energy="0.358" amp="1.000" type="perlNos" uuid="22"
+               nodeID="470ac56217c64ae597b62aaabee12b77"/>
+    <MODULATOR rateHz="0.010" energy="0.842" amp="0.113" type="perlNos" uuid="83"
+               nodeID="523807c287cc439d82bb43fa1a1f421f"/>
+    <MODULATOR velocity="0.500" attack="3539.701" decay="1769.034" sustain="0.176"
+               release="6831.312" leak="0.000" attackShape="0.007" decayShape="0.342"
+               type="simpleEnv" uuid="817" nodeID="ecfef7d5d9574abc93e387b1cae84fe2"/>
+    <MODULATOR rate="0.188" shape="0.000" phase="0.000" syncToNoteOn="0.000"
+               oscType="0.000" type="lfo" uuid="1275" nodeID="6d76720c9c8e463aa8a8b915776504ef"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="fd780e32006a478b9761a0fa3a5c2b14" effectLaneMuted="0"
+           effectLanePreVca="0">
+    <EFFECTMODULE cutoff="40.613" resonance="0.411" keyfollow="0.779" gain="6.851"
+                  filtMix="0.771" filterType="4.000" type="filt" uuid="5" nodeID="d237e537f6e64c8b9e12ab6a4d5a9118"/>
+    <EFFECTMODULE CVOffset="0.000" amp="0.561" gain="-0.000" type="VCA" uuid="1274"
+                  nodeID="183d8c6428a94bffb8a7278273e1c188"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="765177cfc9fd430e9a727c43feeca0d3" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="9afa0b485b7b49f5b6d716605d3709bd" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="1273.242" decay="6.000" sustain="0.773"
+             release="9042.251" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="fdf7d6b5b10c4cc6bebe1dfa6ba79102" connection_type="0"
+                      source_type="0" source_node="02b721d59f2944bc9f1fd842464f6247"
+                      source_endpoint="perlNos9_mod" destination_type="0" destination_node="tubeDistortion8"
+                      destination_endpoint="tubeDistortion8_warmth" destination_slot="0"
+                      amount="0.2870312333106995" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="9463a23499f84de1b2ef68243e6aa6ab" connection_type="0"
+                      source_type="0" source_node="470ac56217c64ae597b62aaabee12b77"
+                      source_endpoint="perlNos22_mod" destination_type="0" destination_node="tubeDistortion8"
+                      destination_endpoint="tubeDistortion8_aura" destination_slot="0"
+                      amount="0.08886717259883881" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="e66e0f560f084112870d3183787b2237" connection_type="0"
+                      source_type="0" source_node="523807c287cc439d82bb43fa1a1f421f"
+                      source_endpoint="perlNos83_mod" destination_type="0" destination_node="filt5"
+                      destination_endpoint="filt5_filtMix" destination_slot="0" amount="-0.1408789455890656"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="a4883fa1721048a2946e276ceb76d07b" connection_type="0"
+                      source_type="0" source_node="523807c287cc439d82bb43fa1a1f421f"
+                      source_endpoint="perlNos83_mod" destination_type="0" destination_node="filt5"
+                      destination_endpoint="filt5_cutoff" destination_slot="0" amount="0.2095311433076859"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="77aee137e5954f289bb0cc8355debc7d" connection_type="1"
+                      source_type="1" source_node="490b589821cc4457a80d0f5bd3cd0c1c"
+                      source_endpoint="audio_out" destination_type="1" destination_node="d237e537f6e64c8b9e12ab6a4d5a9118"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="45a5fe9520ec46deaaff547a65116640" connection_type="0"
+                      source_type="0" source_node="ecfef7d5d9574abc93e387b1cae84fe2"
+                      source_endpoint="simpleEnv817_mod" destination_type="0" destination_node="tubeDistortion8"
+                      destination_endpoint="tubeDistortion8_inputGain" destination_slot="0"
+                      amount="0.3486237823963165" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="3f147cdc1f524b6ab2d9cbad93b9b62e" connection_type="0"
+                      source_type="0" source_node="6d76720c9c8e463aa8a8b915776504ef"
+                      source_endpoint="lfo1275_mod" destination_type="0" destination_node="WCOsc27"
+                      destination_endpoint="WCOsc27_pitchFine" destination_slot="0"
+                      amount="0.09000000357627869" bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

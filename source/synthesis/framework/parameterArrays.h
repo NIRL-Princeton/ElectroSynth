@@ -230,7 +230,7 @@ const std::array<std::vector<std::string>, 23> paramsAllArray =
         },
         // Tube distortion
         {
-            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
+            "eventWatch", "inputGain", "offset", "drive", "warmth", "aura", "outputGain", "mix", ""
         },
         // Wavefolder
         {
