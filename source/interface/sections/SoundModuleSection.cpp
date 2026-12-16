@@ -156,6 +156,21 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "WCOsc2", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 10) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "tubeDistortion", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    } else if (result == 11) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "wavefolder", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    } else if (result == 12) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "nonlinearShaper", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     }
 
     //    if (result == kArmMidiLearn)
@@ -201,6 +216,9 @@ void SoundModuleSection::setEffectPositions() {
     int sampHold_index = 1;
     int WCOsc_index = 1;
     int WCOsc2_index = 1;
+    int tube_distortion_index = 1;
+    int wavefolder_index = 1;
+    int nonlinear_shaper_index = 1;
 
     for (size_t index = 0; index < module_sections.size(); ++index) {
         auto& section = module_sections[index];
@@ -223,6 +241,12 @@ void SoundModuleSection::setEffectPositions() {
             section->setName("WestCoast Oscillator" + juce::String(sound_module_index_) + "." + juce::String(WCOsc_index++));
         else if (type == "WCOsc2")
             section->setName("West Coast 2 Oscillator " + juce::String(sound_module_index_) + "." + juce::String(WCOsc2_index++));
+        else if (type == "tubeDistortion")
+            section->setName("Tube Distortion " + juce::String(sound_module_index_) + "." + juce::String(tube_distortion_index++));
+        else if (type == "wavefolder")
+            section->setName("Wavefolder " + juce::String(sound_module_index_) + "." + juce::String(wavefolder_index++));
+        else if (type == "nonlinearShaper")
+            section->setName("Nonlinear Shaper " + juce::String(sound_module_index_) + "." + juce::String(nonlinear_shaper_index++));
         const int section_height = section->refreshHeight(); // refresh height before positioning each module
         section->setDrawBottomSeparator(true);  //setDrawBottomSeparator(index + 1 < module_sections.size()); // add line separating modules
         section->setBounds(start_x, y, effect_width, section_height);
@@ -250,6 +274,9 @@ PopupItems SoundModuleSection::createPopupMenu() {
     options.addItem(7, "add Sample & Hold");
     options.addItem(8, "add WestCoast Oscillator");
     options.addItem(9, "add West Coast 2 Oscillator");
+    options.addItem(10, "add Tube Distortion");
+    options.addItem(11, "add Wavefolder");
+    options.addItem(12, "add Nonlinear Shaper");
     return options;
 }
 

@@ -17,6 +17,9 @@
 #include "Processors/VCAModuleProcessor.h"
 #include "Processors/WestCoastOscModuleProcessor.h"
 #include "Processors/WestCoast2ModuleProcessor.h"
+#include "Processors/TubeDistortionModuleProcessor.h"
+#include "Processors/WavefolderModuleProcessor.h"
+#include "Processors/NonlinearShaperModuleProcessor.h"
 
 #include "Node.h"
 #include "NoiseModuleProcessor.h"
@@ -41,6 +44,9 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<SampleAndHoldProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("sampHold");
         factory.template registerType<WCOscModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("WCOsc");
         factory.template registerType<WCOsc2ModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("WCOsc2");
+        factory.template registerType<TubeDistortionModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("tubeDistortion");
+        factory.template registerType<WavefolderModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("wavefolder");
+        factory.template registerType<NonlinearShaperModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("nonlinearShaper");
 
     }
     else if constexpr (std::is_same_v<T, ModulatorBase>)

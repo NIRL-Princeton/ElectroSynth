@@ -29,7 +29,10 @@ juce::String getEffectTypeDisplayName(const juce::String& type) {
         { "filt", "Filter" },
         { "delay", "Delay" },
         { "VCA", "VCA"},
-        {"sampHold", "sampHold"}
+        {"sampHold", "sampHold"},
+        {"tubeDistortion", "Tube Distortion"},
+        {"wavefolder", "Wavefolder"},
+        {"nonlinearShaper", "Nonlinear Shaper"}
     };
 
     if (const auto found = display_names.find(type); found != display_names.end())
@@ -287,6 +290,24 @@ void EffectModuleSection::handlePopupResult(int result) {
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
     }
+    else if (result == 6) {
+        juce::ValueTree t(IDs::EFFECTMODULE);
+        t.setProperty(IDs::type, "tubeDistortion", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    }
+    else if (result == 7) {
+        juce::ValueTree t(IDs::EFFECTMODULE);
+        t.setProperty(IDs::type, "wavefolder", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    }
+    else if (result == 8) {
+        juce::ValueTree t(IDs::EFFECTMODULE);
+        t.setProperty(IDs::type, "nonlinearShaper", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    }
 }
 
 
@@ -447,6 +468,9 @@ PopupItems EffectModuleSection::createPopupMenu() {
     options.addItem(3, "add VCA");
     options.addItem(4, "add soft clip");
     //options.addItem(5, "add Sample & Hold");
+    options.addItem(6, "add Tube Distortion");
+    options.addItem(7, "add Wavefolder");
+    options.addItem(8, "add Nonlinear Shaper");
     return options;
 }
 

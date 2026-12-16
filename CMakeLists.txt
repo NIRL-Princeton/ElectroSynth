@@ -97,6 +97,12 @@ juce_add_plugin("${PROJECT_NAME}"
 add_library(SharedCode INTERFACE
         source/synthesis/framework/Processors/SoftClipModuleProcessor.cpp
         source/synthesis/framework/Processors/SoftClipModuleProcessor.h
+        source/synthesis/framework/Processors/TubeDistortionModuleProcessor.cpp
+        source/synthesis/framework/Processors/TubeDistortionModuleProcessor.h
+        source/synthesis/framework/Processors/WavefolderModuleProcessor.cpp
+        source/synthesis/framework/Processors/WavefolderModuleProcessor.h
+        source/synthesis/framework/Processors/NonlinearShaperModuleProcessor.cpp
+        source/synthesis/framework/Processors/NonlinearShaperModuleProcessor.h
         source/common/Node.h
         source/synthesis/framework/Processors/NoiseModuleProcessor.cpp
         source/synthesis/framework/Processors/NoiseModuleProcessor.h

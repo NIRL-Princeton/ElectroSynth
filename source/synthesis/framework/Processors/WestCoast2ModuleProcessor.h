@@ -22,7 +22,7 @@ struct WCOsc2ParamHolder : public LEAFParams<_tWCOsc2Module>
 {
     WCOsc2ParamHolder(LEAF* leaf) : LEAFParams<_tWCOsc2Module>(leaf)
     {
-        add(harmonic, pitchFine, timbre, amp, gain);
+        add(harmonic, pitchFine, even,odd, amp, gain);
     }
 
     chowdsp::FloatParameter::Ptr envwatchparam {
@@ -78,15 +78,29 @@ struct WCOsc2ParamHolder : public LEAFParams<_tWCOsc2Module>
         &chowdsp::ParamUtils::stringToFloatVal
     };
 
-    chowdsp::FloatParameter::Ptr timbre {
-        juce::ParameterID { "timbre", 100 },
-        "timbre",
+    chowdsp::FloatParameter::Ptr even {
+        juce::ParameterID { "even", 100 },
+        "even",
         chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
         0.0f,
-        all_params[WCOsc2Timbre],
+        all_params[WCOsc2Even],
         [this](float val) {
             for (auto mod : modules)
-                tWCOsc2Module_setParameter(mod, WCOsc2Timbre, val);
+                tWCOsc2Module_setParameter(mod, WCOsc2Even, val);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    chowdsp::FloatParameter::Ptr odd {
+        juce::ParameterID { "odd", 100 },
+        "odd",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
+        0.0f,
+        all_params[WCOsc2Odd],
+        [this](float val) {
+            for (auto mod : modules)
+                    tWCOsc2Module_setParameter(mod, WCOsc2Odd, val);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal

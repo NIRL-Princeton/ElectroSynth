@@ -50,3 +50,45 @@ TEST_CASE("West Coast 2 oscillator accepts modulation through the generic LEAF m
 
     REQUIRE(module.amp == 0.42f);
 }
+
+TEST_CASE("Softclip variants are registered as independent modules", "[modules]")
+{
+    constexpr auto tubeDistortionIndex = map.get<_tTubeDistortionModule>();
+    constexpr auto wavefolderIndex = map.get<_tWavefolderModule>();
+    constexpr auto nonlinearShaperIndex = map.get<_tNonlinearShaperModule>();
+
+    REQUIRE(tubeDistortionIndex == 18);
+    REQUIRE(wavefolderIndex == 19);
+    REQUIRE(nonlinearShaperIndex == 20);
+    REQUIRE(module_strings[tubeDistortionIndex] == "tubeDistortion");
+    REQUIRE(module_strings[wavefolderIndex] == "wavefolder");
+    REQUIRE(module_strings[nonlinearShaperIndex] == "nonlinearShaper");
+    REQUIRE(leaf::module_init_map[tubeDistortionIndex] == tTubeDistortionModule_init);
+    REQUIRE(leaf::module_init_map[wavefolderIndex] == tWavefolderModule_init);
+    REQUIRE(leaf::module_init_map[nonlinearShaperIndex] == tNonlinearShaperModule_init);
+    REQUIRE(ModuleTypeTubeDistortionModule == 20);
+    REQUIRE(ModuleTypeWavefolderModule == 21);
+    REQUIRE(ModuleTypeNonlinearShaperModule == 22);
+    REQUIRE(paramsAllArray[ModuleTypeTubeDistortionModule][TubeDistortionShape] == "shape");
+    REQUIRE(paramsAllArray[ModuleTypeWavefolderModule][WavefolderShape] == "shape");
+    REQUIRE(paramsAllArray[ModuleTypeNonlinearShaperModule][NonlinearShaperShape] == "shape");
+}
+
+TEST_CASE("Softclip variants accept modulation through the generic LEAF mapping setter", "[modules][modulation]")
+{
+    _tTubeDistortionModule tube {};
+    tube.header.moduleType = ModuleTypeTubeDistortionModule;
+    leaf::tMapping_setParameter(&tube, TubeDistortionMix, 0.25f);
+
+    _tWavefolderModule wavefolder {};
+    wavefolder.header.moduleType = ModuleTypeWavefolderModule;
+    leaf::tMapping_setParameter(&wavefolder, WavefolderMix, 0.5f);
+
+    _tNonlinearShaperModule nonlinear {};
+    nonlinear.header.moduleType = ModuleTypeNonlinearShaperModule;
+    leaf::tMapping_setParameter(&nonlinear, NonlinearShaperMix, 0.75f);
+
+    REQUIRE(tube.mix == 0.25f);
+    REQUIRE(wavefolder.mix == 0.5f);
+    REQUIRE(nonlinear.mix == 0.75f);
+}

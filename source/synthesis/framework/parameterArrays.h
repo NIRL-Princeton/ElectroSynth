@@ -1,4 +1,4 @@
-//
+    //
 // Created by Davis Polito on 1/20/25.
 //
 
@@ -18,7 +18,7 @@
 //
 // } ModuleType;
 // Keep this array in exactly the same order as ModuleType in defs.h.
-const std::array<std::vector<std::string>, 20> paramsAllArray =
+const std::array<std::vector<std::string>, 23> paramsAllArray =
 {
     {
         // oscillator
@@ -223,9 +223,22 @@ const std::array<std::vector<std::string>, 20> paramsAllArray =
             "harmonic",
             "pitchFine",
             "pitch",
-            "timbre",
+            "even",
+            "odd",
             "amp",
             "gain"
+        },
+        // Tube distortion
+        {
+            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
+        },
+        // Wavefolder
+        {
+            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
+        },
+        // Nonlinear shaper
+        {
+            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
         }
 
 
