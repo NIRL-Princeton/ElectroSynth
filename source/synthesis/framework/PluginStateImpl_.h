@@ -105,6 +105,8 @@ struct LEAFParams : public chowdsp::ParamHolder
                 tSimpleEnvModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tWCOscModule>)
                 tWCOscModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tWCOsc2Module>)
+                tWCOsc2Module_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tADEnvModule>)
                 tADEnvModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tControlModule>)

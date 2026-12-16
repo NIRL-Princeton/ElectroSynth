@@ -151,6 +151,11 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "WCOsc", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 9) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "WCOsc2", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     }
 
     //    if (result == kArmMidiLearn)
@@ -195,6 +200,7 @@ void SoundModuleSection::setEffectPositions() {
     int sine_index = 1;
     int sampHold_index = 1;
     int WCOsc_index = 1;
+    int WCOsc2_index = 1;
 
     for (size_t index = 0; index < module_sections.size(); ++index) {
         auto& section = module_sections[index];
@@ -215,6 +221,8 @@ void SoundModuleSection::setEffectPositions() {
             section->setName("Sample & Hold " + juce::String(sound_module_index_) + "." + juce::String(sampHold_index++));
         else if (type == "WCOsc")
             section->setName("WestCoast Oscillator" + juce::String(sound_module_index_) + "." + juce::String(WCOsc_index++));
+        else if (type == "WCOsc2")
+            section->setName("West Coast 2 Oscillator " + juce::String(sound_module_index_) + "." + juce::String(WCOsc2_index++));
         const int section_height = section->refreshHeight(); // refresh height before positioning each module
         section->setDrawBottomSeparator(true);  //setDrawBottomSeparator(index + 1 < module_sections.size()); // add line separating modules
         section->setBounds(start_x, y, effect_width, section_height);
@@ -241,6 +249,7 @@ PopupItems SoundModuleSection::createPopupMenu() {
     options.addItem(6, "add sine");
     options.addItem(7, "add Sample & Hold");
     options.addItem(8, "add WestCoast Oscillator");
+    options.addItem(9, "add West Coast 2 Oscillator");
     return options;
 }
 

@@ -69,8 +69,9 @@ constexpr TypeMap map{
     TypeValuePair<_tADEnvModule, 14>{},
     TypeValuePair<_tControlModule, 15>{},
     TypeValuePair<_tWCOscModule, 16>{},
+    TypeValuePair<_tWCOsc2Module, 17>{},
 };
-const std::array<std::string, 17> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control", "WCOsc"};
+const std::array<std::string, 18> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control", "WCOsc", "WCOsc2"};
 
 
 #endif //ELECTORSYNTH_MODULE_TYPE_INFO_H
