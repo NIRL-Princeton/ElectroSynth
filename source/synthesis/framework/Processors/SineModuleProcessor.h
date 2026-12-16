@@ -23,7 +23,7 @@ struct SineOscParams : public LEAFParams<_tSineModule >
 {
     SineOscParams(LEAF* leaf) : LEAFParams<_tSineModule>(leaf)
     {
-        add(harmonic, pitchFine, amp, gain);
+        add(harmonic, pitchFine, freqOffset,amp, gain);
     }
     //add env watch param so that it isnt null
     chowdsp::FloatParameter::Ptr envwatchparam {
@@ -86,6 +86,23 @@ struct SineOscParams : public LEAFParams<_tSineModule >
             for (auto mod : modules)
             {
                 tSineModule_setParameter(mod,SinePitch,val);
+            }
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    //add env watch param so that it isnt null
+    chowdsp::FloatParameter::Ptr freqOffset {
+        juce::ParameterID { "freqOffset", 100 },
+        "Freq Offset",
+        chowdsp::ParamUtils::createNormalisableRange (-2000.0f, 2000.0f, 0.0f),
+        0.f,
+        all_params[SineFreqOffset],
+        [this] (float val) {
+            for (auto mod : modules)
+            {
+                tSineModule_setParameter(mod,SineFreqOffset,val);
             }
         },
         &chowdsp::ParamUtils::floatValToString,

@@ -163,6 +163,7 @@ const std::array<std::vector<std::string>, 23> paramsAllArray =
             "harmonic",
             "pitchFine",
             "pitch",
+            "freqOffset",
             "amp",
             "gain"
         },
