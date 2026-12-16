@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.3899999856948853" preset_name="softfold2">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="5de34c10be7c4d5ba37412cf9feb471e">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.000" amp="1.000" gain="-0.000"
+                   oscType="4.000" type="osc" uuid="3" nodeID="c25ae9e3f29c40c58a94ee39f2e80ee8"/>
+      <SOUNDMODULE inputGain="-13.871" offset="0.058" shape="0.218" outputGain="-8.276"
+                   mix="1.000" type="wavefolder" uuid="4" nodeID="04a2ba3aacfc4657a8e6f98742217ea9"/>
+      <SOUNDMODULE cutoff="81.000" resonance="0.500" keyfollow="1.000" gain="-0.000"
+                   filtMix="1.000" filterType="0.000" type="filt" uuid="201" nodeID="a3fb12c9bb7a46f3915c69de88f2bebe"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="0.005" decay="7875.085" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-1.000"
+               type="simpleEnv" uuid="5" nodeID="0481b3426eb44d15903f488dce5f8d9b"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="11638.553" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.632"
+               type="simpleEnv" uuid="42" nodeID="d2bb80dc6fd040a49fdbf432fbb39e2d"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="b5ee98cfd39d466eb0ac5a8d4bf9857f" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="1" nodeID="6e828b1a37734399b836828c6497c941" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="5c218635f125484bbf6b536310848ad2" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="f8451e9782eb43a2995bb692a7c7e467" connection_type="0"
+                      source_type="0" source_node="0481b3426eb44d15903f488dce5f8d9b"
+                      source_endpoint="simpleEnv5_mod" destination_type="0" destination_node="wavefolder4"
+                      destination_endpoint="wavefolder4_inputGain" destination_slot="0"
+                      amount="0.1758318841457367" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="ac190b965faf42699207c640fad366a9" connection_type="0"
+                      source_type="0" source_node="d2bb80dc6fd040a49fdbf432fbb39e2d"
+                      source_endpoint="simpleEnv42_mod" destination_type="0" destination_node="wavefolder4"
+                      destination_endpoint="wavefolder4_shape" destination_slot="0"
+                      amount="0.2258203029632568" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="0a024f09124e43a4af9cbdbe982deb1d" connection_type="0"
+                      source_type="0" source_node="d2bb80dc6fd040a49fdbf432fbb39e2d"
+                      source_endpoint="simpleEnv42_mod" destination_type="0" destination_node="wavefolder4"
+                      destination_endpoint="wavefolder4_offset" destination_slot="0"
+                      amount="0.1704296469688416" bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

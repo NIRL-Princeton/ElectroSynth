@@ -126,6 +126,16 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "string", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 14) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "stringB", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    } else if (result == 15) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "stringC", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     } else if (result == 4) {
         juce::ValueTree t(IDs::SOUNDMODULE);
         t.setProperty(IDs::type, "softclip", nullptr);
@@ -171,6 +181,11 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "nonlinearShaper", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 13) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "tubeDistortion2", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     }
 
     //    if (result == kArmMidiLearn)
@@ -209,6 +224,8 @@ void SoundModuleSection::setEffectPositions() {
     const juce::Point<int> position = viewport_.getViewPosition();
     int oscillator_index = 1;
     int string_index = 1;
+    int string_b_index = 1;
+    int string_c_index = 1;
     int filter_index = 1;
     int soft_clip_index = 1;
     int noise_index = 1;
@@ -217,6 +234,7 @@ void SoundModuleSection::setEffectPositions() {
     int WCOsc_index = 1;
     int WCOsc2_index = 1;
     int tube_distortion_index = 1;
+    int tube_distortion2_index = 1;
     int wavefolder_index = 1;
     int nonlinear_shaper_index = 1;
 
@@ -227,6 +245,10 @@ void SoundModuleSection::setEffectPositions() {
             section->setName("Oscillator " + juce::String(sound_module_index_) + "." + juce::String(oscillator_index++));
         else if (type == "string")
             section->setName("String " + juce::String(sound_module_index_) + "." + juce::String(string_index++));
+        else if (type == "stringB")
+            section->setName("String B " + juce::String(sound_module_index_) + "." + juce::String(string_b_index++));
+        else if (type == "stringC")
+            section->setName("String C " + juce::String(sound_module_index_) + "." + juce::String(string_c_index++));
         else if (type == "filt")
             section->setName("Filter " + juce::String(sound_module_index_) + "." + juce::String(filter_index++));
         else if (type == "softclip")
@@ -243,6 +265,8 @@ void SoundModuleSection::setEffectPositions() {
             section->setName("West Coast 2 Oscillator " + juce::String(sound_module_index_) + "." + juce::String(WCOsc2_index++));
         else if (type == "tubeDistortion")
             section->setName("Tube Distortion " + juce::String(sound_module_index_) + "." + juce::String(tube_distortion_index++));
+        else if (type == "tubeDistortion2")
+            section->setName("Tube Distortion 2 " + juce::String(sound_module_index_) + "." + juce::String(tube_distortion2_index++));
         else if (type == "wavefolder")
             section->setName("Wavefolder " + juce::String(sound_module_index_) + "." + juce::String(wavefolder_index++));
         else if (type == "nonlinearShaper")
@@ -268,6 +292,8 @@ PopupItems SoundModuleSection::createPopupMenu() {
     options.addItem(1, "add oscillator");
     options.addItem(2, "add filter");
     options.addItem(3, "add string");
+    options.addItem(14, "add string B");
+    options.addItem(15, "add string C");
     options.addItem(4, "add soft clip");
     options.addItem(5, "add noise");
     options.addItem(6, "add sine");
@@ -277,6 +303,7 @@ PopupItems SoundModuleSection::createPopupMenu() {
     options.addItem(10, "add Tube Distortion");
     options.addItem(11, "add Wavefolder");
     options.addItem(12, "add Nonlinear Shaper");
+    options.addItem(13, "add Tube Distortion 2");
     return options;
 }
 

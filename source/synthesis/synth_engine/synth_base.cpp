@@ -940,6 +940,17 @@ void SynthBase::applyMasterVolume(juce::AudioBuffer<float>& buffer, int channels
     const float volume = master_volume_.load(std::memory_order_relaxed);
     for (int channel = 0; channel < channels; ++channel)
         buffer.applyGain(channel, offset, samples, volume);
+    for (int channel = 0; channel < channels; ++channel)
+    {
+        float *channel_data = buffer.getWritePointer(channel, offset);
+        for (int i = 0; i < samples; ++i)
+        {
+            if (channel_data[i] > 1.0f)
+                channel_data[i] = 1.0f;
+            else if (channel_data[i] < -1.0f)
+                channel_data[i] = -1.0f;
+        _ASSERT(std::isfinite(channel_data[i]));}
+    }
 }
 
 void SynthBase::processAudioWithInput(AudioSampleBuffer *buffer, const float *input_buffer,

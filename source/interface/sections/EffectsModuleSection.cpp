@@ -31,6 +31,7 @@ juce::String getEffectTypeDisplayName(const juce::String& type) {
         { "VCA", "VCA"},
         {"sampHold", "sampHold"},
         {"tubeDistortion", "Tube Distortion"},
+        {"tubeDistortion2", "Tube Distortion 2"},
         {"wavefolder", "Wavefolder"},
         {"nonlinearShaper", "Nonlinear Shaper"}
     };
@@ -308,6 +309,12 @@ void EffectModuleSection::handlePopupResult(int result) {
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
     }
+    else if (result == 9) {
+        juce::ValueTree t(IDs::EFFECTMODULE);
+        t.setProperty(IDs::type, "tubeDistortion2", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    }
 }
 
 
@@ -471,6 +478,7 @@ PopupItems EffectModuleSection::createPopupMenu() {
     options.addItem(6, "add Tube Distortion");
     options.addItem(7, "add Wavefolder");
     options.addItem(8, "add Nonlinear Shaper");
+    options.addItem(9, "add Tube Distortion 2");
     return options;
 }
 

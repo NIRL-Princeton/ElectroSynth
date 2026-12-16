@@ -99,6 +99,8 @@ add_library(SharedCode INTERFACE
         source/synthesis/framework/Processors/SoftClipModuleProcessor.h
         source/synthesis/framework/Processors/TubeDistortionModuleProcessor.cpp
         source/synthesis/framework/Processors/TubeDistortionModuleProcessor.h
+        source/synthesis/framework/Processors/TubeDistortion2ModuleProcessor.cpp
+        source/synthesis/framework/Processors/TubeDistortion2ModuleProcessor.h
         source/synthesis/framework/Processors/WavefolderModuleProcessor.cpp
         source/synthesis/framework/Processors/WavefolderModuleProcessor.h
         source/synthesis/framework/Processors/NonlinearShaperModuleProcessor.cpp

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="darkrhodes4">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="f16bdd094b764fe69c70caca8665a563">
+      <SOUNDMODULE harmonic="0.000" pitchFine="0.000" freqOffset="0.000" amp="0.000"
+                   gain="-0.000" type="sine" uuid="4" nodeID="24535de28221438daa71339d3a700d90"/>
+      <SOUNDMODULE inputGain="0.474" offset="0.000" tube="0.102" outputGain="-0.000"
+                   mix="1.000" type="tubeDistortion2" uuid="5" nodeID="13ef71135a414d12a7d53627c2c05594"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="chain" uuid="47" nodeID="823e46eacb314e3b86b5a82de8600238">
+      <SOUNDMODULE harmonic="1.000" pitchFine="0.000" even="0.644" odd="0.058" amp="0.000"
+                   gain="-27.282" type="WCOsc2" uuid="50" nodeID="929866e444f8479c90ea0d49532a1caf"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="112" nodeID="b9435267e8ad45539887935cb76fef3a">
+      <SOUNDMODULE harmonic="3.000" pitchFine="0.000" freqOffset="0.000" amp="0.000"
+                   gain="-32.839" type="sine" uuid="113" nodeID="b27288c58cc148c8a78ebbdd587d9d9d"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR velocity="0.500" attack="0.005" decay="6717.581" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.333"
+               type="simpleEnv" uuid="10" nodeID="12c805aaffdd4af8a75aa4f092ae8b94"/>
+    <MODULATOR velocity="0.500" attack="0.005" decay="2335.351" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.678"
+               type="simpleEnv" uuid="51" nodeID="2d8a0e79b97a4fe1b152fa454146b296"/>
+    <MODULATOR velocity="1.000" attack="0.005" decay="814.335" sustain="0.000"
+               release="3.000" leak="0.000" attackShape="0.000" decayShape="-0.640"
+               type="simpleEnv" uuid="234" nodeID="e1fbbe92ba4f45d0b4090f89da78d2b8"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="125011099849478abebfd3fd0f9dfe56" effectLaneMuted="0"
+           effectLanePreVca="0">
+    <EFFECTMODULE delayTime="244.629" delayHP="0.204" delayLP="0.874" delayFB="0.268"
+                  delayGain="1.421" delayMix="0.096" type="delay" uuid="7" nodeID="2454bd53683942be939a9cbb4805229b"/>
+    <EFFECTMODULE inputGain="0.358" offset="0.056" tube="0.280" outputGain="1.819"
+                  mix="1.000" type="tubeDistortion2" uuid="8" nodeID="edf56c2c56454faabb6912ec6c50c430"/>
+    <EFFECTMODULE inputGain="-13.382" offset="0.471" shape="0.500" outputGain="1.129"
+                  mix="0.515" type="softclip" uuid="9" nodeID="eb3bec4eacb64e8d8f059224f2fc473d"/>
+  </EFFECTS>
+  <EFFECTS effect_lane="1" nodeID="95ec1bccba3948ebb6b7ade454fb8710" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="877b0e2028f7496ab88c11123a6e63e5" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="a8dd1afc0b2e42b1a838a4a6bbbaaf03" connection_type="1"
+                      source_type="1" source_node="0b13f398c4634732a20d39f9c6f14eeb"
+                      source_endpoint="audio_out" destination_type="1" destination_node="13ef71135a414d12a7d53627c2c05594"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="7fdce9fa221b46138581a56026439f6e" connection_type="1"
+                      source_type="1" source_node="edf56c2c56454faabb6912ec6c50c430"
+                      source_endpoint="audio_out" destination_type="1" destination_node="13ef71135a414d12a7d53627c2c05594"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="16381f543ee04fe0b3ec7fd9fdd3a7dc" connection_type="1"
+                      source_type="1" source_node="eb3bec4eacb64e8d8f059224f2fc473d"
+                      source_endpoint="audio_out" destination_type="1" destination_node="2454bd53683942be939a9cbb4805229b"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="3c4036d58b964b3ea878cf7c76bc1bb7" connection_type="0"
+                      source_type="0" source_node="12c805aaffdd4af8a75aa4f092ae8b94"
+                      source_endpoint="simpleEnv10_mod" destination_type="0" destination_node="sine4"
+                      destination_endpoint="sine4_amp" destination_slot="0" amount="0.9200000166893005"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="eebd853b617e44f2b0497f2dfd5f97d0" connection_type="0"
+                      source_type="0" source_node="2d8a0e79b97a4fe1b152fa454146b296"
+                      source_endpoint="simpleEnv51_mod" destination_type="0" destination_node="WCOsc250"
+                      destination_endpoint="WCOsc250_amp" destination_slot="0" amount="0.6200000047683716"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="50ee599119e14a099061dba9f007b7a4" connection_type="1"
+                      source_type="1" source_node="929866e444f8479c90ea0d49532a1caf"
+                      source_endpoint="audio_out" destination_type="1" destination_node="eb3bec4eacb64e8d8f059224f2fc473d"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="0cd3150d74a0440ca46b7ad625886570" connection_type="0"
+                      source_type="0" source_node="e1fbbe92ba4f45d0b4090f89da78d2b8"
+                      source_endpoint="simpleEnv234_mod" destination_type="0" destination_node="sine113"
+                      destination_endpoint="sine113_amp" destination_slot="0" amount="0.8100000023841858"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

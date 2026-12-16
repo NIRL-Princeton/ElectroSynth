@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.4900000095367432" preset_name="stringFB">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="1.000" type="" uuid="2" nodeID="062e810aaaec461fb0721fb753510a48">
+      <SOUNDMODULE dampFreq="0.829" freqOffset="0.000" decay="0.911" targetLevel="0.500"
+                   levelSmooth="0.255" levelStrength="0.500" pickupPoint="0.599"
+                   levelMode="1.000" rippleGain="1.000" rippleDelay="0.798" pluckPosition="0.879"
+                   octave="0.000" type="string" uuid="4" nodeID="efc11e67634348d4864b44af627ba196"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="4.000" type="" uuid="165" nodeID="fff2e55c25cc4a2c823b3318bbd403f3">
+      <SOUNDMODULE harmonic="0.000" pitchFine="-0.038" freqOffset="0.000" amp="0.000"
+                   gain="-23.852" type="sine" uuid="166" nodeID="aaf0cd5b74344d7a96db23569492ca17"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS/>
+  <EFFECTS effect_lane="0" nodeID="d7b4cb2020c2411f88102cf23b5efbd7" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="1" nodeID="d6d78c38e536498dad5095fc2a3b39ea" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="4570872f68494fd984ca6d2600e53fd4" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="01b468fc67404ba98ac4a3f98273d08c" connection_type="1"
+                      source_type="1" source_node="1b5cf54c2e914b578286f2bccdad9193"
+                      source_endpoint="audio_out" destination_type="1" destination_node="efc11e67634348d4864b44af627ba196"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="63e2a04fa331418a8d1956f078c70f7e" connection_type="0"
+                      source_type="1" source_node="aaf0cd5b74344d7a96db23569492ca17"
+                      source_endpoint="audio_out" destination_type="0" destination_node="string4_freqOffset"
+                      destination_endpoint="string4_freqOffset" destination_slot="1"
+                      amount="0.02999999187886715" bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>

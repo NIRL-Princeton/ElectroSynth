@@ -18,7 +18,7 @@
 //
 // } ModuleType;
 // Keep this array in exactly the same order as ModuleType in defs.h.
-const std::array<std::vector<std::string>, 23> paramsAllArray =
+const std::array<std::vector<std::string>, 25> paramsAllArray =
 {
     {
         // oscillator
@@ -204,10 +204,18 @@ const std::array<std::vector<std::string>, 23> paramsAllArray =
             "ccParam",     // ControlCCParam
             "ccValue"      // ControlCCValue
         },
-        // String B (reserved module type)
-        {},
-        // String C (reserved module type)
-        {},
+        // String B
+        {
+            "eventWatch", "oversample", "midiPitch", "freq", "waveLength", "dampFreq", "decay",
+            "targetLevel", "levelSmooth", "levelStrength", "pickupPoint", "levelMode", "rippleGain",
+            "rippleDelay", "pluckPosition", ""
+        },
+        // String C
+        {
+            "eventWatch", "oversample", "midiPitch", "freq", "waveLength", "dampFreq", "decay",
+            "targetLevel", "levelSmooth", "levelStrength", "pickupPoint", "levelMode", "rippleGain",
+            "rippleDelay", "pluckPosition", ""
+        },
         // West Coast Oscillator
         {
             "eventWatch", // WCOscEventWatchFlag
@@ -240,6 +248,14 @@ const std::array<std::vector<std::string>, 23> paramsAllArray =
         // Nonlinear shaper
         {
             "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
+        },
+        // Tube distortion 2
+        {
+            "eventWatch", "inputGain", "offset", "tube", "outputGain", "mix", ""
+        },
+        // MIDI pitch control
+        {
+            "eventWatch", "ccParam", "ccValue"
         }
 
 

@@ -287,6 +287,8 @@ PopupItems AudioChainSection::createPopupMenu() {
     PopupItems options;
     options.addItem(1, "add oscillator");
     options.addItem(2, "add string");
+    options.addItem(5, "add string B");
+    options.addItem(6, "add string C");
     options.addItem(3, "add noise");
     options.addItem(4, "add sine");
     return options;
@@ -309,6 +311,14 @@ void AudioChainSection::handlePopupResult(int result) {
     } else if (result == 2) {
         juce::ValueTree t(IDs::SOUNDMODULE);
         t.setProperty(IDs::type, "string", nullptr);
+        juce::ValueTree v(IDs::CHAIN);
+        v.setProperty(IDs::type, "chain", nullptr);
+        undo.beginNewTransaction();
+        v.appendChild(t, &undo);
+        chains_.appendChild(v, &undo);
+    } else if (result == 5 || result == 6) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, result == 5 ? "stringB" : "stringC", nullptr);
         juce::ValueTree v(IDs::CHAIN);
         v.setProperty(IDs::type, "chain", nullptr);
         undo.beginNewTransaction();

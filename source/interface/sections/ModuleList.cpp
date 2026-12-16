@@ -13,11 +13,13 @@
 #include "Modulators/SimpleNoiseModuleProcessor.h"
 #include "Modulators/SampleAndHoldProcessor.h"
 #include "Modulators/ControlModuleProcessor.h"
+#include "Modulators/MIDIPitchControlModuleProcessor.h"
 #include "Processors/SineModuleProcessor.h"
 #include "Processors/VCAModuleProcessor.h"
 #include "Processors/WestCoastOscModuleProcessor.h"
 #include "Processors/WestCoast2ModuleProcessor.h"
 #include "Processors/TubeDistortionModuleProcessor.h"
+#include "Processors/TubeDistortion2ModuleProcessor.h"
 #include "Processors/WavefolderModuleProcessor.h"
 #include "Processors/NonlinearShaperModuleProcessor.h"
 
@@ -26,6 +28,8 @@
 #include "OscillatorModuleProcessor.h"
 #include "SoftClipModuleProcessor.h"
 #include "StringModuleProcessor.h"
+#include "StringBModuleProcessor.h"
+#include "StringCModuleProcessor.h"
 #include "synth_base.h"
 #include <juce_core/juce_core.h>
 
@@ -36,6 +40,8 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<OscillatorModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("osc");
         factory.template registerType<FilterModuleProcessor, electrosynth::SoundEngine*,juce::ValueTree, LEAF*,juce::UndoManager*>("filt");
         factory.template registerType<StringModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("string");
+        factory.template registerType<StringBModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("stringB");
+        factory.template registerType<StringCModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("stringC");
         factory.template registerType<SoftClipModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("softclip");
         factory.template registerType<DelayModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("delay");
         factory.template registerType<NoiseModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("noise");
@@ -45,6 +51,7 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<WCOscModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("WCOsc");
         factory.template registerType<WCOsc2ModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("WCOsc2");
         factory.template registerType<TubeDistortionModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("tubeDistortion");
+        factory.template registerType<TubeDistortion2ModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("tubeDistortion2");
         factory.template registerType<WavefolderModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("wavefolder");
         factory.template registerType<NonlinearShaperModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("nonlinearShaper");
 
@@ -60,6 +67,7 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<PerlNoiseModuleProcessor, electrosynth::SoundEngine*,juce::ValueTree, LEAF*, juce::UndoManager*>("perlNos");
         //factory.template registerType<SampleAndHoldProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("sampHold");
         factory.template registerType<ControlModuleProcessor, electrosynth::SoundEngine*,juce::ValueTree, LEAF*, juce::UndoManager*>("control");
+        factory.template registerType<MIDIPitchControlModuleProcessor, electrosynth::SoundEngine*,juce::ValueTree, LEAF*,juce::UndoManager*>("midiPitchControl");
 
     }
     tracktion::engine::ValueTreeObjectList<T>::rebuildObjects();

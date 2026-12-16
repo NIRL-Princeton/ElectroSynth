@@ -85,12 +85,18 @@ struct LEAFParams : public chowdsp::ParamHolder
                 tLFOModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tStringModule>)
                 tStringModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tStringBModule>)
+                tStringBModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tStringCModule>)
+                tStringCModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tVCAModule>)
                 tVCAModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tSoftClipModule>)
                 tSoftClipModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tTubeDistortionModule>)
                 tTubeDistortionModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tTubeDistortion2Module>)
+                tTubeDistortion2Module_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tWavefolderModule>)
                 tWavefolderModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tNonlinearShaperModule>)
@@ -117,6 +123,8 @@ struct LEAFParams : public chowdsp::ParamHolder
                 tADEnvModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tControlModule>)
                 tControlModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tMIDIPitchControlModule>)
+                tMIDIPitchControlModule_setSampleRate (module, sampleRate);
         }
     }
 };
