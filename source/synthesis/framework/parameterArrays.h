@@ -255,7 +255,7 @@ const std::array<std::vector<std::string>, 25> paramsAllArray =
         },
         // MIDI pitch control
         {
-            "eventWatch", "ccParam", "ccValue"
+            "eventWatch", "pitch", "min", "max", ""
         }
 
 

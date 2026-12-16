@@ -10,7 +10,7 @@ struct MIDIPitchControlParamHolder : public LEAFParams<_tMIDIPitchControlModule>
 {
     MIDIPitchControlParamHolder(LEAF* leaf) : LEAFParams<_tMIDIPitchControlModule>(leaf)
     {
-        add(ccParam, ccVal);
+        add(min, max);
     }
 
     chowdsp::FloatParameter::Ptr controlwatchparam {
@@ -22,25 +22,37 @@ struct MIDIPitchControlParamHolder : public LEAFParams<_tMIDIPitchControlModule>
         &chowdsp::ParamUtils::stringToFloatVal
     };
 
-    chowdsp::FloatParameter::Ptr ccParam {
-        juce::ParameterID { "ccParam", 100 }, "Which CC number controls this modulation source",
-        chowdsp::ParamUtils::createNormalisableRange(0.0f, 16.0f, 8.0f, 1.0f),
-        0.0f, all_params[MIDIPitchControlCCParam],
+    chowdsp::FloatParameter::Ptr pitch {
+        juce::ParameterID { "pitch", 100 }, "Pitch",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 127.0f, 60.0f, 1.0f),
+        0.0f, all_params[MIDIPitchControlPitch],
         [this](float value) {
             for (auto module : modules)
-                tMIDIPitchControlModule_setParameter(module, MIDIPitchControlCCParam, value);
+                tMIDIPitchControlModule_setParameter(module, MIDIPitchControlPitch, value);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal
     };
 
-    chowdsp::FloatParameter::Ptr ccVal {
-        juce::ParameterID { "ccValue", 100 }, "Control Value",
-        chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
-        0.0f, all_params[MIDIPitchControlCCValue],
+    chowdsp::FloatParameter::Ptr min {
+        juce::ParameterID { "min", 100 }, "Minimum Pitch",
+            chowdsp::ParamUtils::createNormalisableRange(0.0f, 127.0f, 60.0f, 1.0f),
+        0.0f, all_params[MIDIPitchControlMin],
         [this](float value) {
             for (auto module : modules)
-                tMIDIPitchControlModule_setParameter(module, MIDIPitchControlCCValue, value);
+                tMIDIPitchControlModule_setParameter(module, MIDIPitchControlMin, value);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
+    chowdsp::FloatParameter::Ptr max {
+        juce::ParameterID { "max", 100 }, "Maximum Pitch",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 127.0f, 60.0f, 1.0f),
+        127.0f, all_params[MIDIPitchControlMax],
+        [this](float value) {
+            for (auto module : modules)
+                tMIDIPitchControlModule_setParameter(module, MIDIPitchControlMax, value);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal
