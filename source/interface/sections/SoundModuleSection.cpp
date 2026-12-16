@@ -320,19 +320,19 @@ void SoundModuleSection::resized() {
         setEffectPositions();
         container_->setScissorComponent(&viewport_);
 
-        for (auto component : container_->open_gl_components_)
+        for (const auto& component : container_->getOpenGlComponentsSnapshot())
             component->setScissorComponent(&viewport_);
         for (auto sub : container_->sub_sections_) {
             sub->setScissorComponent(&viewport_);
             for (auto slider : sub->all_sliders_)
                 slider.second->setScissorComponent(&viewport_);
-            for (auto component : sub->open_gl_components_)
+            for (const auto& component : sub->getOpenGlComponentsSnapshot())
                 component->setScissorComponent(&viewport_);
             for (auto view : sub->sub_sections_) {
                 view->setScissorComponent(&viewport_);
                 for (auto slider : view->all_sliders_)
                     slider.second->setScissorComponent(&viewport_);
-                for (auto component : view->open_gl_components_)
+                for (const auto& component : view->getOpenGlComponentsSnapshot())
                     component->setScissorComponent(&viewport_);
             }
         }

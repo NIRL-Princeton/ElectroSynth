@@ -643,7 +643,14 @@ namespace electrosynth
         else
         {
             int v = tSimplePoly_noteOn (voiceHandler.voices, note, velocity * 127.f);
-            tStack_add(voiceHandler.voiceOrder, v);
+            if (v < 0)
+                return;
+
+            const auto voiceIndex = static_cast<uint16_t>(v);
+            while (tStack_remove(voiceHandler.voiceOrder, voiceIndex))
+            {
+            }
+            tStack_add(voiceHandler.voiceOrder, voiceIndex);
 
             //DBG ("note on: " + String(tStack_get(voiceHandler.voiceOrder, 0)) + String(tStack_get(voiceHandler.voiceOrder, 1)) + String(tStack_get(voiceHandler.voiceOrder, 2)) + String(tStack_get(voiceHandler.voiceOrder, 3)) + String(tStack_get(voiceHandler.voiceOrder, 4)) + String(tStack_get(voiceHandler.voiceOrder, 5)) + String(tStack_get(voiceHandler.voiceOrder, 6)) + String(tStack_get(voiceHandler.voiceOrder, 7)));
 
@@ -651,22 +658,19 @@ namespace electrosynth
                 i = v;
             // DBG("note on" + String(i) + " " + String(v));
 
-            if (v >= 0)
-            {
-                //velocity = ((0.007685533519034f * velocity * 127.f) + 0.0239372430f);
-                //velocity = velocity * velocity;
-                //now doing this in the envelope
-                //note -= midiKeyMin;
-                //note -= midiKeyMin;
-                eventListeners.forEach(v, [velocity](ModuleHeader* listener) {
-                    callNoteOn(listener, velocity);
-                });
+            //velocity = ((0.007685533519034f * velocity * 127.f) + 0.0239372430f);
+            //velocity = velocity * velocity;
+            //now doing this in the envelope
+            //note -= midiKeyMin;
+            //note -= midiKeyMin;
+            eventListeners.forEach(v, [velocity](ModuleHeader* listener) {
+                callNoteOn(listener, velocity);
+            });
 
-                callNoteOn (&MasterVoiceEnvelopeProcessor->state_.params.modules[v]->header, velocity);
-                voiceHandler.voiceIsSounding[v] = true;
-                //printf("On On 2.  ");
-                // float norm = key / float(mkkkidiKeyMax - midiKeyMin);
-            }
+            callNoteOn (&MasterVoiceEnvelopeProcessor->state_.params.modules[v]->header, velocity);
+            voiceHandler.voiceIsSounding[v] = true;
+            //printf("On On 2.  ");
+            // float norm = key / float(mkkkidiKeyMax - midiKeyMin);
         }
     }
 

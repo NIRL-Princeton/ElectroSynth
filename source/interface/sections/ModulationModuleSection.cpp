@@ -710,72 +710,68 @@ void ModulationModuleSection::moduleListChanged() {
 }
 
 void ModulationModuleSection::removeModule(ModulatorBase *newModule) {
-
-    decltype(module_sections)::iterator it;
+    ModulationSection* section = nullptr;
     {
-        juce::ScopedLock(this->open_gl_critical_section_);
-        it = std::find_if(module_sections.begin(), module_sections.end(),
-                            [newModule](auto& section) {
-                                return section->state == newModule->state;
-                            });
+        juce::ScopedLock lock(open_gl_critical_section_);
+        const auto it = std::find_if(module_sections.begin(), module_sections.end(),
+                                     [newModule](const auto& candidate) {
+                                         return candidate->state == newModule->state;
+                                     });
+        if (it == module_sections.end())
+            return;
+        section = it->get();
     }
-    //leaving this here as its another way to accomplish this task
-    // auto it = [&]() {
-    //     juce::ScopedLock lock(this->open_gl_critical_section_);
-    //     return std::remove_if(module_sections.begin(), module_sections.end(),
-    //                           [newModule](auto& section) {
-    //                               return section->state == newModule->state;
-    //                           });
-    // }();
 
+    for (auto* listener : listeners_)
+        listener->willRemove();
 
-    if (it != module_sections.end()) {
-        for (auto* listener : listeners_)
-            listener->willRemove();
+    std::shared_ptr<ModulationSection> keep_alive;
+    std::shared_ptr<ConnectionButton> modulation_button;
+    {
+        juce::ScopedLock lock(open_gl_critical_section_);
+        const auto it = std::find_if(module_sections.begin(), module_sections.end(),
+                                     [section](const auto& candidate) {
+                                         return candidate.get() == section;
+                                     });
+        if (it == module_sections.end())
+            return;
 
-        auto* section = it->get();
         section->setVisible(false);
-        auto modulation_button = section->getModulationButtonPtr();
-        if ((juce::OpenGLContext::getCurrentContext() == nullptr)) {
-
-            auto *_parent = findParentComponentOfClass<SynthGuiInterface>();
-            if (_parent != nullptr) {
-                _parent->getOpenGlWrapper()->context.executeOnGLThread([this, section, modulation_button](juce::OpenGLContext &openGLContext) {
-
-
-                    if (modulation_button != nullptr)
-                        this->destroyOpenGlComponent(*modulation_button, openGLContext);
-                    section->destroyOpenGlComponents(openGLContext);
-                    this->container_->removeSubSection(section);
-
-                    },true);
-            }
-
-        }
-        else {
-            auto& openGLContext = *juce::OpenGLContext::getCurrentContext();
-            if (modulation_button != nullptr) {
-                modulation_manager->unregisterEndpoint(*modulation_button);
-                destroyOpenGlComponent(*modulation_button, openGLContext);
-            }
-
-            section->destroyOpenGlComponents(openGLContext);
-            container_->removeSubSection(section);
-        }
-
+        keep_alive = std::shared_ptr<ModulationSection>(std::move(*it));
+        modulation_button = keep_alive->getModulationButtonPtr();
         module_sections.erase(it);
-        if (selected_tab_ != kDefaultTab || !hasVCATab()) {
-            if (module_sections.empty() && hasVCATab())
-                selected_tab_ = kDefaultTab;
-            else
-                selected_tab_ = juce::jlimit(0, std::max(0, static_cast<int>(module_sections.size()) - 1), selected_tab_);
-        }
-        setEffectPositions();
-        updateTabs();
+        container_->removeSubSection(section);
+    }
 
-        for(auto listener : listeners_) {
-            listener->removed();
-        }
-        resized();
+    if (modulation_manager != nullptr && modulation_button != nullptr
+        && modulation_button->hasEndpoint())
+        modulation_manager->unregisterEndpoint(*modulation_button);
+
+    if (selected_tab_ != kDefaultTab || !hasVCATab()) {
+        if (module_sections.empty() && hasVCATab())
+            selected_tab_ = kDefaultTab;
+        else
+            selected_tab_ = juce::jlimit(0, std::max(0, static_cast<int>(module_sections.size()) - 1), selected_tab_);
+    }
+    resized();
+
+    for (auto* listener : listeners_)
+        listener->removed();
+
+    auto* parent = findParentComponentOfClass<SynthGuiInterface>();
+    if (parent != nullptr) {
+        juce::Component::SafePointer<ModulationModuleSection> safe_this(this);
+        parent->getOpenGlWrapper()->context.executeOnGLThread(
+            [safe_this, keep_alive, modulation_button](juce::OpenGLContext& open_gl) {
+                if (safe_this != nullptr && modulation_button != nullptr)
+                    safe_this->destroyOpenGlComponent(*modulation_button, open_gl);
+                keep_alive->destroyOpenGlComponents(open_gl);
+                juce::MessageManager::callAsync([keep_alive, modulation_button]() mutable {
+                    keep_alive.reset();
+                    modulation_button.reset();
+                });
+            }, false);
+    } else {
+        juce::MessageManager::callAsync([keep_alive, modulation_button] {});
     }
 }

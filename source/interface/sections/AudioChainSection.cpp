@@ -263,16 +263,7 @@ void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {
         full->redoBackground();
     };
 
-    auto interface = findParentComponentOfClass<SynthGuiInterface>();
-    if (interface != nullptr) {
-        interface->getOpenGlWrapper()->context.executeOnGLThread(
-            [this, a = sound_interface.get()](juce::OpenGLContext &openGLContext) {
-                auto interface = this->findParentComponentOfClass<SynthGuiInterface>();
-                if (interface != nullptr) {
-                    a->initOpenGlComponents(*interface->getOpenGlWrapper());
-                }
-            }, true);
-    } {
+    {
         juce::ScopedLock lock(open_gl_critical_section_);
         container_->addSubSection(sound_interface.get());
     }

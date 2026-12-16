@@ -129,8 +129,9 @@ void SynthSection::setSkinValues(const Skin& skin, bool top_level) {
   for (auto& sub_section : sub_sections_)
     sub_section->setSkinValues(skin, false);
 
-  for (auto& open_gl_component : open_gl_components_)
-    open_gl_component->setSkinValues(skin);
+  for (const auto& open_gl_component : getOpenGlComponentsSnapshot())
+    if (open_gl_component != nullptr)
+      open_gl_component->setSkinValues(skin);
 }
 
 void SynthSection::applySkinFromTopLevel() {
@@ -255,8 +256,8 @@ void SynthSection::paintChildrenShadows(Graphics& g) {
 }
 
 void SynthSection::paintOpenGlChildrenBackgrounds(Graphics& g) {
-  for (auto& open_gl_component : open_gl_components_) {
-    if (open_gl_component->isVisible())
+  for (const auto& open_gl_component : getOpenGlComponentsSnapshot()) {
+    if (open_gl_component != nullptr && open_gl_component->isVisible())
       paintOpenGlBackground(g, open_gl_component.get());
   }
 }
@@ -337,17 +338,21 @@ void SynthSection::drawTempoDivider(Graphics& g, Component* sync) {
 }
 
 void SynthSection::initOpenGlComponents(OpenGlWrapper& open_gl) {
-  for (auto& open_gl_component : open_gl_components_)
-    open_gl_component->init(open_gl);
+  for (const auto& open_gl_component : getOpenGlComponentsSnapshot())
+    if (open_gl_component != nullptr)
+      open_gl_component->init(open_gl);
 
   for (auto& sub_section : sub_sections_)
-    sub_section->initOpenGlComponents(open_gl);
+    if (sub_section != nullptr)
+      sub_section->initOpenGlComponents(open_gl);
 
   if(background_)
       background_->init(open_gl);
 }
 
 void SynthSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) {
+  const auto open_gl_components = getOpenGlComponentsSnapshot();
+
   if (scissor_component_required_) {
     auto* scissor_component = scissor_component_.getComponent();
     if (scissor_component == nullptr)
@@ -361,7 +366,9 @@ void SynthSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) 
       sub_section->renderOpenGlComponents(open_gl, animate);
   }
 
-  for (auto& open_gl_component : open_gl_components_) {
+  for (const auto& open_gl_component : open_gl_components) {
+      if (open_gl_component == nullptr)
+        continue;
       if (!open_gl_component->isInit())
       {
       open_gl_component->init(open_gl);
@@ -377,11 +384,13 @@ void SynthSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) 
   }
 
   for (auto& sub_section : sub_sections_) {
-      if (sub_section->isVisible() && sub_section->isAlwaysOnTop())
+      if (sub_section != nullptr && sub_section->isVisible() && sub_section->isAlwaysOnTop())
       sub_section->renderOpenGlComponents(open_gl, animate);
   }
 
-  for (auto& open_gl_component : open_gl_components_) {
+  for (const auto& open_gl_component : open_gl_components) {
+      if (open_gl_component == nullptr)
+        continue;
       if (!open_gl_component->isInit())
       {
       open_gl_component->init(open_gl);
@@ -397,11 +406,13 @@ void SynthSection::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) 
 }
 
 void SynthSection::destroyOpenGlComponents(juce::OpenGLContext& open_gl) {
-  for (auto& open_gl_component : open_gl_components_)
-    open_gl_component->destroy(open_gl);
+  for (const auto& open_gl_component : getOpenGlComponentsSnapshot())
+    if (open_gl_component != nullptr)
+      open_gl_component->destroy(open_gl);
 
   for (auto& sub_section : sub_sections_)
-    sub_section->destroyOpenGlComponents(open_gl);
+    if (sub_section != nullptr)
+      sub_section->destroyOpenGlComponents(open_gl);
 
   if(background_)
       background_->destroy(open_gl);
@@ -409,20 +420,24 @@ void SynthSection::destroyOpenGlComponents(juce::OpenGLContext& open_gl) {
 
 void SynthSection::destroyOpenGlComponent(OpenGlComponent const& open_gl_component, OpenGLContext& open_gl)
 {
-    const auto component_it = std::find_if(open_gl_components_.begin(), open_gl_components_.end(), [&](const auto& component)
+    std::shared_ptr<OpenGlComponent> component;
     {
-        return component != nullptr && *component == open_gl_component;
-    });
-    if (component_it == open_gl_components_.end())
-        return;
+        const juce::ScopedLock lock(open_gl_components_lock_);
+        const auto component_it = std::find_if(open_gl_components_.begin(), open_gl_components_.end(), [&](const auto& candidate)
+        {
+            return candidate != nullptr && *candidate == open_gl_component;
+        });
+        if (component_it == open_gl_components_.end())
+            return;
 
-    auto component = *component_it;
+        component = *component_it;
+        open_gl_components_.erase(component_it);
+    }
+
     component->destroy(open_gl);
-    open_gl_components_.erase(component_it);
-    juce::MessageManager::callAsync(
-      [component, this]()mutable {
-        component.reset();
-      });
+    juce::MessageManager::callAsync([component]() mutable {
+      component.reset();
+    });
 }
 
 void SynthSection::sliderValueChanged(Slider* moved_slider) {
@@ -544,6 +559,7 @@ void SynthSection::addOpenGlComponent(std::shared_ptr<OpenGlComponent> open_gl_c
   if (open_gl_component == nullptr)
     return;
 
+  const juce::ScopedLock lock(open_gl_components_lock_);
   _ASSERT(std::find(open_gl_components_.begin(), open_gl_components_.end(),
                          open_gl_component) == open_gl_components_.end());
 
@@ -557,6 +573,11 @@ void SynthSection::addOpenGlComponent(std::shared_ptr<OpenGlComponent> open_gl_c
   else
     open_gl_components_.push_back(std::move(open_gl_component));
 
+}
+
+std::vector<std::shared_ptr<OpenGlComponent>> SynthSection::getOpenGlComponentsSnapshot() const {
+  const juce::ScopedLock lock(open_gl_components_lock_);
+  return open_gl_components_;
 }
 
 

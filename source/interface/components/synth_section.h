@@ -349,9 +349,10 @@ class SynthSection : public Component, public Slider::Listener,
     std::vector<juce::Component*> all_sliders_v;
     void addButton(OpenGlToggleButton* button, bool show = true);
     void addOpenGlComponent(std::shared_ptr<OpenGlComponent> open_gl_component, bool to_beginning = false, bool makeVisible = true);
+    // Rendering runs on the GL thread while component updates run on the message thread.
+    std::vector<std::shared_ptr<OpenGlComponent>> getOpenGlComponentsSnapshot() const;
     void removeSliders(std::map<std::string,SynthSlider*> toRemove);
     std::map<std::string, SynthSlider*> all_sliders_;
-    std::vector<std::shared_ptr<OpenGlComponent>> open_gl_components_;
     void setScissorComponent(juce::Component *scissor_component);
     std::vector<SynthSection*> sub_sections_;
 
@@ -410,6 +411,10 @@ protected:
     float size_ratio_;
     bool active_;
     bool sideways_heading_;
+
+private:
+    mutable juce::CriticalSection open_gl_components_lock_;
+    std::vector<std::shared_ptr<OpenGlComponent>> open_gl_components_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SynthSection)
 };

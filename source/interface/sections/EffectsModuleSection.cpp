@@ -532,16 +532,16 @@ void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
             }
         }
         container_->setScissorComponent(&viewport_);
-        for (auto component : container_->open_gl_components_) {
+        for (const auto& component : container_->getOpenGlComponentsSnapshot()) {
             component->setScissorComponent(&viewport_);
         }
         for (auto sub : container_->sub_sections_) {
             for (auto view : sub->sub_sections_) {
-                for (auto component : view->open_gl_components_) {
+                for (const auto& component : view->getOpenGlComponentsSnapshot()) {
                     component->setScissorComponent(&viewport_);
                 }
             }
-            for (auto component : sub->open_gl_components_) {
+            for (const auto& component : sub->getOpenGlComponentsSnapshot()) {
                 component->setScissorComponent(&viewport_);
             }
         }
@@ -669,19 +669,19 @@ void EffectModuleSection::resized() {
         // SoundModuleSection::resized(). Without this, scrolled FX child content is not
         // bounded to the visible viewport and bleeds into the section below.
         container_->setScissorComponent(&viewport_);
-        for (auto component : container_->open_gl_components_)
+        for (const auto& component : container_->getOpenGlComponentsSnapshot())
             component->setScissorComponent(&viewport_);
         for (auto sub : container_->sub_sections_) {
             sub->setScissorComponent(&viewport_);
             for (auto slider : sub->all_sliders_)
                 slider.second->setScissorComponent(&viewport_);
-            for (auto component : sub->open_gl_components_)
+            for (const auto& component : sub->getOpenGlComponentsSnapshot())
                 component->setScissorComponent(&viewport_);
             for (auto view : sub->sub_sections_) {
                 view->setScissorComponent(&viewport_);
                 for (auto slider : view->all_sliders_)
                     slider.second->setScissorComponent(&viewport_);
-                for (auto component : view->open_gl_components_)
+                for (const auto& component : view->getOpenGlComponentsSnapshot())
                     component->setScissorComponent(&viewport_);
             }
         }
@@ -1124,13 +1124,13 @@ void EffectModuleSection::setModuleDragScissor(ModuleSection& module,
     module.setScissorComponent(scissor);
     for (auto& slider : module.all_sliders_)
         slider.second->setScissorComponent(scissor);
-    for (auto& component : module.open_gl_components_)
+    for (const auto& component : module.getOpenGlComponentsSnapshot())
         component->setScissorComponent(scissor);
     for (auto* view : module.sub_sections_) {
         view->setScissorComponent(scissor);
         for (auto& slider : view->all_sliders_)
             slider.second->setScissorComponent(scissor);
-        for (auto& component : view->open_gl_components_)
+        for (const auto& component : view->getOpenGlComponentsSnapshot())
             component->setScissorComponent(scissor);
     }
 }

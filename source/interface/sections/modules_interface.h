@@ -323,6 +323,9 @@ template<typename T>
 void ModulesInterface<T>::renderOpenGlComponents(OpenGlWrapper& open_gl, bool animate) {
     ScopedLock lock(open_gl_critical_section_);
 
+    if (background_.shader() == nullptr)
+        background_.init(open_gl);
+
     OpenGlComponent::setViewPort(&viewport_, open_gl);
 
     // Reference dims match how redoBackgroundImage bakes the image (max(container, view)).
