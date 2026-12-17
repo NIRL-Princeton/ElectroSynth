@@ -26,6 +26,7 @@
 #include "Node.h"
 #include "NoiseModuleProcessor.h"
 #include "OscillatorModuleProcessor.h"
+#include "OscHQModuleProcessor.h"
 #include "SoftClipModuleProcessor.h"
 #include "StringModuleProcessor.h"
 #include "StringBModuleProcessor.h"
@@ -38,6 +39,7 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
     if constexpr (std::is_same_v<T, ProcessorBase>)
     {
         factory.template registerType<OscillatorModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("osc");
+        factory.template registerType<OscHQModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("oscHQ");
         factory.template registerType<FilterModuleProcessor, electrosynth::SoundEngine*,juce::ValueTree, LEAF*,juce::UndoManager*>("filt");
         factory.template registerType<StringModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("string");
         factory.template registerType<StringBModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("stringB");

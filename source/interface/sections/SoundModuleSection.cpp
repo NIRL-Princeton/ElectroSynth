@@ -116,6 +116,11 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "osc", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 16) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, "oscHQ", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     } else if (result == 2) {
         juce::ValueTree t(IDs::SOUNDMODULE);
         t.setProperty(IDs::type, "filt", nullptr);
@@ -223,6 +228,7 @@ void SoundModuleSection::setEffectPositions() {
 
     const juce::Point<int> position = viewport_.getViewPosition();
     int oscillator_index = 1;
+    int oscHQ_index = 1;
     int string_index = 1;
     int string_b_index = 1;
     int string_c_index = 1;
@@ -243,6 +249,8 @@ void SoundModuleSection::setEffectPositions() {
         const auto type = section->state.getProperty(IDs::type).toString();
         if (type == "osc")
             section->setName("Oscillator " + juce::String(sound_module_index_) + "." + juce::String(oscillator_index++));
+        else if (type == "oscHQ")
+            section->setName("Oscillator HQ " + juce::String(sound_module_index_) + "." + juce::String(oscHQ_index++));
         else if (type == "string")
             section->setName("String " + juce::String(sound_module_index_) + "." + juce::String(string_index++));
         else if (type == "stringB")
@@ -290,6 +298,7 @@ void SoundModuleSection::setEffectPositions() {
 PopupItems SoundModuleSection::createPopupMenu() {
     PopupItems options;
     options.addItem(1, "add oscillator");
+    options.addItem(16, "add oscillator HQ");
     options.addItem(2, "add filter");
     options.addItem(3, "add string");
     options.addItem(14, "add string B");

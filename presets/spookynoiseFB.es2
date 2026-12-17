@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.6000000238418579" preset_name="spookynoiseFB">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="b5efff87d1f24e548b9aa2aaf68d501e">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   octave="-1.000" shape="1.000" syncMode="0.000" amp="0.512" gain="0.435"
+                   oscType="2.000" type="oscHQ" uuid="4" nodeID="d50662200f144d39a07f9e0276536ba8"/>
+      <SOUNDMODULE cutoff="1489.649" resonance="0.877" keyfollow="0.000" gain="5.115"
+                   filtMix="1.000" filterType="3.000" type="filt" uuid="248" nodeID="98d10492049d4b55a78bd6f607c97b99"/>
+    </CHAIN>
+    <CHAIN gain="-0.000" reffundamental="4.000" type="chain" uuid="5" nodeID="2bbe4c0d415248a583c8697042790daa">
+      <SOUNDMODULE harmonic="5.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   octave="0.000" shape="0.000" syncMode="1.000" amp="1.000" gain="-0.000"
+                   oscType="0.000" type="oscHQ" uuid="6" nodeID="df35d6d14d2b45ca87f0546fcd77ba30"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS/>
+  <EFFECTS effect_lane="0" nodeID="d59a6b48e8484448bb2fee5053a09291" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="1" nodeID="e84f3ec41a3a423382ff3994eea63472" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="f7fb8137c88d43298ea26ffdc48b019e" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="2592.654" sustain="0.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="66d505f28283430fac5a0b293e877433" connection_type="1"
+                      source_type="1" source_node="df35d6d14d2b45ca87f0546fcd77ba30"
+                      source_endpoint="audio_out" destination_type="1" destination_node="d50662200f144d39a07f9e0276536ba8"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="34530a583d1645ae8c7dc09172275109" connection_type="0"
+                      source_type="1" source_node="d50662200f144d39a07f9e0276536ba8"
+                      source_endpoint="audio_out" destination_type="0" destination_node="oscHQ6_freqoffset"
+                      destination_endpoint="oscHQ6_freqoffset" destination_slot="0"
+                      amount="0.5199999809265137" bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="ff17fab05e0743f3b17f0e12138be77f" connection_type="0"
+                      source_type="1" source_node="df35d6d14d2b45ca87f0546fcd77ba30"
+                      source_endpoint="audio_out" destination_type="0" destination_node="oscHQ4_pitch"
+                      destination_endpoint="oscHQ4_pitch" destination_slot="0" amount="0.009999990463256836"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="f68edbd5e80b4035af5726bf76fe568e" connection_type="0"
+                      source_type="1" source_node="df35d6d14d2b45ca87f0546fcd77ba30"
+                      source_endpoint="audio_out" destination_type="0" destination_node="oscHQ4_amp"
+                      destination_endpoint="oscHQ4_amp" destination_slot="0" amount="0.6200000047683716"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="1082d78add2c40c49525fdcbc5bd3485" connection_type="0"
+                      source_type="1" source_node="df35d6d14d2b45ca87f0546fcd77ba30"
+                      source_endpoint="audio_out" destination_type="0" destination_node="oscHQ4_octave"
+                      destination_endpoint="oscHQ4_octave" destination_slot="0" amount="0.2200000286102295"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="fc6daa1b8bfc464ab8cea46505461f0a" connection_type="0"
+                      source_type="1" source_node="98d10492049d4b55a78bd6f607c97b99"
+                      source_endpoint="audio_out" destination_type="0" destination_node="oscHQ6_octave"
+                      destination_endpoint="oscHQ6_octave" destination_slot="0" amount="0.5"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="406b7ea5451e44079897a725b4a1e72b" connection_type="1"
+                      source_type="1" source_node="98d10492049d4b55a78bd6f607c97b99"
+                      source_endpoint="audio_out" destination_type="1" destination_node="df35d6d14d2b45ca87f0546fcd77ba30"
+                      destination_endpoint="audio_in" destination_slot="-1" amount="1.0"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>
