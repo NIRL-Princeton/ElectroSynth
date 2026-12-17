@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ELECTROSYNTH master_volume="0.3600000143051147" preset_name="videogameSparkle2">
+  <CHAINS>
+    <CHAIN gain="-0.000" reffundamental="0.000" type="" uuid="2" nodeID="ed6a5ac1479e409da6c5f340bfdb9fb0">
+      <SOUNDMODULE harmonic="0.000" pitch="0.000" pitchfine="0.000" freqoffset="0.000"
+                   glide="0.000" octave="0.000" shape="0.497" amp="0.832" gain="-3.805"
+                   oscType="3.000" type="osc" uuid="3" nodeID="966834e8f8114376ae2b613fd7b96f57"/>
+    </CHAIN>
+  </CHAINS>
+  <MODULATORS>
+    <MODULATOR rate="3.329" shape="0.464" phase="0.337" syncToNoteOn="0.000"
+               oscType="5.000" type="lfo" uuid="4" nodeID="9b7118f72bdc40e3a68e7a512e2f5083"/>
+    <MODULATOR rateHz="0.801" energy="0.505" amp="0.225" type="perlNos" uuid="17"
+               nodeID="e15b536405a54761ba7bee7462348f2e"/>
+    <MODULATOR rateHz="2.000" energy="0.500" amp="1.000" type="perlNos" uuid="42"
+               nodeID="7379d0ee61534ba39bd34f6bea564519"/>
+    <MODULATOR rateHz="0.368" energy="0.274" amp="1.000" type="perlNos" uuid="319"
+               nodeID="3894294cef9f46d284c1836e6007eb1f"/>
+  </MODULATORS>
+  <EFFECTS effect_lane="0" nodeID="2dbd30421cb94b0d95621eaa386c5636" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="1" nodeID="e59c25d728a6465cb26f7ac088174add" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <EFFECTS effect_lane="2" nodeID="b6a7d1d27de6450797d12008a6143914" effectLaneMuted="0"
+           effectLanePreVca="0"/>
+  <MODULATOR velocity="0.500" attack="6.000" decay="6.000" sustain="1.000"
+             release="6.000" leak="0.000" shape="0.000" type="env" uuid="1"
+             nodeID=""/>
+  <GRAPH_CONNECTIONS>
+    <GRAPH_CONNECTION connection_id="26a6025a637c4888ac1bdfaed9065043" connection_type="0"
+                      source_type="0" source_node="e15b536405a54761ba7bee7462348f2e"
+                      source_endpoint="perlNos17_mod" destination_type="0" destination_node="lfo4"
+                      destination_endpoint="lfo4_shape" destination_slot="0" amount="-0.1338671445846558"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="8da8f62250934c1ea8c170a8c1e4cf7c" connection_type="0"
+                      source_type="0" source_node="7379d0ee61534ba39bd34f6bea564519"
+                      source_endpoint="perlNos42_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_octave" destination_slot="0" amount="0.3899999856948853"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="9871c9f8855e4f0f971acbdd089eeb16" connection_type="0"
+                      source_type="0" source_node="9b7118f72bdc40e3a68e7a512e2f5083"
+                      source_endpoint="lfo4_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_freqoffset" destination_slot="0" amount="-3.725290298461914e-9"
+                      bipolar="0" bypass="0" stereo="0"/>
+    <GRAPH_CONNECTION connection_id="282a594acf5e4e879b0fd3783ca86d12" connection_type="0"
+                      source_type="0" source_node="3894294cef9f46d284c1836e6007eb1f"
+                      source_endpoint="perlNos319_mod" destination_type="0" destination_node="osc3"
+                      destination_endpoint="osc3_shape" destination_slot="0" amount="0.1325781345367432"
+                      bipolar="0" bypass="0" stereo="0"/>
+  </GRAPH_CONNECTIONS>
+</ELECTROSYNTH>
