@@ -12,7 +12,7 @@ struct LFOParamHolder : public LEAFParams<_tLFOModule>
 {
     LFOParamHolder(LEAF* leaf) : LEAFParams(leaf)
     {
-        add(rateParam, shapeParam, phaseParam, typeParam, syncNoteOnParam);
+        add(rateParam, shapeParam, phaseParam, typeParam, lowOrHighParam, syncNoteOnParam);
     }
 
     //add env watch param so that it isnt null
@@ -75,9 +75,24 @@ struct LFOParamHolder : public LEAFParams<_tLFOModule>
             for (auto mod: modules)
                 tLFOModule_setParameter(mod, LFOParams::LFOType, val);
         },
-        juce::StringArray{"Sine/Triangle", "Saw/Square", "Sine", "Triangle", "Saw", "Square"},
+        juce::StringArray{"Sine/Triangle", "Saw/Square", "Sine", "Triangle", "SawUp", "SawDown", "Square"},
         0
     };
+
+    // sync to note on param
+    chowdsp::FloatParameter::Ptr lowOrHighParam {
+        juce::ParameterID { "lowOrHigh", 100 },
+        "Low or High",
+        chowdsp::ParamUtils::createNormalisableRange (0.0f,1.f,0.5f, 1.f),
+        0.f,
+        all_params[LFOParams::LFOLowOrHighParam],
+        [this] (float val) {
+            for (auto mod: modules) tLFOModule_setParameter(mod,LFOParams::LFOLowOrHighParam,val);
+        },
+        &chowdsp::ParamUtils::floatValToString,
+        &chowdsp::ParamUtils::stringToFloatVal
+    };
+
 
     // sync to note on param
     chowdsp::FloatParameter::Ptr syncNoteOnParam {

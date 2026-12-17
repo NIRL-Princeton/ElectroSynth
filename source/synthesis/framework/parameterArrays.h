@@ -50,6 +50,7 @@ const std::array<std::vector<std::string>, 25> paramsAllArray =
             "shape",
             "phase",
             "oscType",
+            "lowOrHigh",
             "syncToNoteOn"},
 
         // envelope
