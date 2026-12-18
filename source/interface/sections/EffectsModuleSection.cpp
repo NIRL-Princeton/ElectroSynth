@@ -523,6 +523,12 @@ std::vector<EndpointArrowComponent*> EffectModuleSection::getAudioSourceEndpoint
 }
 
 void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
+    juce::Component::SafePointer<EffectModuleSection> safeThis(this);
+    newModule->onCpuCycleCountChanged = [safeThis] {
+        if (safeThis != nullptr && safeThis->onModuleSetChanged)
+            safeThis->onModuleSetChanged();
+    };
+
     auto module_section = std::make_unique<ModuleSection>(newModule->state, newModule->getAudioNodeDescriptor(),
         std::move (newModule->createEditor()), undo, mapping_manager_);
 
@@ -556,6 +562,7 @@ void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
         onAudioSourcesChanged();
     if (onModuleSetChanged)
         onModuleSetChanged();
+
     auto interface = findParentComponentOfClass<SynthGuiInterface>();
 
     for (auto sub : sub_sections_) {
@@ -843,6 +850,9 @@ void EffectModuleSection::removeModule(ProcessorBase *newModule) {
     // Guard: if not found (e.g. double-removal), dereferencing end() is UB.
     if (it == module_sections.end())
         return;
+
+    newModule->onCpuCycleCountChanged = nullptr;
+
 
     for (auto* listener : listeners_)
         listener->willRemove();

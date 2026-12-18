@@ -678,6 +678,11 @@ std::map<std::string, SynthSlider*> ModulationModuleSection::getAllSliders() {
 }
 
 void ModulationModuleSection::moduleAdded(ModulatorBase *newModule) {
+    juce::Component::SafePointer<ModulationModuleSection> safeThis(this);
+    newModule->onCpuCycleCountChanged = [safeThis] {
+        if (safeThis != nullptr && safeThis->onModuleSetChanged)
+            safeThis->onModuleSetChanged();
+    };
     auto module_section = std::make_unique<ModulationSection>( newModule->state,std::move((newModule->createEditor())), undo);
 
     const auto modulator_type = module_section->getModulatorType();
@@ -754,6 +759,8 @@ void ModulationModuleSection::removeModule(ModulatorBase *newModule) {
                                      });
         if (it == module_sections.end())
             return;
+
+        newModule->onCpuCycleCountChanged = nullptr;
 
         section->setVisible(false);
         keep_alive = std::shared_ptr<ModulationSection>(std::move(*it));
