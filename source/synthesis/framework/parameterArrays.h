@@ -266,11 +266,11 @@ const std::array<std::vector<std::string>, 28> paramsAllArray =
         },
         // Compressor A
         {
-            "eventWatch", "inputGain", "threshold", "ratio", "attack","release","outputGain", "mix", ""
+            "eventWatch", "inputGain", "threshold", "ratio",   "attack","release","outputGain", "mix", ""
         },
         // Compressor B
         {
-            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
+            "eventWatch", "inputGain", "intensity", "speed", "outputGain", "mix", ""
         }
 
 

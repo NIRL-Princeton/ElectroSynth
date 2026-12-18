@@ -124,7 +124,7 @@ struct CompressorAParams : public LEAFParams<_tCompressorAModule >
 class CompressorAModuleProcessor : public ProcessorStateBase<PluginStateImpl_<CompressorAParams>>
 {
 public:
-    static constexpr std::uint64_t kCpuCycleCount = 325; // 325 cycles for soft clip processing
+    static constexpr std::uint64_t kCpuCycleCount = 195; // 195 cycles for the compressor module.
     std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
 
     CompressorAModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);

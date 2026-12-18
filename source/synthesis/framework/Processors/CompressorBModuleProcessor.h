@@ -15,7 +15,7 @@ struct CompressorBParams : public LEAFParams<_tCompressorBModule >
 {
     CompressorBParams(LEAF* leaf) : LEAFParams<_tCompressorBModule>(leaf)
     {
-        add(inputGain,offset, shape, outputGain, mix);
+        add(inputGain,intensity, speed, outputGain, mix);
     }
     //add env watch param so that it isnt null
     chowdsp::FloatParameter::Ptr envwatchparam {
@@ -43,27 +43,27 @@ struct CompressorBParams : public LEAFParams<_tCompressorBModule >
         }
     };
 
-    chowdsp::FloatParameter::Ptr offset {
-        juce::ParameterID{"offset", 100},
-        "Offset",
-        chowdsp::ParamUtils::createNormalisableRange(-1.0f, 1.0f, 0.0f),
-        0.f,
-        all_params[CompressorBModuleParams::CompressorBOffset],
+    chowdsp::FloatParameter::Ptr intensity {
+        juce::ParameterID{"intensity", 100},
+        "Intensity",
+        chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
+        0.5f,
+        all_params[CompressorBModuleParams::CompressorBIntensity],
         [this](float val)
         {for (auto mod: modules)
-            tCompressorBModule_setParameter(mod,CompressorBOffset,val);
+            tCompressorBModule_setParameter(mod,CompressorBIntensity,val);
         },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal
     };
-    chowdsp::FloatParameter::Ptr shape {
-        juce::ParameterID{"shape", 100},
-        "Shape",
+    chowdsp::FloatParameter::Ptr speed {
+        juce::ParameterID{"speed", 100},
+        "Speed",
         chowdsp::ParamUtils::createNormalisableRange(0.0f, 1.0f, 0.5f),
         0.5f,
-        all_params[CompressorBModuleParams::CompressorBShape],
+        all_params[CompressorBModuleParams::CompressorBSpeed],
         [this](float val)
-        {for (auto mod: modules)    tCompressorBModule_setParameter(mod,CompressorBShape,val);
+        {for (auto mod: modules)    tCompressorBModule_setParameter(mod,CompressorBSpeed,val);
                                             },
         &chowdsp::ParamUtils::floatValToString,
         &chowdsp::ParamUtils::stringToFloatVal
