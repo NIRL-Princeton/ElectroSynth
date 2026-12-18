@@ -22,64 +22,15 @@ namespace electrosynth{
     }
 }
 
-
-//template <typename ParameterState,  typename T>
-//class PluginStateImpl_ : public chowdsp::PluginStateImpl<ParameterState>
-//{
-//    static_assert (std::is_base_of_v<LEAFParams<T>, ParameterState>, "ParameterState must be a chowdsp::ParamHolder!");
-//
-//    PluginStateImpl_(T t, juce::AudioProcessor * proc,  juce::UndoManager* um = nullptr) : chowdsp::PluginStateImpl<ParameterState> (proc, um)
-//    {
-//        this->params(t);
-//    }
-//};
-//typedef enum {
-//    OscMidiPitch,
-//    OscHarmonic,
-//    OscPitchOffset,
-//    OscPitchFine,
-//    OscFreqOffset,
-//    OscShapeParam,
-//    OscAmpParam,
-//    OscGlide,
-//    OscStepped,
-//    OscSyncMode,
-//    OscSyncIn,
-//    OscType,
-//    OscNumParams
-//} OscParams;
-
-// constexpr std::array<const char*, 13> OscParamNames = {
-//     "",       // OscMidiPitch
-//     "harmonic",           // OscHarmonic
-//     "pitch",              // OscPitchOffset
-//     "pitchfine",         // OscPitchFine
-//     "freqoffset",        // OscFreqOffset
-//     "shape",              // OscShapeParam
-//     "amp",                // OscAmpParam
-//     "glide",              // OscGlide
-//     "harmonicStepped",    // OscStepped
-//     "",                   // OscSyncMode (undefined in your parameters)
-//     "",                   // OscSyncIn (undefined in your parameters)
-//     "oscType",            // OscType
-//     ""                    // OscNumParams (typically represents the count, no corresponding parameter)
-// };
-
-// enum FlagOscTypes{
-//     OscTypeSawSquare = 1,
-//     OscTypeSineTri = 2,
-//     OscTypeSaw = 4,
-//     OscTypePulse = 8,
-//     OscTypeSine = 16,
-//     OscTypeTri = 32
-// } ;
-
 struct OscillatorParams : public LEAFParams<_tOscModule >
 {
     OscillatorParams(LEAF* leaf) : LEAFParams<_tOscModule>(leaf)
     {
        add(harmonic, pitchOffset, pitchFine, freqOffset, glide, octave, shape, oscType, amp, gain);
     }
+
+    std::function<void()> onCpuCycleCountChanged;
+
     //add env watch param so that it isnt null
     chowdsp::FloatParameter::Ptr envwatchparam {
         juce::ParameterID { "watch", 100 },
@@ -188,6 +139,8 @@ struct OscillatorParams : public LEAFParams<_tOscModule >
         [this](float val) {
             for (auto mod : modules)
                 tOscModule_setParameter(mod, OscType, val);
+            if (onCpuCycleCountChanged)
+                onCpuCycleCountChanged();
         },
         juce::StringArray{"Saw/Square", "Sine/Triangle", "Saw", "Pulse", "Sine", "Triangle"},
         0
@@ -273,6 +226,25 @@ struct OscillatorParams : public LEAFParams<_tOscModule >
 class OscillatorModuleProcessor : public ProcessorStateBase<PluginStateImpl_<OscillatorParams>>
 {
 public:
+    std::uint64_t getCpuCycleCount() const noexcept override {
+        switch (state_.params.oscType->getIndex()) {
+            case 0:
+                return 360;// Saw/Square
+            case 1:
+                return 392;// Sine/Triangle
+            case 2:
+                return 305;// Saw
+            case 3:
+                return 341;// Pulse
+            case 4:
+                return 280;// Sine
+            case 5:
+                return 405; // Triangle
+            default:
+                return 0;
+        }
+    }
+
     OscillatorModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
 
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {

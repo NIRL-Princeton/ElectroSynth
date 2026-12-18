@@ -134,6 +134,7 @@ class ModulesInterface : public SynthSection, public juce::ScrollBar::Listener, 
     virtual void setScrollBarRange();
 
     void addListener(Listener* listener) { listeners_.push_back(listener); }
+    std::function<void()> onModuleSetChanged;
     void effectsScrolled(int position) override {
         setScrollBarRange();
         if (scroll_bar_ != nullptr)

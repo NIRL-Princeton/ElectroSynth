@@ -49,6 +49,9 @@ struct SimpNoiseParamHolder : public LEAFParams<_tSimpNoiseModule>
 class SimpNoiseModuleProcessor: public ModulatorStateBase<PluginStateImpl_<SimpNoiseParamHolder >>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 105; // 105 cycles for simple noise processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     SimpNoiseModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override{};
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}

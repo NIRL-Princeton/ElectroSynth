@@ -143,6 +143,9 @@ struct SineOscParams : public LEAFParams<_tSineModule >
 class SineModuleProcessor : public ProcessorStateBase<PluginStateImpl_<SineOscParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 171; // 171 cycles for sine oscillator processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     SineModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
 
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override {}

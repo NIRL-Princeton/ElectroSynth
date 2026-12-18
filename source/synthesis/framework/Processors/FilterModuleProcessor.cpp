@@ -27,6 +27,10 @@
 //}
 FilterModuleProcessor::FilterModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree &v, LEAF *leaf,juce::UndoManager* um) : ProcessorStateBase(engine,leaf,v,um)
 {
+    state_.params.onCpuCycleCountChanged = [this] {
+        if (onCpuCycleCountChanged)
+            onCpuCycleCountChanged();
+    };
 }
 #include "sound_engine.h"
 void FilterModuleProcessor::process () {

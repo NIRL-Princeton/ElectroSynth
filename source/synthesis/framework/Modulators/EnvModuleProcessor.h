@@ -154,6 +154,9 @@ struct EnvParamHolder : public LEAFParams<_tEnvModule>
 class EnvModuleProcessor : public ModulatorStateBase<PluginStateImpl_<EnvParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 146; //49 idle, 118 attack, 146 decay, 61 sustain, 117 release. times don't change when changing location of the expDecay table to DTCM-RAM. Same as having the table in SRAM
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     EnvModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf, juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override {}
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}

@@ -189,6 +189,9 @@ struct StringParams : public LEAFParams<_tStringModule>
 class StringModuleProcessor : public ProcessorStateBase<PluginStateImpl_<StringParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 1470; // 1470 cycles for string oscillator processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     StringModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree& _state, LEAF* leaf,juce::UndoManager* um)
         : ProcessorStateBase(engine,leaf,_state,um) {
     }

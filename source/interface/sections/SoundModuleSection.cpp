@@ -340,6 +340,11 @@ void SoundModuleSection::paintBackground(juce::Graphics& g) {
 }
 
 void SoundModuleSection::moduleAdded(ProcessorBase *newModule) {
+    juce::Component::SafePointer<SoundModuleSection> safeThis(this);
+    newModule->onCpuCycleCountChanged = [safeThis] {
+        if (safeThis != nullptr && safeThis->onModuleSetChanged)
+            safeThis->onModuleSetChanged();
+    };
     auto module_section = std::make_unique<ModuleSection>(newModule->state, newModule->getAudioNodeDescriptor(),
     std::move (newModule->createEditor()), undo, mapping_manager_);
     module_section->setAreaSkinOverride(Skin::kSoundModule);
@@ -357,6 +362,8 @@ void SoundModuleSection::moduleAdded(ProcessorBase *newModule) {
     if (!getLocalBounds().isEmpty()) { resized(); }
 
     for (auto listener: listeners_) { listener->added(); }
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 
 }
 void SoundModuleSection::resized() {
@@ -469,6 +476,8 @@ void SoundModuleSection::removeModule(ProcessorBase *newModule) {
     if (it == module_sections.end())
         return;
 
+    newModule->onCpuCycleCountChanged = nullptr;
+
     for (auto* listener : listeners_)
         listener->willRemove();
 
@@ -487,6 +496,8 @@ void SoundModuleSection::removeModule(ProcessorBase *newModule) {
     resized();
     for (auto* listener : listeners_)
         listener->removed();
+    if (onModuleSetChanged)
+        onModuleSetChanged();
     redoBackgroundImage();
 
     auto* parent = findParentComponentOfClass<SynthGuiInterface>();

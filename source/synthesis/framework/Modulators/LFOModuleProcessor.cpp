@@ -8,7 +8,10 @@
 LFOModuleProcessor::LFOModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree& vt, LEAF* leaf,juce::UndoManager *um)
     :ModulatorStateBase(engine,leaf,vt ,um)
 {
-
+    state_.params.onCpuCycleCountChanged = [this] {
+        if (onCpuCycleCountChanged)
+            onCpuCycleCountChanged();
+    };
 }
 
 void LFOModuleProcessor::process() {

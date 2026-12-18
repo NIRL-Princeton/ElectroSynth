@@ -12,6 +12,7 @@
 #include "EffectsModuleSection.h"
 #include "FxDragCoordinator.h"
 #include <array>
+#include <functional>
 class ModulationSection;
 class SoundModuleSection;
 class ModulationModuleSection;
@@ -19,6 +20,7 @@ class ModulationSourceFooter;
 struct SynthGuiData;
 class MappingManager;
 class EffectList;
+class SynthBase;
 class MasterVoiceEnvelopeSection : public SynthSection {
 public:
     MasterVoiceEnvelopeSection(const juce::ValueTree& v, juce::UndoManager &um,
@@ -51,6 +53,9 @@ public:
     std::map<std::string, SynthSlider*> getAllSliders() override;
     std::map<std::string, ConnectionButton*> getAllModulationButtons() override;
     void updateSourceFooter();
+    void refreshCpuUsage();
+    void scheduleCpuUsageRefresh();
+    std::function<void(float)> onCpuUsageChanged;
 
     void addListener(Listener* listener) { listeners_.push_back(listener); }
 
@@ -69,6 +74,7 @@ private:
     std::unique_ptr<juce::Component> fx_drag_clip_;
     std::unique_ptr<FxDragCoordinator> fx_drag_coordinator_;
     std::array<EffectList*, 3> effect_lists_ { nullptr, nullptr, nullptr };
+    SynthBase* synth_ = nullptr;
 
 };
 

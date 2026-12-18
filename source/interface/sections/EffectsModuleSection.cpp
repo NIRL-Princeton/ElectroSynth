@@ -554,6 +554,8 @@ void EffectModuleSection::moduleAdded(ProcessorBase *newModule) {
     }
     if (onAudioSourcesChanged)
         onAudioSourcesChanged();
+    if (onModuleSetChanged)
+        onModuleSetChanged();
     auto interface = findParentComponentOfClass<SynthGuiInterface>();
 
     for (auto sub : sub_sections_) {
@@ -879,6 +881,8 @@ void EffectModuleSection::removeModule(ProcessorBase *newModule) {
     resized();
     if (onAudioSourcesChanged)
         onAudioSourcesChanged();
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 
     // Async GL-only cleanup: free GL resources on the GL thread (non-blocking, so the
     // message thread is never parked), then drop the keep-alive back on the message

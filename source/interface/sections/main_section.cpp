@@ -187,7 +187,7 @@ private:
 
 MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGlWrapper & open_gl, SynthGuiData* data,
     MappingManager* modulation_manager) : SynthSection("main_section"),
-    v(v), um(um) {
+    v(v), um(um), synth_(data->synth) {
 
     sound_interface = std::make_unique<AudioChainSection>( *data->synth->processors_,modulation_manager, um);
     addSubSection(sound_interface.get());
@@ -208,6 +208,21 @@ MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGl
     effects_section_2 = std::make_unique<EffectModuleSection>(modulation_manager, *data->synth->effects_2,data->synth->effects_2->state,um);
     addSubSection(effects_section_2.get());
     sound_interface->onAudioSourcesChanged = [this] { updateSourceFooter(); };
+    sound_interface->onModuleSetChanged = [this] {
+        scheduleCpuUsageRefresh();
+    };
+    modulation_interface->onModuleSetChanged = [this] {
+        scheduleCpuUsageRefresh();
+    };
+    effects_section_0->onModuleSetChanged = [this] {
+        scheduleCpuUsageRefresh();
+    };
+    effects_section_1->onModuleSetChanged = [this] {
+        scheduleCpuUsageRefresh();
+    };
+    effects_section_2->onModuleSetChanged = [this] {
+        scheduleCpuUsageRefresh();
+    };
     effects_section_0->onAudioSourcesChanged = [this] { updateSourceFooter(); };
     effects_section_1->onAudioSourcesChanged = [this] { updateSourceFooter(); };
     effects_section_2->onAudioSourcesChanged = [this] { updateSourceFooter(); };
@@ -292,12 +307,65 @@ MainSection::MainSection(const juce::ValueTree& v, juce::UndoManager &um, OpenGl
     updateSourceFooter();
 }
 
+void MainSection::refreshCpuUsage() {
+    std::uint64_t cpu_cycle_count = 0;
+
+    const auto countModule = [&cpu_cycle_count](ModuleBase* module) {
+        if (module != nullptr)
+            cpu_cycle_count += module->getCpuCycleCount();
+    };
+
+    if (synth_ != nullptr) {
+        if (auto* engine = synth_->getEngine())
+            countModule(engine->MasterVoiceEnvelopeProcessor.get());
+
+        if (synth_->processors_ != nullptr) {
+            for (auto* chain : synth_->processors_->objects) {
+                if (chain == nullptr)
+                    continue;
+                for (auto* module : chain->objects)
+                    countModule(module);
+            }
+        }
+
+        if (synth_->modulators_ != nullptr)
+            for (auto* module : synth_->modulators_->objects)
+                countModule(module);
+
+        const std::array<EffectList*, 3> effectLists{
+            synth_->effects_0.get(), synth_->effects_1.get(), synth_->effects_2.get()
+        };
+        for (auto* effectList : effectLists)
+            if (effectList != nullptr)
+                for (auto* module : effectList->objects)
+                    countModule(module);
+    }
+
+    if (onCpuUsageChanged)
+        onCpuUsageChanged(100.0f * (static_cast<float>(cpu_cycle_count)+100.0f) //add 100 for basic function overhead
+                          / static_cast<float>(ModuleBase::kCpuCycleCountBudget));
+}
+
+void MainSection::scheduleCpuUsageRefresh() {
+    juce::Component::SafePointer<MainSection> safeThis(this);
+    juce::MessageManager::callAsync([safeThis] {
+        if (safeThis != nullptr)
+            safeThis->refreshCpuUsage();
+    });
+}
+
 MainSection::~MainSection() {
     modulation_interface->onSourceButtonsChanged = nullptr;
     sound_interface->onAudioSourcesChanged = nullptr;
+    sound_interface->onModuleSetChanged = nullptr;
+    modulation_interface->onModuleSetChanged = nullptr;
     effects_section_0->onAudioSourcesChanged = nullptr;
     effects_section_1->onAudioSourcesChanged = nullptr;
     effects_section_2->onAudioSourcesChanged = nullptr;
+    effects_section_0->onModuleSetChanged = nullptr;
+    effects_section_1->onModuleSetChanged = nullptr;
+    effects_section_2->onModuleSetChanged = nullptr;
+    onCpuUsageChanged = nullptr;
     for (auto* list : effect_lists_)
         if (list != nullptr)
             list->onUiTransferRequested = nullptr;

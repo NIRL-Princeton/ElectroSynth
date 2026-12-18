@@ -83,6 +83,9 @@ struct NonlinearShaperParams : public LEAFParams<_tNonlinearShaperModule>
 class NonlinearShaperModuleProcessor : public ProcessorStateBase<PluginStateImpl_<NonlinearShaperParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 1000;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     NonlinearShaperModuleProcessor(electrosynth::SoundEngine* engine, const juce::ValueTree&, LEAF* leaf,
                                    juce::UndoManager*);
 

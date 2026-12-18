@@ -98,6 +98,7 @@ public:
     std::map<std::string, SynthSlider *> getAllSliders() override;
     std::vector<EndpointArrowComponent*> getAudioSourceEndpoints() const;
     std::function<void()> onAudioSourcesChanged;
+    std::function<void()> onModuleSetChanged;
     ChainList<ProcessorBase>& chains_;
     std::vector<Listener*> listeners_;
     AudioChainViewport viewport_;

@@ -71,6 +71,9 @@ struct ControlParamHolder : public LEAFParams<_tControlModule>
 class ControlModuleProcessor : public ModulatorStateBase<PluginStateImpl_<ControlParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 105; // 105 cycles for control module processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     ControlModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf, juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override {}
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}

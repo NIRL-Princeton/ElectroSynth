@@ -86,6 +86,9 @@ struct TubeDistortion2Params : public LEAFParams<_tTubeDistortion2Module>
 class TubeDistortion2ModuleProcessor : public ProcessorStateBase<PluginStateImpl_<TubeDistortion2Params>>
 {
 public:
+   static constexpr std::uint64_t kCpuCycleCount = 282; //depends on "tube" level, actually lower levels are slightly more expensive.
+   std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     TubeDistortion2ModuleProcessor(electrosynth::SoundEngine* engine, const juce::ValueTree&, LEAF* leaf,
                                    juce::UndoManager*);
 

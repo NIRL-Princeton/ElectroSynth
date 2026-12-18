@@ -61,6 +61,10 @@ FullInterface::FullInterface(SynthGuiData* synth_data) : SynthSection("full_inte
     header_->setMasterVolume(synth_data->synth->getMasterVolume());
     addSubSection(header_.get());
     header_->addListener(this);
+    main_->onCpuUsageChanged = [this](float percentage) {
+        header_->setCpuUsagePercentage(percentage);
+    };
+    main_->refreshCpuUsage();
 
     //inspectButton = std::make_unique<OpenGlToggleButton>("Inspect the UI");
 //    addAndMakeVisible(inspectButton.get());

@@ -148,6 +148,9 @@ struct StringBParams : public LEAFParams<_tStringBModule>
 class StringBModuleProcessor : public ProcessorStateBase<PluginStateImpl_<StringBParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 2100; // 2100 cycles for string B oscillator processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     StringBModuleProcessor(electrosynth::SoundEngine* engine, const juce::ValueTree& state,
                            LEAF* leaf, juce::UndoManager* undoManager)
         : ProcessorStateBase(engine, leaf, state, undoManager) {}

@@ -720,6 +720,8 @@ void ModulationModuleSection::moduleAdded(ModulatorBase *newModule) {
     resized();
     if (mod_button != nullptr)
         mod_button->redrawImage(true);
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 }
 
 void ModulationModuleSection::moduleListChanged() {
@@ -791,4 +793,6 @@ void ModulationModuleSection::removeModule(ModulatorBase *newModule) {
     } else {
         juce::MessageManager::callAsync([keep_alive, modulation_button] {});
     }
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 }

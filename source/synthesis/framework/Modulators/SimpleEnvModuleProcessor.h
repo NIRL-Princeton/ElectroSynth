@@ -167,6 +167,9 @@ struct SimpEnvParamHolder : public LEAFParams<_tSimpleEnvModule>
 class SimpleEnvModuleProcessor : public ModulatorStateBase<PluginStateImpl_<SimpEnvParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 197;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     SimpleEnvModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf, juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override {}
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}

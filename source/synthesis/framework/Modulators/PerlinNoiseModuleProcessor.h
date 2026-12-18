@@ -73,6 +73,9 @@ struct PerlNoiseParamHolder : public LEAFParams<_tPerlNoiseModule>
 class PerlNoiseModuleProcessor: public ModulatorStateBase<PluginStateImpl_<PerlNoiseParamHolder >>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 228;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     PerlNoiseModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override{};
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}

@@ -8,6 +8,7 @@
 
 struct MIDIPitchControlParamHolder : public LEAFParams<_tMIDIPitchControlModule>
 {
+public:
     MIDIPitchControlParamHolder(LEAF* leaf) : LEAFParams<_tMIDIPitchControlModule>(leaf)
     {
         add(min, max);
@@ -63,6 +64,9 @@ class MIDIPitchControlModuleProcessor
     : public ModulatorStateBase<PluginStateImpl_<MIDIPitchControlParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 40; // 40 cycles for MIDI pitch control processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     MIDIPitchControlModuleProcessor(electrosynth::SoundEngine* engine, juce::ValueTree& state,
                                     LEAF* leaf, juce::UndoManager* undoManager);
     void getNextAudioBlock(const juce::AudioSourceChannelInfo&) override {}

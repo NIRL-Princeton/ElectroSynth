@@ -229,6 +229,7 @@ class LogoSection : public SynthSection {
 
 class Smexoscope;
 class OscilloscopeRenderer;
+class PlainTextComponent;
 
 class HeaderSection : public SynthSection, public LogoSection::Listener, public juce::TextEditor::Listener {
   public:
@@ -252,6 +253,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     void reset() override;
     void setSmexoscope(Smexoscope& scope);
     void setMasterVolume(float volume);
+    void setCpuUsagePercentage(float percentage);
 
     void buttonClicked(Button* clicked_button) override;
     void sliderValueChanged(Slider* slider) override;
@@ -285,6 +287,7 @@ class HeaderSection : public SynthSection, public LogoSection::Listener, public 
     juce::Rectangle<int> master_volume_label_bounds_;
     std::unique_ptr<OpenGlTextEditor> sendToDevicePresetNumberEditor;
     std::unique_ptr<OpenGlTextEditor> sendToDeviceTextEditor;
+    std::unique_ptr<OpenGlTextEditor> cpu_usage_text_box_;
     std::unique_ptr<OpenGlTextButton> sendToDeviceButton;
     std::unique_ptr<PlainTextComponent> temporary_tab_;
     std::unique_ptr<OpenGlShapeButton> exit_temporary_button_;

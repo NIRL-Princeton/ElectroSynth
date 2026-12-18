@@ -1,5 +1,6 @@
 #include "header_section.h"
 #include "fonts.h"
+#include "../components/open_gl_image_component.h"
 #include "../../smexoscope/Smexoscope.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <algorithm>
@@ -122,6 +123,7 @@ public:
         return findColour(Skin::kBodyText, true);
     }
 };
+
 }
 
 HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0), body_(new OpenGlQuad(Shaders::kRoundedRectangleFragment)) {
@@ -160,7 +162,18 @@ HeaderSection::HeaderSection() : SynthSection("header_section"), tab_offset_(0),
     addAndMakeVisible (sendToDevicePresetNumberEditor.get());
     sendToDevicePresetNumberEditor->addListener (this);
 
-    const auto editors = {sendToDeviceTextEditor.get(), sendToDevicePresetNumberEditor.get()};
+    cpu_usage_text_box_ = std::make_unique<OpenGlTextEditor>("header_cpu_usage");
+    addOpenGlComponent(cpu_usage_text_box_->getImageComponent());
+    addAndMakeVisible(cpu_usage_text_box_.get());
+    cpu_usage_text_box_->setReadOnly(true);
+    cpu_usage_text_box_->setCaretVisible(false);
+    cpu_usage_text_box_->setPopupMenuEnabled(false);
+    cpu_usage_text_box_->setJustification(juce::Justification::centred);
+    cpu_usage_text_box_->setText("0%", juce::dontSendNotification);
+    cpu_usage_text_box_->setTooltip("CPU usage");
+
+    const auto editors = {sendToDeviceTextEditor.get(), sendToDevicePresetNumberEditor.get(),
+                          cpu_usage_text_box_.get()};
 
     const auto buttonTextColourOff = findColour(Skin::kIconButtonOff);
     const auto buttonTextColourOn = findColour(Skin::kIconButtonOffHover);
@@ -220,11 +233,19 @@ void HeaderSection::resized() {
     bounds.removeFromRight (Skin::kLargePadding);
     sendToDeviceTextEditor->setBounds(bounds.removeFromRight (150 * ratio).withHeight (30 * ratio).withY(getLocalBounds().getHeight()/4));
 
+    const int display_height = std::min(getHeight() - 8 * ratio, 40 * ratio);
+    const int display_x = master_volume_slider_->getRight() + Skin::kLargePadding;
+    const int display_right = sendToDeviceTextEditor->getX() - Skin::kLargePadding;
+    const int cpu_box_width = 104 * ratio;
+    const bool cpu_box_visible = display_right - display_x >= cpu_box_width;
+    const int cpu_box_x = display_right - cpu_box_width;
+    const int cpu_box_y = (getHeight() - display_height) / 2;
+    cpu_usage_text_box_->setVisible(cpu_box_visible);
+    cpu_usage_text_box_->setBounds(cpu_box_x, cpu_box_y, cpu_box_width, display_height);
+
     if (oscilloscope_renderer_ != nullptr) {
-        const int display_height = std::min(getHeight() - 8 * ratio, 40 * ratio);
-        const int display_x = master_volume_slider_->getRight() + Skin::kLargePadding;
-        const int display_right = sendToDeviceTextEditor->getX() - Skin::kLargePadding;
-        const int display_width = std::max(0, display_right - display_x);
+        const int scope_right = cpu_box_visible ? cpu_box_x - Skin::kLargePadding : display_right;
+        const int display_width = std::max(0, scope_right - display_x);
         const bool display_visible = display_width >= 100 * ratio && display_height > 0;
         oscilloscope_renderer_->setVisible(display_visible);
         oscilloscope_renderer_->setBounds(display_x, (getHeight() - display_height) / 2,
@@ -245,6 +266,13 @@ void HeaderSection::reset() {
 
 void HeaderSection::setMasterVolume(float volume) {
     master_volume_slider_->setValue(volume, juce::dontSendNotification);
+}
+
+void HeaderSection::setCpuUsagePercentage(float percentage) {
+    const float clamped_percentage = juce::jlimit(0.0f, 100.0f, percentage);
+    cpu_usage_text_box_->setText(juce::String(juce::roundToInt(clamped_percentage)) + "%",
+                                 juce::dontSendNotification);
+    cpu_usage_text_box_->redoImage();
 }
 
 static juce::String ensureASCIIOnly(juce::String name)

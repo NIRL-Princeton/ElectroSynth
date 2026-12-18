@@ -116,6 +116,9 @@ struct SampHoldParamHolder : public LEAFParams<_tSampleAndHoldModule>
 class SampleAndHoldProcessor : public ProcessorStateBase<PluginStateImpl_<SampHoldParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 116;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     SampleAndHoldProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {
         return electrosynth::audio::makeProcessorDescriptor();

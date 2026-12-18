@@ -127,6 +127,9 @@ struct DelayParams : public LEAFParams<_tDelayModule >
 class DelayModuleProcessor : public ProcessorStateBase<PluginStateImpl_<DelayParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 1000;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     DelayModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {
         return electrosynth::audio::makeProcessorDescriptor();

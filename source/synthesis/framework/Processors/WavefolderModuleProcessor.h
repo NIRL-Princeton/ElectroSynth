@@ -83,6 +83,9 @@ struct WavefolderParams : public LEAFParams<_tWavefolderModule>
 class WavefolderModuleProcessor : public ProcessorStateBase<PluginStateImpl_<WavefolderParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 209; // 209 cycles for wavefolder processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     WavefolderModuleProcessor(electrosynth::SoundEngine* engine, const juce::ValueTree&, LEAF* leaf,
                               juce::UndoManager*);
 

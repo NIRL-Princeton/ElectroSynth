@@ -22,64 +22,15 @@ namespace electrosynth{
     }
 }
 
-
-//template <typename ParameterState,  typename T>
-//class PluginStateImpl_ : public chowdsp::PluginStateImpl<ParameterState>
-//{
-//    static_assert (std::is_base_of_v<LEAFParams<T>, ParameterState>, "ParameterState must be a chowdsp::ParamHolder!");
-//
-//    PluginStateImpl_(T t, juce::AudioProcessor * proc,  juce::UndoManager* um = nullptr) : chowdsp::PluginStateImpl<ParameterState> (proc, um)
-//    {
-//        this->params(t);
-//    }
-//};
-//typedef enum {
-//    OscHQMidiPitch,
-//    OscHQHarmonic,
-//    OscHQPitchOffset,
-//    OscHQPitchFine,
-//    OscHQFreqOffset,
-//    OscHQShapeParam,
-//    OscHQAmpParam,
-//    OscHQGlide,
-//    OscStepped,
-//    OscHQSyncMode,
-//    OscHQSyncIn,
-//    OscHQType,
-//    OscHQNumParams
-//} OscHQParamID;
-
-// constexpr std::array<const char*, 13> OscParamNames = {
-//     "",       // OscHQMidiPitch
-//     "harmonic",           // OscHQHarmonic
-//     "pitch",              // OscHQPitchOffset
-//     "pitchfine",         // OscHQPitchFine
-//     "freqoffset",        // OscHQFreqOffset
-//     "shape",              // OscHQShapeParam
-//     "amp",                // OscHQAmpParam
-//     "glide",              // OscHQGlide
-//     "harmonicStepped",    // OscStepped
-//     "",                   // OscHQSyncMode (undefined in your parameters)
-//     "",                   // OscHQSyncIn (undefined in your parameters)
-//     "oscType",            // OscHQType
-//     ""                    // OscHQNumParams (typically represents the count, no corresponding parameter)
-// };
-
-// enum FlagOscHQTypes{
-//     OscHQTypeSawSquare = 1,
-//     OscHQTypeSineTri = 2,
-//     OscHQTypeSaw = 4,
-//     OscHQTypePulse = 8,
-//     OscHQTypeSine = 16,
-//     OscHQTypeTri = 32
-// } ;
-
 struct OscHQParams : public LEAFParams<_tOscHQModule >
 {
     OscHQParams(LEAF* leaf) : LEAFParams<_tOscHQModule>(leaf)
     {
        add(harmonic, pitchOffset, pitchFine, freqOffset, octave, shape, oscType, syncMode, amp, gain);
     }
+
+    std::function<void()> onCpuCycleCountChanged;
+
     //add env watch param so that it isnt null
     chowdsp::FloatParameter::Ptr envwatchparam {
         juce::ParameterID { "watch", 100 },
@@ -175,7 +126,10 @@ struct OscHQParams : public LEAFParams<_tOscHQModule >
         [this](float val) {
             for (auto mod : modules)
                 tOscHQModule_setParameter(mod, OscHQType, val);
+            if (onCpuCycleCountChanged)
+                onCpuCycleCountChanged();
         },
+
         juce::StringArray{"Saw/Square", "Sine/Triangle", "Saw", "Pulse", "Sine", "Triangle"},
         0
     };
@@ -250,6 +204,24 @@ struct OscHQParams : public LEAFParams<_tOscHQModule >
 class OscHQModuleProcessor : public ProcessorStateBase<PluginStateImpl_<OscHQParams>>
 {
 public:
+    std::uint64_t getCpuCycleCount() const noexcept override {
+        switch (state_.params.oscType->getIndex()) {
+            case 0:
+                return 1300;// Saw/Square : Depends on Freq - from 340 to 1300 cycles in full midi range
+            case 1:
+                return 2550;// Sine/Triangle: Depends on Freq - from 440 to 2550 cycles in full midi range
+            case 2:
+                return 1020;// Saw : freq - from 270 to 1020 cycles in full midi range
+            case 3:
+                return 1760;// Pulse : freq - from 315 to 1760 cycles in full midi range
+            case 4:
+                return 165;// Sine : no antialiasing - 165 cycles
+            case 5:
+                return 2300; // Triangle : freq - from 360 to 2300 cycles in full midi range
+            default:
+                return 0;
+        }
+    }
     OscHQModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
 
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {

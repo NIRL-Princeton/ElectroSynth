@@ -8,6 +8,10 @@ OscHQModuleProcessor::OscHQModuleProcessor(
     juce::UndoManager* undoManager)
     : ProcessorStateBase(engine, leaf, valueTree, undoManager)
 {
+    state_.params.onCpuCycleCountChanged = [this] {
+        if (onCpuCycleCountChanged)
+            onCpuCycleCountChanged();
+    };
 }
 
 void OscHQModuleProcessor::process()

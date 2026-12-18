@@ -19,6 +19,12 @@ struct FilterParams : public LEAFParams<_tFiltModule > {
     FilterParams(LEAF* leaf) : LEAFParams<_tFiltModule>(leaf) {
         add(cutoff,Q,filterType,keyFollow, gain,  filtMix);
     }
+
+
+    std::function<void()> onCpuCycleCountChanged;
+
+
+
     //add env watch param so that it isn't null
     chowdsp::FloatParameter::Ptr envwatchparam {
         juce::ParameterID { "watch", 100 },
@@ -85,6 +91,8 @@ struct FilterParams : public LEAFParams<_tFiltModule > {
         {
             for (auto mod: modules)
                 tFiltModule_setParameter(mod, FiltType, val);
+                if (onCpuCycleCountChanged)
+                onCpuCycleCountChanged();
         },
         juce::StringArray{"Lowpass", "Highpass", "Bandpass", "Diode Lowpass",
                           "Peak", "High Shelf", "Low Shelf", "Notch", "Ladder Lowpass"},
@@ -139,6 +147,30 @@ struct FilterParams : public LEAFParams<_tFiltModule > {
 
 class FilterModuleProcessor : public ProcessorStateBase<PluginStateImpl_<FilterParams>> {
 public:
+    std::uint64_t getCpuCycleCount() const noexcept override {
+        switch (state_.params.filterType->getIndex()) {
+            case 0:
+                return 550;// Lowpass
+            case 1:
+                return 550;// Highpass
+            case 2:
+                return 550;// Bandpass
+            case 3:
+                return 1120;// Diode Lowpass
+            case 4:
+                return 660;// Peak
+            case 5:
+                return 525; // Highshelf
+            case 6:
+                return 525; // Lowshelf
+            case 7:
+                return 610; // Notch
+            case 8:
+                return 1126; // Ladder Lowpass
+            default:
+                return 0;
+        }
+    }
     FilterModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {
         return electrosynth::audio::makeProcessorDescriptor();

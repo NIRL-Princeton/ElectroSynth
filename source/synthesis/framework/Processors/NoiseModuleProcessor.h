@@ -150,6 +150,9 @@ struct NoiseParams : public LEAFParams<_tNoiseModule>
 class NoiseModuleProcessor : public ProcessorStateBase<PluginStateImpl_<NoiseParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 545; // 545 cycles for noise processing;
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     NoiseModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
 
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {

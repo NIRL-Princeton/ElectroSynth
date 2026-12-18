@@ -136,6 +136,9 @@ struct WCOsc2ParamHolder : public LEAFParams<_tWCOsc2Module>
 class WCOsc2ModuleProcessor : public ProcessorStateBase<PluginStateImpl_<WCOsc2ParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 390; //varies from 350 to 400.
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     WCOsc2ModuleProcessor(electrosynth::SoundEngine* engine, const juce::ValueTree&, LEAF* leaf,
                           juce::UndoManager*);
 

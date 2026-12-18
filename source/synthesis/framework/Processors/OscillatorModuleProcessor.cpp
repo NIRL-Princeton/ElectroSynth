@@ -27,9 +27,12 @@ juce::String electrosynth::utils::harmonicValToString(float harmonic)
 }
 
 OscillatorModuleProcessor::OscillatorModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree &v, LEAF *leaf,juce::UndoManager* um) :ProcessorStateBase(engine,leaf,v,um)
-
-
 {
+    state_.params.onCpuCycleCountChanged = [this] {
+        if (onCpuCycleCountChanged)
+            onCpuCycleCountChanged();
+    };
+
     // callbacks += {
     //     state_.addParameterListener (*state_.params.oscType, chowdsp::ParameterListenerThread::AudioThread, [this] {
     //         auto theType = state_.params.oscType.get();

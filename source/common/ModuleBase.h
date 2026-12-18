@@ -5,6 +5,8 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
+#include <functional>
 
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h>
@@ -24,6 +26,8 @@ class SynthSection;
 class ModuleBase : public juce::AudioSource
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCountBudget = 10000;
+
     ModuleBase(electrosynth::SoundEngine* engineIn, LEAF* leafIn, juce::ValueTree tree)
         : engine(engineIn), leaf(leafIn), state(tree)
     {
@@ -45,6 +49,8 @@ public:
     }
 
     virtual electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept = 0;
+    virtual std::uint64_t getCpuCycleCount() const noexcept { return 0; }
+    std::function<void()> onCpuCycleCountChanged;
 
     // One-sample evaluation hook. Default no-op so block-based modules can
     // continue to compile while the routing graph is being unified.

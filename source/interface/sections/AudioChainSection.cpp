@@ -246,12 +246,18 @@ void AudioChainSection::removeChain(ModuleList<ProcessorBase> *moduleToRemove) {
 
     if (onAudioSourcesChanged)
         onAudioSourcesChanged();
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 }
 
 void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {
 
     auto sound_interface = std::make_unique<SoundModuleSection>(modulation_manager_, *module_list,module_list->state, undo);
     auto* rawPtr = sound_interface.get();
+    sound_interface->onModuleSetChanged = [this] {
+        if (onModuleSetChanged)
+            onModuleSetChanged();
+    };
 
     sound_interface->onExpandChanged = [this,rawPtr]() {
         if (rawPtr->isExpanded()) {
@@ -278,6 +284,8 @@ void AudioChainSection::chainAdded(ModuleList<ProcessorBase> *module_list) {
 
     if (onAudioSourcesChanged)
         onAudioSourcesChanged();
+    if (onModuleSetChanged)
+        onModuleSetChanged();
 }
 
 void AudioChainSection::chainChanged() {

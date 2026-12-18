@@ -99,6 +99,9 @@ struct SoftClipParams : public LEAFParams<_tSoftClipModule >
 class SoftClipModuleProcessor : public ProcessorStateBase<PluginStateImpl_<SoftClipParams>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 325; // 325 cycles for soft clip processing
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     SoftClipModuleProcessor(electrosynth::SoundEngine* engine,const juce::ValueTree&, LEAF* leaf,juce::UndoManager*);
 
     electrosynth::audio::NodeDescriptor getAudioNodeDescriptor() const noexcept override {

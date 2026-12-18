@@ -77,6 +77,10 @@ struct ADEnvParamHolder : public LEAFParams<_tADEnvModule>
 class ADEnvModuleProcessor : public ModulatorStateBase<PluginStateImpl_<ADEnvParamHolder>>
 {
 public:
+    static constexpr std::uint64_t kCpuCycleCount = 184; //64 idle, 165 attack, 184 decay.
+
+    std::uint64_t getCpuCycleCount() const noexcept override { return kCpuCycleCount; }
+
     ADEnvModuleProcessor(electrosynth::SoundEngine* engine,juce::ValueTree&, LEAF* leaf, juce::UndoManager*);
     void getNextAudioBlock (const juce::AudioSourceChannelInfo &bufferToFill) override {}
     void prepareToPlay (int samplesPerBlock, double sampleRate ) override {}
