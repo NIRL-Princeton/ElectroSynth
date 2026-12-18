@@ -146,6 +146,11 @@ void SoundModuleSection::handlePopupResult(int result) {
         t.setProperty(IDs::type, "softclip", nullptr);
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
+    } else if (result == 17 || result == 18) {
+        juce::ValueTree t(IDs::SOUNDMODULE);
+        t.setProperty(IDs::type, result == 17 ? "compressorA" : "compressorB", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
     } else if (result == 5) {
         juce::ValueTree t(IDs::SOUNDMODULE);
         t.setProperty(IDs::type, "noise", nullptr);
@@ -234,6 +239,8 @@ void SoundModuleSection::setEffectPositions() {
     int string_c_index = 1;
     int filter_index = 1;
     int soft_clip_index = 1;
+    int compressor_a_index = 1;
+    int compressor_b_index = 1;
     int noise_index = 1;
     int sine_index = 1;
     int sampHold_index = 1;
@@ -261,6 +268,10 @@ void SoundModuleSection::setEffectPositions() {
             section->setName("Filter " + juce::String(sound_module_index_) + "." + juce::String(filter_index++));
         else if (type == "softclip")
             section->setName("Soft Clip " + juce::String(sound_module_index_) + "." + juce::String(soft_clip_index++));
+        else if (type == "compressorA")
+            section->setName("Compressor A " + juce::String(sound_module_index_) + "." + juce::String(compressor_a_index++));
+        else if (type == "compressorB")
+            section->setName("Compressor B " + juce::String(sound_module_index_) + "." + juce::String(compressor_b_index++));
         else if (type == "noise")
             section->setName("Noise " + juce::String(sound_module_index_) + "." + juce::String(noise_index++));
         else if (type == "sine")
@@ -304,6 +315,8 @@ PopupItems SoundModuleSection::createPopupMenu() {
     options.addItem(14, "add string B");
     options.addItem(15, "add string C");
     options.addItem(4, "add soft clip");
+    options.addItem(17, "add Compressor A");
+    options.addItem(18, "add Compressor B");
     options.addItem(5, "add noise");
     options.addItem(6, "add sine");
     options.addItem(7, "add Sample & Hold");

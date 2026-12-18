@@ -18,7 +18,7 @@
 //
 // } ModuleType;
 // Keep this array in exactly the same order as ModuleType in defs.h.
-const std::array<std::vector<std::string>, 26> paramsAllArray =
+const std::array<std::vector<std::string>, 28> paramsAllArray =
 {
     {
         // oscillator
@@ -263,6 +263,14 @@ const std::array<std::vector<std::string>, 26> paramsAllArray =
             "eventWatch", "midiPitch", "harmonic", "pitch", "pitchfine", "freqoffset",
             "shape", "oscType", "gain",
             "syncMode", "amp", "octave", ""
+        },
+        // Compressor A
+        {
+            "eventWatch", "inputGain", "threshold", "ratio", "attack","release","outputGain", "mix", ""
+        },
+        // Compressor B
+        {
+            "eventWatch", "inputGain", "offset", "shape", "outputGain", "mix", ""
         }
 
 

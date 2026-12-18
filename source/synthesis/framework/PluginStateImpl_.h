@@ -95,6 +95,10 @@ struct LEAFParams : public chowdsp::ParamHolder
                 tVCAModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tSoftClipModule>)
                 tSoftClipModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tCompressorAModule>)
+                tCompressorAModule_setSampleRate (module, sampleRate);
+            else if constexpr (std::is_same_v<T, _tCompressorBModule>)
+                tCompressorBModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tTubeDistortionModule>)
                 tTubeDistortionModule_setSampleRate (module, sampleRate);
             else if constexpr (std::is_same_v<T, _tTubeDistortion2Module>)

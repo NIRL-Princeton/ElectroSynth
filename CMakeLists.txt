@@ -97,6 +97,10 @@ juce_add_plugin("${PROJECT_NAME}"
 add_library(SharedCode INTERFACE
         source/synthesis/framework/Processors/SoftClipModuleProcessor.cpp
         source/synthesis/framework/Processors/SoftClipModuleProcessor.h
+        source/synthesis/framework/Processors/CompressorAModuleProcessor.cpp
+        source/synthesis/framework/Processors/CompressorAModuleProcessor.h
+        source/synthesis/framework/Processors/CompressorBModuleProcessor.cpp
+        source/synthesis/framework/Processors/CompressorBModuleProcessor.h
         source/synthesis/framework/Processors/TubeDistortionModuleProcessor.cpp
         source/synthesis/framework/Processors/TubeDistortionModuleProcessor.h
         source/synthesis/framework/Processors/TubeDistortion2ModuleProcessor.cpp

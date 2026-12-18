@@ -32,6 +32,8 @@ juce::String getEffectTypeDisplayName(const juce::String& type) {
         {"sampHold", "sampHold"},
         {"tubeDistortion", "Tube Distortion"},
         {"tubeDistortion2", "Tube Distortion 2"},
+        {"compressorA", "Compressor A"},
+        {"compressorB", "Compressor B"},
         {"wavefolder", "Wavefolder"},
         {"nonlinearShaper", "Nonlinear Shaper"}
     };
@@ -285,6 +287,12 @@ void EffectModuleSection::handlePopupResult(int result) {
         undo.beginNewTransaction();
         list.appendChild(t, &undo);
     }
+    else if (result == 10 || result == 11) {
+        juce::ValueTree t(IDs::EFFECTMODULE);
+        t.setProperty(IDs::type, result == 10 ? "compressorA" : "compressorB", nullptr);
+        undo.beginNewTransaction();
+        list.appendChild(t, &undo);
+    }
     else if (result == 5) {
         juce::ValueTree t(IDs::EFFECTMODULE);
         t.setProperty(IDs::type, "sampHold", nullptr);
@@ -474,6 +482,8 @@ PopupItems EffectModuleSection::createPopupMenu() {
     options.addItem(2, "add delay");
     options.addItem(3, "add VCA");
     options.addItem(4, "add soft clip");
+    options.addItem(10, "add Compressor A");
+    options.addItem(11, "add Compressor B");
     //options.addItem(5, "add Sample & Hold");
     options.addItem(6, "add Tube Distortion");
     options.addItem(7, "add Wavefolder");

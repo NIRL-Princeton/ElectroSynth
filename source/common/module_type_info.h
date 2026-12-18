@@ -78,8 +78,10 @@ constexpr TypeMap map{
     TypeValuePair<_tStringCModule, 23>{},
     TypeValuePair<_tMIDIPitchControlModule, 24>{},
     TypeValuePair<_tOscHQModule, 25>{},
+    TypeValuePair<_tCompressorAModule, 26>{},
+    TypeValuePair<_tCompressorBModule, 27>{},
 };
-const std::array<std::string, 26> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control", "WCOsc", "WCOsc2", "tubeDistortion", "wavefolder", "nonlinearShaper", "tubeDistortion2", "stringB", "stringC", "midiPitchControl", "oscHQ"};
+const std::array<std::string, 28> module_strings = { "osc", "filt", "env", "lfo","string","vca", "softclip", "delay", "noise", "simpNos", "perlNos", "sine", "sampHold", "simpEnv", "ADEnv", "control", "WCOsc", "WCOsc2", "tubeDistortion", "wavefolder", "nonlinearShaper", "tubeDistortion2", "stringB", "stringC", "midiPitchControl", "oscHQ", "compressorA", "compressorB"};
 
 
 #endif //ELECTORSYNTH_MODULE_TYPE_INFO_H

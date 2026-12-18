@@ -28,6 +28,8 @@
 #include "OscillatorModuleProcessor.h"
 #include "OscHQModuleProcessor.h"
 #include "SoftClipModuleProcessor.h"
+#include "CompressorAModuleProcessor.h"
+#include "CompressorBModuleProcessor.h"
 #include "StringModuleProcessor.h"
 #include "StringBModuleProcessor.h"
 #include "StringCModuleProcessor.h"
@@ -45,6 +47,8 @@ ModuleList<T>::ModuleList(SynthBase *synth,const ValueTree& v) : tracktion::engi
         factory.template registerType<StringBModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("stringB");
         factory.template registerType<StringCModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("stringC");
         factory.template registerType<SoftClipModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("softclip");
+        factory.template registerType<CompressorAModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("compressorA");
+        factory.template registerType<CompressorBModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("compressorB");
         factory.template registerType<DelayModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("delay");
         factory.template registerType<NoiseModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("noise");
         factory.template registerType<SineModuleProcessor,electrosynth::SoundEngine*, juce::ValueTree, LEAF*, juce::UndoManager*>("sine");
